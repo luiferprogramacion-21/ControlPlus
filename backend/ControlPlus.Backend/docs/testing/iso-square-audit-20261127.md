@@ -56,7 +56,7 @@ y añade medidas propias para cubrir el modelo de nueve características de 2501
 | Adecuación funcional | Pruebas de dominio, API, Angular y recorridos E2E; el CI de `351f988` aprobó PostgreSQL 18 y navegador | Parcialmente acreditada | Mantener la trazabilidad entre requisitos, flujos secundarios/terciarios y pruebas de regresión |
 | Eficiencia de desempeño | 100 búsquedas, 100 ventas y 100 cierres en API local | Objetivo cumplido en la muestra de un cliente | Véanse los percentiles y límites en ISO-AUD-003 |
 | Compatibilidad | Build local Windows, CI Linux, Chromium y Edge (`ISO-AUD-009`), impresora térmica, cajón y lector comprobados en la tienda; la pantalla nueva se carga al instalar (`ISO-AUD-010`) | Parcialmente acreditada | Ensayar la instalación/recuperación en otro equipo cuando exista uno disponible |
-| Capacidad de interacción | Pruebas Angular y Playwright, flujos reales aprobados por el usuario en la tienda y punto de venta usable a 100 %, 115 %, 125 % y 150 % (`ISO-AUD-009`) | Parcialmente acreditada | La sesión observada con empleados quedó fuera de la entrega por decisión del usuario (`ISO-AUD-004`) |
+| Capacidad de interacción | Pruebas Angular y Playwright, flujos reales aprobados por el usuario en la tienda y punto de venta usable a 100 %, 115 %, 125 % y 150 % (`ISO-AUD-009`) | Parcialmente acreditada | Ejecutar, junto con la auditoría general, tareas observadas con empleados Cajero, Supervisor y Administrador, y registrar ayuda, errores y tiempo (`ISO-AUD-004`) |
 | Fiabilidad | Pruebas transaccionales y simulacro real de respaldo con RPO/RTO dentro de 30 minutos | Parcialmente acreditada | Ensayar recuperación en otro equipo y fallos controlados de servicio/energía sin tocar la base real |
 | Seguridad | JWT, permisos efectivos, bloqueo de cuentas, auditoría, encabezados HTTP con CSP, auditoría de dependencias sin vulnerabilidades conocidas y OWASP ZAP por rol sin errores 500 ni alertas altas o medias abiertas, salvo el riesgo aceptado de estilos en línea | Parcialmente acreditada | Actualizar SonarQube, ampliar pruebas negativas de sesiones y decidir el endurecimiento de `style-src` |
 | Mantenibilidad | Arquitectura por capas, build con advertencias como error, 402 pruebas .NET, presupuestos de estilos corregidos y Quality Gate previo | Acreditada con observaciones | Actualizar SonarQube sobre el código vigente |
@@ -69,7 +69,7 @@ y añade medidas propias para cubrir el modelo de nueve características de 2501
 | --- | --- | --- |
 | Beneficio obtenido | Los recorridos E2E completan venta, crédito, caja, apartado, compra y correcciones; además se aprobaron flujos de caja, impresión y carné en la tienda | Parcialmente acreditada; falta medir frecuencia, tiempo y éxito con cada rol real |
 | Ausencia de riesgo | Permisos, bloqueos, transacciones, historial e idempotencia | Parcialmente acreditada; falta la matriz consolidada de riesgos y consecuencias |
-| Aceptabilidad | Pruebas automáticas y aprobación del usuario de varios flujos en la tienda | Parcialmente acreditada; la observación de empleados de los tres roles quedó fuera de la entrega por decisión del usuario (`ISO-AUD-004`) |
+| Aceptabilidad | Pruebas automáticas y aprobación del usuario de varios flujos en la tienda | Parcialmente acreditada; la observación de empleados de los tres roles se hará junto con la auditoría general (`ISO-AUD-004`) |
 
 ## Requisitos medibles ISO IEC 25030 y 25023
 
@@ -97,7 +97,7 @@ Estado de medición de los requisitos iniciales:
 | QR-SEC-001 | Toda respuesta HTTP incluye protecciones básicas contra inferencia de tipo, marcos y capacidades no usadas | Corregido y probado en una respuesta correcta y una solicitud no autorizada |
 | QR-SEC-002 | Las dependencias de producción y construcción no tienen vulnerabilidades conocidas por NuGet o npm | Cumple en la consulta del 27 de noviembre de 2026 |
 | QR-SEC-003 | El escaneo de OWASP ZAP con la política media, sin sesión y con cada rol, no provoca errores 500 ni deja alertas altas o medias sin corregir, aceptar o descartar con motivo | Cumple tras las correcciones de `ISO-AUD-008`; el riesgo de `style-src 'unsafe-inline'` queda aceptado provisionalmente |
-| QR-USE-001 | Cada rol completa sus tareas críticas sin ayuda y dentro del tiempo acordado | Parcial: el usuario aprobó flujos reales en la tienda; la medición con empleados de los tres roles quedó fuera de la entrega por decisión del usuario |
+| QR-USE-001 | Cada rol completa sus tareas críticas sin ayuda y dentro del tiempo acordado | Parcial: el usuario aprobó flujos reales en la tienda; la medición con empleados de los tres roles se hará junto con la auditoría general |
 | QR-REC-001 | Un respaldo se restaura en un tiempo máximo acordado sin pérdida de la muestra verificada | Cumple en el simulacro del 27 de noviembre: recuperación 1/30 minutos y antigüedad 23/30 minutos; queda pendiente otro equipo |
 | QR-USE-002 | En el punto de venta, con el tamaño de pantalla que use la tienda (100 % a 150 %), el cliente, la X para quitar cada producto, Cobrar y Confirmar se alcanzan sin deslizar la tabla a los lados | Cumple a 100 %, 115 % y 125 % con el menú plegado o abierto, y a 150 % bajando la pantalla; a 140 % con el menú abierto la X sigue visible, pero el Subtotal de cada línea se ve deslizando (`ISO-AUD-009`) |
 
@@ -143,12 +143,9 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
 - Evidencia posterior: el usuario aprobó turno compartido, identificación de operador, apertura del cajón,
   cierre propio autorizado, impresión térmica y desbloqueo con carné y lector en el entorno real.
 - Estado: parcialmente acreditado.
-- Decisión del usuario del 28 de noviembre de 2026: la sesión observada con empleados de los tres roles
-  **queda fuera de la entrega**.
-  - La aceptabilidad se apoya en las pruebas que el usuario hizo en la tienda como Administrador y
-    operador, incluidas las de Cajero y Supervisor con carné.
-  - No hay medición de tiempo, errores, ayuda ni satisfacción con empleados.
-  - Queda como limitación declarada de la evaluación, no como incumplimiento oculto.
+- Plan del usuario del 28 de noviembre de 2026: la sesión observada con empleados de los tres roles se hace
+  **junto con la auditoría general**, con una hoja de tareas por rol para anotar tiempo, errores, ayuda y
+  satisfacción. Los empleados usan sus propias contraseñas, que no se comparten con el agente.
 
 ### ISO-AUD-005 evidencia publicada desactualizada
 
