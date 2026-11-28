@@ -51,8 +51,15 @@
 /* + y − en la cantidad, X para quitar y billetes rápidos (decisión del 19 de noviembre de 2026). */
 .cart-table .quantity-control button { width:34px; height:38px; font-weight:700; }
 .cart-table .quantity-control button:hover:not(:disabled) { background:var(--cp-primary-soft); }
-.cart-table .quantity-control input { width:56px; text-align:center; }
+.cart-table .quantity-control input { width:48px; text-align:center; }
 .cart-remove-cell { width:48px; text-align:center !important; }
+/* La X para quitar queda siempre a la vista, aunque la tabla no quepa a lo ancho (28/11/2026). */
+.cart-table .cart-remove-cell { position:sticky; right:0; z-index:1; background:var(--cp-surface); }
+.cart-table th.cart-remove-cell { z-index:2; background:var(--cp-table-head); }
+.cart-table tbody tr:nth-child(even) .cart-remove-cell { background:var(--cp-surface-alt); }
+.cart-table tbody tr:hover .cart-remove-cell { background:#eef4fb; }
+.cart-table tbody tr.is-selected .cart-remove-cell { background:#dfebf8; }
+.cart-table tbody tr.is-wholesale .cart-remove-cell { background:var(--cp-warning-soft); }
 .cart-remove { width:36px; height:36px; border:0; border-radius:8px; background:transparent; color:var(--cp-error); font-size:22px; line-height:1; }
 .cart-remove:hover:not(:disabled) { background:var(--cp-error-soft); }
 .cash-bills { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
@@ -62,3 +69,11 @@
 .cash-bill--clear { color:var(--cp-text-secondary); }
 .cash-bills__hint { margin:4px 0 0; }
 .success-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+/* Venta angosta (menú abierto con tamaño grande): la tabla se compacta para que quepa sin deslizarla (28/11/2026). */
+@container venta (max-width:700px) {
+  .cart-table th,.cart-table td { padding:7px 5px; }
+  .cart-table .quantity-control button { width:28px; }
+  .cart-table .quantity-control input { width:40px; }
+  .cart-remove-cell { width:40px; }
+  .cart-table .pos-select { padding:4px 2px; }
+}

@@ -565,6 +565,8 @@ app-root .cdk-overlay-popover { zoom: calc(1 / var(--cp-zoom)); }
   .menu-toggle { display: none; }
 }
 .workspace--bounded { overflow: hidden; }
+/* Con el resumen debajo de la venta (tamaño grande), la pantalla se desplaza para llegar a Cobrar (28/11/2026). */
+@container cp (max-width: 1050px) { .workspace--bounded { overflow: auto; } }
 .workspace--bounded > :not(router-outlet) { display: flex; flex-direction: column; min-height: 0; }
 .workspace--bounded .pos-grid, .workspace--bounded .checkout-grid { height: 100%; min-height: 0; flex: 1; }
 .workspace--bounded .pos-grid { grid-template-columns: minmax(0, 1fr) 332px; }

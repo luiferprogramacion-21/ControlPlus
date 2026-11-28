@@ -2,14 +2,15 @@
 .prototype-operation { display:flex; flex:1; flex-direction:column; gap:12px; min-width:0; min-height:0; font-size:14px; }
 .inline-feedback { flex:0 0 auto; }
 .pos-grid,.checkout-grid { flex:1; min-width:0; min-height:0; }
-.pos-main { display:flex; flex-direction:column; gap:12px; min-height:0; }
+/* Pantalla baja o tamaño grande (28/11/2026): si no cabe todo, la venta se desplaza en vez de cortar el cliente. */
+.pos-main { display:flex; flex-direction:column; gap:12px; min-height:0; overflow-y:auto; container:venta / inline-size; }
 .pos-heading { gap:16px; flex:0 0 auto; }
 .pos-heading h2,.panel-heading h2 { margin:0 0 4px; font-size:18px; font-weight:500; }
 .pos-heading p { margin:0; color:var(--cp-text-muted); font-size:13px; }
 .search-area { position:relative; flex:0 0 auto; }
-.cart-table { min-width:0; min-height:260px; flex:1 1 0; overscroll-behavior:contain; scrollbar-gutter:stable; }
-.cart-table table { min-width:760px; }
-.cart-table th,.cart-table td { padding:11px 12px; border-bottom:1px solid var(--cp-border); text-align:left; }
+.cart-table { min-width:0; min-height:132px; flex:1 1 0; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.cart-table table { min-width:0; }
+.cart-table th,.cart-table td { padding:7px 10px; border-bottom:1px solid var(--cp-border); text-align:left; }
 .cart-table th { position:sticky; top:0; z-index:1; background:var(--cp-table-head); color:var(--cp-text-secondary); font-size:12px; box-shadow:0 1px var(--cp-border); }
 .cart-table td { font-size:13px; }
 .cart-table td small { display:block; margin-top:4px; color:var(--cp-text-muted); font-size:12px; }
@@ -51,7 +52,7 @@
 .checkout-actions .button { min-width:150px; }
 .checkout-confirm { flex:1; }
 .link-button { align-self:flex-end; margin-top:8px; }
-@container cp (max-width:1050px) { .pos-grid,.checkout-grid { grid-template-columns:minmax(0,1fr); } .summary-card { min-height:280px; } .summary-card__charge { margin-top:20px; } .pos-main { min-height:560px; } .review-card__identity { margin-top:0; } }
+@container cp (max-width:1050px) { .pos-grid,.checkout-grid { grid-template-columns:minmax(0,1fr); } .pos-grid { flex:1 0 auto; height:auto; } .summary-card { min-height:280px; } .summary-card__charge { margin-top:20px; } .pos-main { min-height:560px; } .review-card__identity { margin-top:0; } }
 @container cp (max-width:680px) { .pos-grid,.checkout-grid { gap:10px; } .pos-main { padding:12px; } .cart-actions { grid-template-columns:repeat(2,minmax(0,1fr)); } .checkout-heading { flex-direction:column; } .amount-due { align-items:flex-start; } .payment-card__grid { grid-template-columns:minmax(0,1fr); } .payment-card__wide { grid-column:auto; } .change-highlight { flex-wrap:wrap; } .change-highlight strong { font-size:28px; } .change-highlight--active strong { font-size:34px; } .review-card__settlement { grid-template-columns:minmax(0,1fr); } }
 .catalog-result.is-active { background:var(--cp-table-head); outline:2px solid var(--cp-primary, #1565c0); outline-offset:-2px; }
 .success-page { align-self:stretch; }

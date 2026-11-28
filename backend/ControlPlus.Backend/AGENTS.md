@@ -1036,3 +1036,19 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
     - largo máximo de los textos de roles y permisos en `RoleManagementService`.
   - **Riesgo aceptado provisionalmente:** `style-src 'unsafe-inline'`, que piden Angular y las impresiones.
   - **Detalle:** `docs/testing/zap-audit-20261127.md` e `ISO-AUD-008`.
+- **Punto de venta con tamaño grande (prueba del usuario del 28/11/2026, sin migración):** con Windows y la
+  pantalla de ControlPlus ambos al 125 %, la app queda con unos 1.229 × 710 px. En ese tamaño fallaban dos cosas:
+  - el carrito exigía 260 px de alto y 760 px de ancho, así que el cliente quedaba cortado abajo;
+  - había que deslizar la tabla para llegar a la X.
+
+  Además, a 150 % el resumen con **Cobrar** quedaba fuera de la pantalla sin poder desplazarse. Se conserva la
+  maqueta 06 (cliente debajo del carrito) y se ajustaron los tamaños:
+  - el carrito se encoge hasta 132 px y se desplaza por dentro;
+  - la tabla no tiene ancho mínimo fijo;
+  - la columna de la X queda fija a la derecha;
+  - si la venta queda angosta (menú abierto), la tabla se compacta (`@container venta`);
+  - si no cabe todo, el panel de la venta se desplaza;
+  - con el resumen debajo (≤ 1.050 px), la pantalla se desplaza para llegar a Cobrar.
+
+  Se verificó con Edge a 1.534 × 888 al 100 %, 125 % y 150 %, con el menú plegado y abierto, en venta y en
+  cobro.
