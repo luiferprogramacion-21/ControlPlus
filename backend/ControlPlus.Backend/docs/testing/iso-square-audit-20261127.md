@@ -262,8 +262,23 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
   archivo. .NET sin integración pasó de 274 a 282 pruebas.
 - Validación: CI verde (`46165808339`). Con esa instalación el usuario vio la pantalla nueva; se le indicó
   recargar una vez con Ctrl+F5, porque Edge aún guardaba la página anterior.
-- Estado: corregido. Falta confirmar con la instalación de `6042d45` que la versión nueva aparece sin
-  recargar.
+- Resultado en la tienda con `6042d45`: el usuario tenía ControlPlus abierto durante la instalación y tuvo que
+  pulsar F5 para ver la versión nueva. Una pantalla abierta conserva la versión que cargó hasta recargarse.
+- Corrección adicional (opción B elegida por el usuario el 28 de noviembre de 2026):
+  - la pantalla compara cada minuto, y al volver a la ventana, el script principal con huella que cargó
+    (`main-XXXXXXXX.js`) con el que entrega `/index.html`;
+  - si cambió, muestra abajo «Hay una versión nueva de ControlPlus» con **Actualizar** (`core/update-notice.ts`);
+  - nunca se recarga sola, para no interrumpir una venta;
+  - en desarrollo, sin huella, no pregunta nada.
+- Pruebas: `update-notice.spec.ts`, con 5 casos:
+  - lectura de la huella;
+  - avisa solo cuando cambia;
+  - sin servicio no avisa y reintenta;
+  - en desarrollo no pregunta;
+  - el botón recarga solo al pulsarlo.
+
+  Además se simuló en Edge una instalación con la pantalla abierta: el aviso apareció al volver a la ventana.
+- Estado: corregido. Falta verlo en la tienda con la próxima instalación.
 
 ## Criterio de cierre de la auditoría
 

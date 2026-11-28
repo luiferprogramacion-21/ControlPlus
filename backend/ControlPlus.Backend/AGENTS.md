@@ -1077,3 +1077,36 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
   - **Aprobado por el usuario en la tienda (28/11/2026, `6042d45`):** venta sin franja ni texto del cliente,
     cobro en efectivo con el cambio al lado, Nequi o transferencia y pago mixto. Falta confirmar una venta real
     con ticket y cajón cuando la impresora y el cajón vuelvan a estar conectados.
+- **Aviso de versión nueva (opción B elegida por el usuario el 28/11/2026, sin migración):** al instalar
+  `6042d45` con ControlPlus abierto, el usuario tuvo que pulsar F5 para ver la versión nueva. Una pantalla
+  abierta conserva la versión que cargó.
+  - `core/update-notice.ts` compara cada minuto, y al volver a la ventana, el script principal con huella que
+    cargó la pantalla con el que entrega `/index.html`.
+  - Si cambió, muestra abajo «Hay una versión nueva de ControlPlus. Termina lo que estás haciendo y pulsa
+    Actualizar». Nunca se recarga sola.
+  - Sin huella (`ng serve`) no pregunta nada.
+  - Véase `ISO-AUD-010`.
+
+## Plan hasta la entrega (decisión del usuario del 28 de noviembre de 2026)
+
+El usuario fijó el orden de lo que falta: **primero terminar las pruebas, después la auditoría general y al final
+el despliegue**. No se abren funciones nuevas salvo correcciones que salgan de las pruebas o de la auditoría.
+
+1. **Terminar las pruebas:**
+   - venta de contado real con ticket y cajón, cuando la impresora y el cajón vuelvan a estar conectados;
+   - aviso de versión nueva en la próxima instalación (`ISO-AUD-010`);
+   - prueba con empleados reales de los tres roles, midiendo tiempo, errores y ayuda (`ISO-AUD-004`). Sin
+     compartir contraseñas con el agente;
+   - el CI debe seguir verde en los cuatro trabajos, incluidos PostgreSQL 18 y navegador.
+2. **Auditoría general sobre el commit que se va a entregar:**
+   - compilación y pruebas obligatorias, CI, dependencias (NuGet y npm) y rendimiento;
+   - SonarQube nuevo, que corre el usuario (`ISO-AUD-005`);
+   - repetición de OWASP ZAP en el entorno aislado;
+   - revisión de los permisos sembrados sin función y de los documentos con estados viejos;
+   - actualizar la matriz ISO y cerrar o aceptar cada hallazgo con su evidencia.
+3. **Despliegue:**
+   - respaldo previo verificado;
+   - instalar la versión final solo con CI verde y `git status` limpio;
+   - revisar en pantalla cada módulo con la lista de verificación;
+   - entregar el manual de uso, la guía de instalación y el kit de recuperación (sin contraseñas en el
+     repositorio).

@@ -630,6 +630,7 @@ Administración → **Auditoría**: lista de solo lectura de las acciones críti
 - **ControlPlus corre como servicio de Windows** («ControlPlus»): arranca solo al encender el equipo, después de PostgreSQL, y se reinicia si falla. No hace falta abrir nada para que funcione; solo el navegador o el acceso directo.
 - **Si el sistema no responde:** en `http://localhost:5000/api/health` debe decir que está sano, y en `/api/health/database` que la base responde. Si no, reinicia el servicio ControlPlus desde Servicios de Windows.
 - **Actualizar el sistema:** con `scripts/service/Install-ControlPlusService.ps1` como Administrador de Windows. Si la versión nueva incluye cambios en la base de datos, se aplican por separado, con respaldo previo y por el procedimiento que acompañe esa versión. **Nunca se aplican al arrancar.** Detalle en `docs/windows-service.md`.
+- **Después de actualizar:** si ControlPlus estaba abierto, abajo aparece «Hay una versión nueva de ControlPlus» con el botón **Actualizar**. Termina la venta o lo que estés haciendo y púlsalo; la pantalla nunca se recarga sola. Si lo abres después de instalar, ya entra con la versión nueva.
 - **Correo para recuperar contraseñas:** se configura con `scripts/email/Set-EmailSettings.ps1` (pide la contraseña de aplicación de la cuenta en una ventana oculta). Esa contraseña no se escribe en ningún archivo del proyecto.
 
 ## 4.14 Reglas fijas del negocio
