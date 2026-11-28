@@ -1089,8 +1089,13 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
 
 ## Plan hasta la entrega (decisión del usuario del 28 de noviembre de 2026)
 
-El usuario fijó el orden de lo que falta: **primero terminar las pruebas, después la auditoría general y al final
-el despliegue**. No se abren funciones nuevas salvo correcciones que salgan de las pruebas o de la auditoría.
+El usuario fijó el orden de lo que falta: **primero terminar las pruebas, después la auditoría general, luego el
+despliegue y al final la restauración de la copia**. No se abren funciones nuevas salvo correcciones que salgan de
+las pruebas o de la auditoría.
+
+**Reparto (aclaración del usuario del mismo día):** **Codex termina las pruebas ISO**: los hallazgos abiertos
+`ISO-AUD-004`, `ISO-AUD-005` e `ISO-AUD-010` y la evidencia sobre la versión final. Claude no toca esos archivos
+mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 
 1. **Terminar las pruebas:**
    - ~~venta de contado real con ticket y cajón~~: **hecha**, aprobada por el usuario el 28/11/2026;
@@ -1114,3 +1119,7 @@ el despliegue**. No se abren funciones nuevas salvo correcciones que salgan de l
    - revisar en pantalla cada módulo con la lista de verificación;
    - entregar el manual de uso, la guía de instalación y el kit de recuperación (sin contraseñas en el
      repositorio).
+4. **Restauración de la copia,** después del despliegue: continuar con la recuperación desde una copia de
+   respaldo. Hoy solo está acreditado el simulacro en el mismo equipo (`RECOVERY_DRILL_OK` del 27/11/2026);
+   falta, por ejemplo, la recuperación en otro equipo. Siempre con `scripts/backups/emergency/`, sin
+   reemplazar `controlplus` sin la confirmación explícita del operador.
