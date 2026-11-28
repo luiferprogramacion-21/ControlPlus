@@ -8,7 +8,7 @@
 .pos-heading h2,.panel-heading h2 { margin:0 0 4px; font-size:18px; font-weight:500; }
 .pos-heading p { margin:0; color:var(--cp-text-muted); font-size:13px; }
 .search-area { position:relative; flex:0 0 auto; }
-.cart-table { min-width:0; min-height:132px; flex:1 1 0; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.cart-table { min-width:0; min-height:132px; flex:1 1 0; overscroll-behavior:contain; scrollbar-gutter:auto; }
 .cart-table table { min-width:0; }
 .cart-table th,.cart-table td { padding:7px 10px; border-bottom:1px solid var(--cp-border); text-align:left; }
 .cart-table th { position:sticky; top:0; z-index:1; background:var(--cp-table-head); color:var(--cp-text-secondary); font-size:12px; box-shadow:0 1px var(--cp-border); }
@@ -52,10 +52,27 @@
 .checkout-actions .button { min-width:150px; }
 .checkout-confirm { flex:1; }
 .link-button { align-self:flex-end; margin-top:8px; }
-@container cp (max-width:1050px) { .pos-grid,.checkout-grid { grid-template-columns:minmax(0,1fr); } .pos-grid { flex:1 0 auto; height:auto; } .summary-card { min-height:280px; } .summary-card__charge { margin-top:20px; } .pos-main { min-height:560px; } .review-card__identity { margin-top:0; } }
+@container cp (max-width:1050px) { .pos-grid,.checkout-grid { grid-template-columns:minmax(0,1fr); } .pos-grid,.checkout-grid { flex:1 0 auto; height:auto; } .checkout-main,.review-card { overflow:visible; } .payment-list { flex:0 0 auto; overflow:visible; } .summary-card { min-height:280px; } .summary-card__charge { margin-top:20px; } .pos-main { min-height:560px; } .review-card__identity { margin-top:0; } }
 @container cp (max-width:680px) { .pos-grid,.checkout-grid { gap:10px; } .pos-main { padding:12px; } .cart-actions { grid-template-columns:repeat(2,minmax(0,1fr)); } .checkout-heading { flex-direction:column; } .amount-due { align-items:flex-start; } .payment-card__grid { grid-template-columns:minmax(0,1fr); } .payment-card__wide { grid-column:auto; } .change-highlight { flex-wrap:wrap; } .change-highlight strong { font-size:28px; } .change-highlight--active strong { font-size:34px; } .review-card__settlement { grid-template-columns:minmax(0,1fr); } }
 .catalog-result.is-active { background:var(--cp-table-head); outline:2px solid var(--cp-primary, #1565c0); outline-offset:-2px; }
 .success-page { align-self:stretch; }
 .drawer-order-status { max-width:560px; margin:10px auto 0; padding:9px 12px; border-radius:8px; background:var(--cp-table-head); color:var(--cp-text-secondary); font-size:13px; line-height:1.45; }
 .drawer-order-status--attention { background:var(--cp-warning-soft); color:var(--cp-warning); }
 .discount-summary { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:8px 12px; border-radius:8px; background:var(--cp-success-soft); color:var(--cp-text-secondary); font-size:12px; }
+/* Cobro más claro (pedido del usuario del 28/11/2026, como la maqueta 07): el medio se elige con botones grandes y el
+   efectivo recibido queda junto al cambio. */
+.method-choice { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.method-choice__option { min-height:46px; padding:0 8px; border:1px solid var(--cp-control-border); border-radius:9px; background:var(--cp-surface); color:var(--cp-text); font-size:15px; font-weight:700; }
+.method-choice__option:hover:not(:disabled) { border-color:var(--cp-primary); background:var(--cp-primary-soft); }
+.method-choice__option.is-active { border:2px solid var(--cp-primary); background:var(--cp-primary-soft); color:var(--cp-primary); }
+.method-choice__option:disabled { opacity:.45; }
+.cash-entry { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px; }
+.cash-entry__received { display:flex; flex-direction:column; justify-content:flex-end; }
+.money-field--large input { height:52px; font-size:24px; font-weight:600; }
+.cash-entry .change-highlight { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:0; margin:0; padding:8px 14px; }
+.cash-entry .change-highlight strong { margin-left:0; }
+.cash-entry .cash-bills, .cash-entry .payment-applied { grid-column:1 / -1; }
+.cash-entry .cash-bills { margin-top:0; }
+.cash-entry .cash-bill { flex:1 1 0; min-width:72px; }
+.payment-applied { margin:0; color:var(--cp-text-secondary); font-size:13px; }
+@container cp (max-width:680px) { .cash-entry { grid-template-columns:minmax(0,1fr); } }

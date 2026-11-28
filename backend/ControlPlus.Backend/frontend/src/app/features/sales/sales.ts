@@ -76,6 +76,8 @@ export class Sales implements OnInit, OnDestroy {
   cashReceived = 0;
   /** Billetes rápidos al cobrar en efectivo. */
   readonly CASH_BILLS = [10_000, 20_000, 50_000, 100_000];
+  /** Medios del cobro como botones grandes (28/11/2026): se elige con un toque en vez de una lista. */
+  readonly PAYMENT_OPTIONS: { code: PaymentCode; name: string }[] = (['EFECTIVO', 'NEQUI', 'TRANSFERENCIA'] as PaymentCode[]).map(code => ({ code, name: this.paymentName(code) }));
   /** Billetes rápidos que suman (19 de noviembre de 2026): el primero reemplaza el exacto y los siguientes se suman. */
   private billsAdding = false;
   /** Una clave por entrada al cobro: evita duplicados allí; volver al carrito termina el intento. */

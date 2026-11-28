@@ -67,7 +67,6 @@
 .cash-bill:hover { border-color:var(--cp-primary); background:var(--cp-primary-soft); }
 .cash-bill small { display:block; font-size:10px; font-weight:500; color:var(--cp-text-secondary); }
 .cash-bill--clear { color:var(--cp-text-secondary); }
-.cash-bills__hint { margin:4px 0 0; }
 .success-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
 /* Venta angosta (menú abierto con tamaño grande): la tabla se compacta para que quepa sin deslizarla (28/11/2026). */
 @container venta (max-width:700px) {

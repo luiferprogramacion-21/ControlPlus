@@ -172,13 +172,13 @@ En cada producto de la venta, **−** y **+** cambian la cantidad y la **×** lo
 
 ## 2.5 Cobrar y el cambio
 
-Se puede pagar con **Efectivo, Transferencia o Nequi**, solos o combinados:
+Se puede pagar con **Efectivo, Transferencia o Nequi**, solos o combinados. En **¿Cómo paga?** toca el botón del medio; viene marcado **Efectivo**.
 
 - **Efectivo exacto** llena el valor justo (atajo **Alt+E**).
 - **Botones de billetes** (10.000, 20.000, 50.000 y 100.000, atajos **Alt+1** a **Alt+4**): el primer toque pone ese billete y cada toque siguiente **suma** otro. Dos toques en 50.000 = $100.000. **Borrar** (Alt+B) deja el recibido en cero. Si escribes el valor a mano, el siguiente billete vuelve a empezar la cuenta.
 - **+ Pago mixto** agrega otro medio. El sistema calcula solo lo que falta (**Usar saldo pendiente**).
 - En **Transferencia y Nequi** la referencia es opcional.
-- En efectivo escribe lo que **recibes** del cliente. El **Cambio** aparece grande: es lo que devuelves.
+- En efectivo escribe en **Efectivo recibido** lo que te entrega el cliente. Al lado aparece el **Cambio** en grande: es lo que devuelves.
 
 ## 2.6 El ticket y la impresión
 

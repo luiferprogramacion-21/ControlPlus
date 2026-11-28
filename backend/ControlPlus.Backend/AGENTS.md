@@ -1062,3 +1062,15 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
     anterior.
   - Con 140 % y el menú abierto la tabla aún no cabe a lo ancho: la X sigue a la vista y el Subtotal se ve
     deslizando o en el Resumen; plegando el menú cabe todo.
+- **Cobro más fácil (pedido del usuario del 28/11/2026, «hazlo más usable e intuitivo», sin migración):** se
+  quitó el texto de ayuda de los billetes y el cobro se acercó a la maqueta 07:
+  - el medio se elige con tres botones grandes (Efectivo, Nequi, Transferencia) en lugar de una lista;
+  - **Efectivo recibido** va en grande, con el **Cambio** al lado, y los billetes rápidos en una fila;
+  - con pago mixto, cada medio tiene sus botones y el efectivo dice cuánto se aplica a la venta.
+  - Misma lógica, atajos (Alt+1 a Alt+4, Alt+E, Alt+B) y validaciones; el «Resumen de la venta» de la
+    derecha no cambia.
+  - Con el resumen debajo (≤ 1.050 px, 150 %), el cobro también se desplaza como página y Confirmar queda a
+    la vista.
+  - En la venta se quitaron el texto «Cliente (opcional para venta normal)» (a crédito sigue avisando que es
+    obligatorio) y la franja vacía que dejaba la reserva de la barra de desplazamiento a la derecha de la
+    tabla.
