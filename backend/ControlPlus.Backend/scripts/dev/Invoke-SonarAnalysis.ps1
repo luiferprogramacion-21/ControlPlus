@@ -73,6 +73,19 @@ try {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\dev\Convert-FrontendLcovForSonar.ps1'
     Assert-LastExitCode 'la preparación del LCOV'
 
+    $coverageDir = Join-Path $solutionDir 'TestResults/Sonar'
+    $venv = Join-Path $analysisDir '.venv-sonar'
+    & py -3 -m venv $venv
+    Assert-LastExitCode 'el entorno aislado de cobertura Python'
+    $python = Join-Path $venv 'Scripts/python.exe'
+    & $python -m pip install 'coverage==7.13.4'
+    Assert-LastExitCode 'la instalación del medidor Python'
+    $coverageData = Join-Path $coverageDir 'python.coverage'
+    & $python -m coverage run --branch --data-file $coverageData scripts/performance/measure-isolated.py
+    Assert-LastExitCode 'la medición del recorrido de rendimiento'
+    & $python -m coverage xml --data-file $coverageData -o (Join-Path $coverageDir 'python.xml')
+    Assert-LastExitCode 'el informe de cobertura Python'
+
     $secureToken = Read-Host 'Token de análisis de controlplus' -AsSecureString
     $env:SONAR_TOKEN = [Net.NetworkCredential]::new('', $secureToken).Password
     if ([string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
@@ -86,6 +99,7 @@ try {
         /d:sonar.scm.disabled=true `
         /d:sonar.cs.opencover.reportsPaths='TestResults/Sonar/**/coverage.opencover.xml' `
         /d:sonar.javascript.lcov.reportPaths='TestResults/Sonar/frontend.lcov' `
+        /d:sonar.python.coverage.reportPaths='TestResults/Sonar/python.xml' `
         /d:sonar.exclusions='**/bin/**,**/obj/**,**/TestResults/**,**/node_modules/**,**/.angular/**,**/dist/**,**/.sonarqube/**,**/coverage/**'
     Assert-LastExitCode 'SonarScanner begin'
 

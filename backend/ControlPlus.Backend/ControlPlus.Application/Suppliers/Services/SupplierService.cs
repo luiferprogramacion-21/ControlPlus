@@ -15,6 +15,8 @@ public sealed class SupplierService(ISupplierRepository repository, IUserReposit
     IPasswordHasher? passwordHasher = null, IPermissionChecker? permissionChecker = null,
     IAuthorizerCredentialResolver? credentialResolver = null, ILoginAttemptCoordinator? loginAttemptCoordinator = null) : ISupplierService
 {
+    private static readonly string[] ActiveStatusFields = ["isActive"];
+
     public async Task<Result<PagedResult<SupplierDto>>> ListAsync(ActorContext actor, SupplierListQuery query, CancellationToken ct = default)
     {
         if (!await HasAsync(actor, PermissionCodes.SuppliersRead, false, ct)) return Denied<PagedResult<SupplierDto>>();
@@ -110,7 +112,7 @@ public sealed class SupplierService(ISupplierRepository repository, IUserReposit
         if (authorizedBy is null) await WriteAuditAsync(actor.UserId, AuditAction.SupplierCreated, supplier, ["isActive"], 1, ct);
         else
             await AuditWriter.WriteAsync(audit, clock, actor.UserId, AuditAction.SupplierCreated, nameof(Proveedor), supplier.Id,
-                new { supplierId = supplier.Id, modifiedFields = new[] { "isActive" }, isActive = supplier.Activo, version = 1L,
+                new { supplierId = supplier.Id, modifiedFields = ActiveStatusFields, isActive = supplier.Activo, version = 1L,
                     AuthorizedBy = authorizedBy, AuthorizedWith = authorizedWith }, ct);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success(Map(supplier));

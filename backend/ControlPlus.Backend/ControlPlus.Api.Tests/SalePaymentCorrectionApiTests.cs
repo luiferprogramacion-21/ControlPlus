@@ -39,6 +39,25 @@ public sealed partial class SalesApiFlowTests
             return await client.SendAsync(message);
         }
         var request = new CorrectSalePaymentsRequest(sale.Version, reason.Id, null, [new("NEQUI", 1000m, null, "NQ-123")]);
+        // La base de esta prueba es descartable. Forzar el fallo al confirmar, tras las escrituras.
+        await using (var scope = _factory!.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OfficialControlPlusDbContext>();
+            var movements = await db.MovimientoCaja.CountAsync();
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE FUNCTION ventas.test_payment_failure() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'forced payment failure' USING ERRCODE = '23514'; END $$;
+                CREATE CONSTRAINT TRIGGER test_payment_failure AFTER INSERT ON ventas.pago_venta
+                DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION ventas.test_payment_failure();
+                """);
+            using var failed = await Correct("payment-correction", request);
+            Assert.False(failed.IsSuccessStatusCode);
+            Assert.Equal(movements, await db.MovimientoCaja.CountAsync());
+            Assert.Equal(sale.Version, await db.Venta.Where(x => x.Id == sale.Id).Select(x => x.Version).SingleAsync());
+            Assert.Equal("APLICADO", await db.PagoVenta.Where(x => x.VentaId == sale.Id).Select(x => x.Estado).SingleAsync());
+            Assert.False(await db.OperacionIdempotente.AnyAsync(x => x.TipoOperacion == "CORREGIR_PAGO_VENTA"));
+            await db.Database.ExecuteSqlRawAsync("DROP TRIGGER test_payment_failure ON ventas.pago_venta");
+        }
         var corrected = await ReadAsync<CorrectSalePaymentsDto>(await Correct("payment-correction", request), HttpStatusCode.OK);
         Assert.Equal(sale.Version + 1, corrected.Version);
         Assert.Equal(-1000m, corrected.CashDifference);

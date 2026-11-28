@@ -152,7 +152,8 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
 - Clasificación: evaluación y medición, ISO/IEC 25040 e ISO/IEC 25023.
 - Evidencia: el último SonarQube publicado corresponde a `b0a4962`; en cambio, el CI de `351f988`
   aprobó los trabajos actuales de PostgreSQL 18 y Playwright.
-- Estado: abierto solo para actualizar la medición de SonarQube sobre un commit vigente.
+- El análisis del 28 de noviembre sobre `9be8d8e` terminó con Quality Gate fallido. La cobertura nueva fue 76,6 % (mínimo 80 %), con un hallazgo de mantenibilidad en proveedores y duplicación nueva del 0,27 %. El analizador todavía no importaba la cobertura del recorrido Python.
+- Se corrigió la asignación repetida del arreglo en proveedores y se incorporó la generación e importación del XML de coverage.py. En la validación local pasaron las 300 operaciones y el script obtuvo 87 % de cobertura combinada de líneas y ramas. El cierre del hallazgo requiere comprobar el siguiente Quality Gate del proyecto.
 
 ### ISO-AUD-006 presupuestos de estilos
 
