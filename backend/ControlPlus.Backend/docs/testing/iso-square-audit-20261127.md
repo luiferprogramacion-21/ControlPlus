@@ -47,6 +47,7 @@ y añade medidas propias para cubrir el modelo de nueve características de 2501
 | Simulacro real de recuperación del 27 de noviembre | `RECOVERY_DRILL_OK`: restauración en 1 minuto y copia de 23 minutos de antigüedad, ambas dentro de la meta de 30 minutos | La copia cifrada coincidió con 39 migraciones, 26 productos, 103 ventas y la última venta; la base temporal se eliminó y no se reemplazó `controlplus`. No acredita todavía la instalación en otro equipo |
 | OWASP ZAP 2.17 contra una API y una base `controlplus_test_*` aisladas | Escaneo pasivo, API Scan anónimo y API Scan con sesión de Cajero, Supervisor y Administrador: unas 420.000 solicitudes. Tres fallas reales corregidas (CSP ausente, carácter nulo y textos largos en permisos), un riesgo residual y seis falsos positivos o alertas informativas | Véase `ISO-AUD-008` y `docs/testing/zap-audit-20261127.md`. No incluye prueba manual de penetración ni reglas de negocio |
 | Pruebas reales en la tienda aprobadas por el usuario | Turno compartido, identificación del operador, cajón en cobro y abono, cierre propio autorizado, impresión térmica y desbloqueo con carné/lector | Acredita dispositivos y flujos en el entorno real; no equivale a una sesión de aceptabilidad observada con empleados de los tres roles |
+| Prueba del usuario en la tienda del 28 de noviembre, con Windows y ControlPlus al 125 % | El punto de venta cortaba el cliente y obligaba a deslizar la tabla para quitar productos; además, Edge mostraba la pantalla anterior después de instalar | Véanse `ISO-AUD-009` e `ISO-AUD-010`. Se reprodujo y verificó con Edge (Playwright, canal `msedge`) a 1.534 × 888 al 100 %, 115 %, 125 % y 150 %, con datos simulados y sin servidor ni base |
 
 ## Matriz ISO IEC 25010 de calidad del producto
 
@@ -54,8 +55,8 @@ y añade medidas propias para cubrir el modelo de nueve características de 2501
 | --- | --- | --- | --- |
 | Adecuación funcional | Pruebas de dominio, API, Angular y recorridos E2E; el CI de `351f988` aprobó PostgreSQL 18 y navegador | Parcialmente acreditada | Mantener la trazabilidad entre requisitos, flujos secundarios/terciarios y pruebas de regresión |
 | Eficiencia de desempeño | 100 búsquedas, 100 ventas y 100 cierres en API local | Objetivo cumplido en la muestra de un cliente | Véanse los percentiles y límites en ISO-AUD-003 |
-| Compatibilidad | Build local Windows, CI Linux, Chromium, impresora térmica, cajón y lector comprobados en la tienda | Parcialmente acreditada | Registrar Edge y ensayar la instalación/recuperación en otro equipo cuando exista uno disponible |
-| Capacidad de interacción | Pruebas Angular y Playwright, más flujos reales aprobados por el usuario en la tienda | Parcialmente acreditada | Ejecutar tareas observadas con empleados Cajero, Supervisor y Administrador y registrar ayuda, errores y tiempo |
+| Compatibilidad | Build local Windows, CI Linux, Chromium y Edge (`ISO-AUD-009`), impresora térmica, cajón y lector comprobados en la tienda; la pantalla nueva se carga al instalar (`ISO-AUD-010`) | Parcialmente acreditada | Ensayar la instalación/recuperación en otro equipo cuando exista uno disponible |
+| Capacidad de interacción | Pruebas Angular y Playwright, flujos reales aprobados por el usuario en la tienda y punto de venta usable a 100 %, 115 %, 125 % y 150 % (`ISO-AUD-009`) | Parcialmente acreditada | Ejecutar tareas observadas con empleados Cajero, Supervisor y Administrador y registrar ayuda, errores y tiempo |
 | Fiabilidad | Pruebas transaccionales y simulacro real de respaldo con RPO/RTO dentro de 30 minutos | Parcialmente acreditada | Ensayar recuperación en otro equipo y fallos controlados de servicio/energía sin tocar la base real |
 | Seguridad | JWT, permisos efectivos, bloqueo de cuentas, auditoría, encabezados HTTP con CSP, auditoría de dependencias sin vulnerabilidades conocidas y OWASP ZAP por rol sin errores 500 ni alertas altas o medias abiertas, salvo el riesgo aceptado de estilos en línea | Parcialmente acreditada | Actualizar SonarQube, ampliar pruebas negativas de sesiones y decidir el endurecimiento de `style-src` |
 | Mantenibilidad | Arquitectura por capas, build con advertencias como error, 402 pruebas .NET, presupuestos de estilos corregidos y Quality Gate previo | Acreditada con observaciones | Actualizar SonarQube sobre el código vigente |
@@ -98,6 +99,7 @@ Estado de medición de los requisitos iniciales:
 | QR-SEC-003 | El escaneo de OWASP ZAP con la política media, sin sesión y con cada rol, no provoca errores 500 ni deja alertas altas o medias sin corregir, aceptar o descartar con motivo | Cumple tras las correcciones de `ISO-AUD-008`; el riesgo de `style-src 'unsafe-inline'` queda aceptado provisionalmente |
 | QR-USE-001 | Cada rol completa sus tareas críticas sin ayuda y dentro del tiempo acordado | Parcial: el usuario aprobó flujos reales en la tienda, pero faltan empleados de los tres roles y tiempos acordados |
 | QR-REC-001 | Un respaldo se restaura en un tiempo máximo acordado sin pérdida de la muestra verificada | Cumple en el simulacro del 27 de noviembre: recuperación 1/30 minutos y antigüedad 23/30 minutos; queda pendiente otro equipo |
+| QR-USE-002 | En el punto de venta, con el tamaño de pantalla que use la tienda (100 % a 150 %), el cliente, la X para quitar cada producto, Cobrar y Confirmar se alcanzan sin deslizar la tabla a los lados | Cumple a 100 %, 115 % y 125 % con el menú plegado o abierto, y a 150 % bajando la pantalla; a 140 % con el menú abierto la X sigue visible, pero el Subtotal de cada línea se ve deslizando (`ISO-AUD-009`) |
 
 ## Hallazgos y correcciones
 
@@ -205,6 +207,62 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
   0 errores 500 y sin errores en la API, en 104.759 respuestas. Solo quedaron el riesgo residual y el falso
   positivo ya explicados.
 - Estado: corregido y validado en el entorno aislado.
+
+### ISO-AUD-009 punto de venta con tamaño grande
+
+- Clasificación: capacidad de interacción (operabilidad y protección frente a errores del usuario),
+  ISO/IEC 25010:2023, y satisfacción, ISO/IEC 25019:2023.
+- Evidencia: el 28 de noviembre de 2026 el usuario probó en la tienda con Windows al 125 % y ControlPlus al
+  125 %. En la práctica la aplicación queda con unos 1.229 × 710 puntos.
+  - Problemas reportados por el usuario: el carrito pedía un alto mínimo de 260 px y una tabla de 760 px de
+    ancho, así que el cliente quedaba cortado abajo y había que deslizar la tabla para llegar a la X.
+  - Problema encontrado al reproducirlo: a 150 % el Resumen con **Cobrar** quedaba fuera de la pantalla, sin
+    poder bajar con el ratón; solo servía F9. En el cobro, **Confirmar** quedaba escondido.
+  - Medición antes de corregir: tabla deslizada 42 px con el menú plegado y 210 px con el menú abierto, y el
+    cliente 22 px por debajo del borde.
+- Corrección (`2b390eb`, `752316b` y `6042d45`), conservando la maqueta salvo lo que pidió el usuario:
+  - el carrito se encoge hasta 132 px y se desplaza por dentro;
+  - la tabla no tiene ancho mínimo fijo y se compacta si la venta queda angosta;
+  - la X queda fija a la derecha;
+  - si no cabe todo, la venta y el cobro se desplazan como página;
+  - por pedido del usuario, el cliente pasó al Resumen, encima de **Cobrar**;
+  - por pedido del usuario, se quitaron el texto «Cliente (opcional…)» y la franja vacía a la derecha de la
+    tabla;
+  - por pedido del usuario, el cobro se simplificó como en la maqueta 07: botones grandes para el medio de pago
+    y **Efectivo recibido** junto al **Cambio**.
+- Validación:
+  - reproducción automatizada con Edge a 1.534 × 888, con datos simulados, al 100 %, 115 %, 125 %, 140 % y
+    150 %, con el menú plegado y abierto, en venta, cobro en efectivo, Nequi y pago mixto;
+  - después de corregir: tabla sin deslizamiento y X visible en todos los casos; cliente, Cobrar y Confirmar
+    visibles o alcanzables bajando la pantalla; lista de sugerencias completa;
+  - Angular 862/862, .NET sin integración 431/431 y CI verde en los cuatro trabajos (ejecuciones
+    `46163574254`, `46165808339` y `46168678402`).
+- Límite: a 140 % con el menú abierto la tabla todavía no cabe a lo ancho. La X sigue visible y el Subtotal
+  de cada línea se ve deslizando o en el Resumen; plegando el menú cabe todo.
+- Estado: corregido. El usuario aprobó la venta a 125 % el mismo día; el cobro simplificado queda pendiente de
+  su revisión en la tienda.
+
+### ISO-AUD-010 la pantalla anterior seguía apareciendo después de instalar
+
+- Clasificación: compatibilidad e instalabilidad (flexibilidad), ISO/IEC 25010:2023.
+- Evidencia: el 28 de noviembre de 2026, después de instalar `2b390eb` con CI verde, el usuario seguía viendo
+  la versión anterior.
+  - El servicio tenía los archivos nuevos: el estilo nuevo estaba en `wwwroot`, con fecha de las 11:23.
+  - El servidor entregaba `index.html` sin `Cache-Control`. Edge lo reutilizaba por su cuenta, junto con los
+    scripts viejos que tenía guardados.
+  - La causa afecta a cualquier actualización, no solo a esta.
+- Corrección (`752316b`, `ControlPlus.Api/Security/FrontendCaching.cs`):
+  - `index.html`, la ruta de respaldo que lo devuelve, los íconos y los logos se entregan con `no-cache`: el
+    navegador pregunta siempre y recibe 304 si no cambió;
+  - los scripts y estilos con huella en el nombre (`main-XXXXXXXX.js`, `chunk-…`, `styles-…`) van con
+    `public, max-age=31536000, immutable`, porque una versión nueva trae nombres nuevos.
+- Pruebas: `FrontendCachingTests`, que levanta la API con una carpeta de pantalla temporal y comprueba la
+  cabecera de `/`, `/operacion/ventas`, un script con huella y un logo, además de la regla por nombre de
+  archivo. .NET sin integración pasó de 274 a 282 pruebas.
+- Validación: CI verde (`46165808339`). Con esa instalación el usuario vio la pantalla nueva; se le indicó
+  recargar una vez con Ctrl+F5, porque Edge aún guardaba la página anterior.
+- Estado: corregido. Falta confirmar con la instalación de `6042d45` que la versión nueva aparece sin
+  recargar.
 
 ## Criterio de cierre de la auditoría
 
