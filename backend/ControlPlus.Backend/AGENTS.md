@@ -1041,8 +1041,8 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
   - el carrito exigía 260 px de alto y 760 px de ancho, así que el cliente quedaba cortado abajo;
   - había que deslizar la tabla para llegar a la X.
 
-  Además, a 150 % el resumen con **Cobrar** quedaba fuera de la pantalla sin poder desplazarse. Se conserva la
-  maqueta 06 (cliente debajo del carrito) y se ajustaron los tamaños:
+  Además, a 150 % el resumen con **Cobrar** quedaba fuera de la pantalla sin poder desplazarse. Se ajustaron
+  los tamaños:
   - el carrito se encoge hasta 132 px y se desplaza por dentro;
   - la tabla no tiene ancho mínimo fijo;
   - la columna de la X queda fija a la derecha;
@@ -1052,3 +1052,13 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
 
   Se verificó con Edge a 1.534 × 888 al 100 %, 125 % y 150 %, con el menú plegado y abierto, en venta y en
   cobro.
+  - **Cliente en el Resumen (aprobado por el usuario el mismo día, se aparta de la maqueta 06):** «Cliente» y
+    **Buscar o crear · F3** pasan al panel derecho, justo encima de **Cobrar**; el carrito gana ese espacio.
+  - **La pantalla nueva se ve al instalar:** el servidor entregaba `index.html` sin `Cache-Control` y Edge
+    seguía mostrando la versión anterior después de instalar. Ahora `index.html`, íconos y logos van con
+    `no-cache` (el navegador pregunta y recibe 304 si no cambió), y los archivos con huella (`main-XXXXXXXX.js`,
+    `chunk-…`, `styles-…`) con `immutable` (`ControlPlus.Api/Security/FrontendCaching.cs`). La primera vez
+    después de esta actualización hay que recargar con Ctrl+F5, porque Edge todavía tiene guardada la página
+    anterior.
+  - Con 140 % y el menú abierto la tabla aún no cabe a lo ancho: la X sigue a la vista y el Subtotal se ve
+    deslizando o en el Resumen; plegando el menú cabe todo.

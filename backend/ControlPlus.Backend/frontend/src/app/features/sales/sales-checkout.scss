@@ -77,3 +77,9 @@
   .cart-remove-cell { width:40px; }
   .cart-table .pos-select { padding:4px 2px; }
 }
+/* Cliente en el Resumen, justo encima de Cobrar (pedido del usuario del 28/11/2026). */
+.summary-card__customer { margin-top:auto; padding-top:12px; }
+.summary-card__customer + .summary-card__charge { margin-top:12px; }
+.summary-card .customer-selector { flex-wrap:wrap; gap:4px 12px; }
+.summary-card .customer-selector > span { flex:1 1 auto; }
+.summary-card .customer-selector > b { margin-left:auto; }

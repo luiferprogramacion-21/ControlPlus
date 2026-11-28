@@ -306,10 +306,11 @@ if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
 // Pantalla compilada (Angular) en wwwroot cuando se instala como servicio; en desarrollo no hay wwwroot y se sigue
 // usando ng serve con su proxy.
 var hasFrontend = File.Exists(Path.Combine(app.Environment.WebRootPath ?? string.Empty, "index.html"));
+var frontendFiles = FrontendCaching.Options();
 if (hasFrontend)
 {
     app.UseDefaultFiles();
-    app.UseStaticFiles();
+    app.UseStaticFiles(frontendFiles);
 }
 app.UseRateLimiter();
 app.UseAuthentication();
@@ -342,7 +343,7 @@ if (hasFrontend)
 {
     // Las rutas de la pantalla (/operacion/...) devuelven index.html; las de /api que no existen siguen dando 404.
     // nonfile: los archivos (main.js, estilos) los sirve UseStaticFiles; solo las rutas de la pantalla caen aquí.
-    app.MapFallbackToFile("{**path:nonfile:regex(^(?!api(/|$)).*$)}", "index.html").AllowAnonymous();
+    app.MapFallbackToFile("{**path:nonfile:regex(^(?!api(/|$)).*$)}", "index.html", frontendFiles).AllowAnonymous();
 }
 
 await app.RunAsync();

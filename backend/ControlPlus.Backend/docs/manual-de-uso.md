@@ -151,13 +151,13 @@ Menú **Punto de venta**.
 
 1. **Agregar productos.** Busca por código interno, **código de barras** (con el lector), referencia o nombre, y pulsa **Agregar · Enter**. Con el lector basta escanear. Escanear el mismo producto varias veces suma la cantidad.
 2. **Ajustar cantidades.** Pulsa **Cantidad · F4** o cambia el número en la línea. Las cantidades son siempre **enteras** (unidad, paquete o metro). No se puede vender más de lo que hay en existencias. **Quitar · Supr** saca la línea.
-3. **Cliente.** Es opcional en una venta de contado. Búscalo si quieres dejarlo en la venta.
+3. **Cliente.** Es opcional en una venta de contado. Está en el **Resumen** de la derecha, justo encima de **Cobrar**: pulsa **Buscar o crear · F3** si quieres dejarlo en la venta.
 4. Pulsa **Cobrar · F9** y registra el pago (ver 2.5).
 5. **Confirmar venta · Enter**. El sistema registra el pago, descuenta el inventario y manda el ticket a imprimir.
 
 Atajos útiles: **Enter** agrega, **F4** cantidad, **Supr** quita, **Esc** vuelve, **Nueva venta · Enter** empieza otra.
 
-En cada producto de la venta, **−** y **+** cambian la cantidad y la **×** lo quita. Al cobrar en efectivo, los botones **Exacto**, **10.000**, **20.000**, **50.000** y **100.000** escriben lo que entrega el cliente y el sistema muestra el **cambio**.
+En cada producto de la venta, **−** y **+** cambian la cantidad y la **×** lo quita; la **×** siempre queda a la vista a la derecha de la tabla. Al cobrar en efectivo, los botones **Exacto**, **10.000**, **20.000**, **50.000** y **100.000** escriben lo que entrega el cliente y el sistema muestra el **cambio**.
 
 **Cancelar antes de cobrar:** pulsa **Cancelar venta**; el sistema pregunta «¿Cancelar esta venta?». **Confirmar cancelación** la descarta; **Continuar venta** vuelve.
 
