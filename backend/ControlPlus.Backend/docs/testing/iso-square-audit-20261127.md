@@ -242,8 +242,8 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
 - Límite: a 140 % con el menú abierto la tabla todavía no cabe a lo ancho. La X sigue visible y el Subtotal
   de cada línea se ve deslizando o en el Resumen; plegando el menú cabe todo.
 - Estado: corregido y aprobado por el usuario en la tienda el 28 de noviembre de 2026: venta sin franja ni texto
-  del cliente, cobro en efectivo con el cambio al lado, Nequi o transferencia y pago mixto. Falta confirmar una
-  venta real con ticket y cajón cuando la impresora y el cajón vuelvan a estar conectados.
+  del cliente, cobro en efectivo con el cambio al lado, Nequi o transferencia y pago mixto. El mismo día confirmó una
+  venta real con la impresora térmica y el cajón conectados: ambos funcionaron correctamente.
 
 ### ISO-AUD-010 la pantalla anterior seguía apareciendo después de instalar
 

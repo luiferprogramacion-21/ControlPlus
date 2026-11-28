@@ -1075,8 +1075,8 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
     obligatorio) y la franja vacía que dejaba la reserva de la barra de desplazamiento a la derecha de la
     tabla.
   - **Aprobado por el usuario en la tienda (28/11/2026, `6042d45`):** venta sin franja ni texto del cliente,
-    cobro en efectivo con el cambio al lado, Nequi o transferencia y pago mixto. Falta confirmar una venta real
-    con ticket y cajón cuando la impresora y el cajón vuelvan a estar conectados.
+    cobro en efectivo con el cambio al lado, Nequi o transferencia y pago mixto. Ese mismo día confirmó también
+    una venta real con la impresora y el cajón conectados: «funcionan a la perfección».
 - **Aviso de versión nueva (opción B elegida por el usuario el 28/11/2026, sin migración):** al instalar
   `6042d45` con ControlPlus abierto, el usuario tuvo que pulsar F5 para ver la versión nueva. Una pantalla
   abierta conserva la versión que cargó.
@@ -1093,7 +1093,7 @@ El usuario fijó el orden de lo que falta: **primero terminar las pruebas, despu
 el despliegue**. No se abren funciones nuevas salvo correcciones que salgan de las pruebas o de la auditoría.
 
 1. **Terminar las pruebas:**
-   - venta de contado real con ticket y cajón, cuando la impresora y el cajón vuelvan a estar conectados;
+   - ~~venta de contado real con ticket y cajón~~: **hecha**, aprobada por el usuario el 28/11/2026;
    - aviso de versión nueva en la próxima instalación (`ISO-AUD-010`);
    - el CI debe seguir verde en los cuatro trabajos, incluidos PostgreSQL 18 y navegador.
 
