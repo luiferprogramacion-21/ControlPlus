@@ -1074,3 +1074,6 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
   - En la venta se quitaron el texto «Cliente (opcional para venta normal)» (a crédito sigue avisando que es
     obligatorio) y la franja vacía que dejaba la reserva de la barra de desplazamiento a la derecha de la
     tabla.
+  - **Aprobado por el usuario en la tienda (28/11/2026, `6042d45`):** venta sin franja ni texto del cliente,
+    cobro en efectivo con el cambio al lado, Nequi o transferencia y pago mixto. Falta confirmar una venta real
+    con ticket y cajón cuando la impresora y el cajón vuelvan a estar conectados.
