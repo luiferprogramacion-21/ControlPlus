@@ -565,6 +565,9 @@ export class Sales implements OnInit, OnDestroy {
   startCheckout(): void {
     if (!this.cart().length || !this.canSell || this.locked || this.checkoutMode()) return;
     this.error.set(''); this.feedback.set('');
+    // Una cantidad mayor que las existencias no pasa al cobro: se lleva a la persona al campo que debe corregir.
+    const short = this.cart().find(line => this.overStock(line));
+    if (short) { this.error.set(this.overStockText(short)); this.selectedProductId.set(short.product.id); this.focusQuantity(); return; }
     // A credit needs a customer: choose or register one right here before going to the payment screen.
     if (this.saleType() === 'CREDITO' && !this.customerId) {
       if (!this.hasCustomerAccess) { this.error.set('Para vender a crédito se necesita un cliente, y no tienes permiso para consultar ni registrar clientes.'); return; }
@@ -841,6 +844,11 @@ export class Sales implements OnInit, OnDestroy {
   removeLast(): void { const id = this.cart().at(-1)?.product.id; if (id) this.remove(id); }
   removeSelected(): void { const id = this.selectedProductId() ?? this.cart().at(-1)?.product.id; if (id) this.remove(id); }
   update(): void { this.cart.set([...this.cart()]); }
+  /** La cantidad pide más de lo que hay en existencias. */
+  overStock(line: CartLine): boolean { return Number(line.quantity) > line.product.availableStock; }
+  private overStockText(line: CartLine): string {
+    return `Solo hay ${groupedNumber(line.product.availableStock)} unidades de ${line.product.name}. Corrige la cantidad marcada en rojo.`;
+  }
   /** Botones + y − de la cantidad (decisión del 19 de noviembre de 2026): respetan los mismos límites que escribirla. */
   stepQuantity(line: CartLine, delta: number): void {
     if (this.locked) return;
@@ -848,13 +856,15 @@ export class Sales implements OnInit, OnDestroy {
     line.quantity = Number(line.quantity || 0) + delta;
     this.normalizeQuantity(line);
   }
-  /** Keeps the quantity an integer between 1 and the available stock once the cashier leaves the field. */
+  /**
+   * Deja la cantidad como un entero de al menos 1 al salir del campo. Si pasa de las existencias ya no se cambia sola
+   * (pedido del usuario del 28/11/2026): queda marcada en rojo, se explica cuántas hay y no se deja cobrar hasta corregirla.
+   */
   normalizeQuantity(line: CartLine): void {
     const quantity = Math.trunc(Number(line.quantity));
-    const max = line.product.availableStock;
     if (!Number.isFinite(quantity) || quantity < 1) line.quantity = 1;
-    else if (quantity > max) { line.quantity = max; this.error.set(`Solo hay ${groupedNumber(max)} unidades disponibles de ${line.product.name}.`); }
     else line.quantity = quantity;
+    if (this.overStock(line)) this.error.set(this.overStockText(line));
     if (line.priceType === 'MAYORISTA' && Number(line.quantity) < this.WHOLESALE_MIN) {
       line.priceType = 'MINORISTA';
       this.feedbackKind.set('info');

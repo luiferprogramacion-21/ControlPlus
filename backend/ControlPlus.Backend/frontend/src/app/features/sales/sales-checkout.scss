@@ -82,3 +82,8 @@
 .summary-card .customer-selector { flex-wrap:wrap; gap:4px 12px; }
 .summary-card .customer-selector > span { flex:1 1 auto; }
 .summary-card .customer-selector > b { margin-left:auto; }
+/* Cantidad mayor que las existencias (28/11/2026): la fila y el campo en rojo, con cuántas hay. */
+.cart-table tbody tr.is-over-stock td { background:var(--cp-error-soft); }
+.cart-table tbody tr.is-over-stock .cart-remove-cell { background:var(--cp-error-soft); }
+.cart-table tr.is-over-stock .quantity-control { border:2px solid var(--cp-error); }
+.cart-table .cart-stock-error { margin-top:4px; color:var(--cp-error) !important; font-size:12px; font-weight:700; text-align:center; }

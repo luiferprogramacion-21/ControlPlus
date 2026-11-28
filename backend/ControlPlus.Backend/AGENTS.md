@@ -1123,3 +1123,21 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
    respaldo. Hoy solo está acreditado el simulacro en el mismo equipo (`RECOVERY_DRILL_OK` del 27/11/2026);
    falta, por ejemplo, la recuperación en otro equipo. Siempre con `scripts/backups/emergency/`, sin
    reemplazar `controlplus` sin la confirmación explícita del operador.
+- **El Cajero cierra la caja que abrió otra persona (decisión del usuario del 28/11/2026, sin migración):** sustituye
+  «el Cajero solo cierra su propio turno individual» de C.1.
+  - El Cajero con `CASH.OWN_READ` cuenta y cierra **cualquier caja abierta**: la suya, la que abrió otra persona o la
+    compartida. Siempre necesita la autorización de un Supervisor o del Administrador (carné o usuario y
+    contraseña). Queda registrado como quien cerró, junto con el autorizador.
+  - Para contar la caja, `GET /api/cash/reconciliation` responde a quien tenga `CASH.OWN_READ`, aunque el turno
+    sea de otra persona. El estado del turno (`/api/cash/state`) sigue reservado como antes.
+  - Inicio muestra «Cerrar caja» a quien puede cerrar.
+  - Pruebas: `Cashier_ClosesShiftOpenedByAnother_OnlyWithSupervisorAuthorization` y la de la pantalla de Caja.
+  - Se corrigió también «Responsable: Turno compartido», que salía siempre que la caja la había abierto otra
+    persona: ahora muestra su nombre, y «Turno compartido» solo en turno compartido. El resumen del cierre dice
+    «Quién cierra».
+- **Cantidad mayor que las existencias (pedido del usuario del 28/11/2026, sin migración):** antes el punto de venta
+  cambiaba solo la cantidad a lo que había (35 → 30) y dejaba cobrar.
+  - Ahora la cantidad escrita se conserva y la fila y el campo quedan en rojo con «Solo hay N».
+  - El aviso dice «Solo hay N unidades de … Corrige la cantidad marcada en rojo».
+  - **Cobrar** no pasa al cobro hasta corregirla y lleva el cursor a esa cantidad.
+  - El botón + sigue sin pasar de las existencias.

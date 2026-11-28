@@ -189,6 +189,31 @@ public sealed partial class CashApiFlowTests
         Assert.Equal(owned.Id, closed.ShiftId);
     }
 
+    /// <summary>
+    /// Decisión del usuario del 28/11/2026: el Cajero también cierra la caja que abrió otra persona, siempre con la
+    /// autorización de un Supervisor o del Administrador; queda registrado como quien cerró.
+    /// </summary>
+    [Fact, Trait("Category", "Integration")]
+    public async Task Cashier_ClosesShiftOpenedByAnother_OnlyWithSupervisorAuthorization()
+    {
+        var scenario = await PrepareCorrectionScenarioAsync(0m);
+        using var cashier = CreateClient();
+        SetBearer(cashier, (await LoginAsync(cashier, CashierUserName, CashierPassword)).AccessToken);
+
+        var reconciliation = await ReconcileAsync(cashier);
+        Assert.Equal(scenario.Shift.Id, reconciliation.ShiftId);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cashier.PostAsJsonAsync(
+            $"/api/cash/shifts/{scenario.Shift.Id}/close", BalancedClose(reconciliation))).StatusCode);
+        var closed = await ReadSuccessAsync<CashReconciliationDto>(await cashier.PostAsJsonAsync(
+            $"/api/cash/shifts/{scenario.Shift.Id}/close", BalancedClose(reconciliation) with
+            { Authorization = new CashCloseAuthorizationRequest(SupervisorUserName, SupervisorPassword) }), HttpStatusCode.OK);
+        Assert.Equal(scenario.Shift.Id, closed.ShiftId);
+
+        using var administrator = AuthenticatedClient(scenario.Administrator.AccessToken);
+        var state = await ReadSuccessAsync<CashStateDto>(await administrator.GetAsync("/api/cash/state"), HttpStatusCode.OK);
+        Assert.False(state.HasOpenShift);
+    }
+
     [Fact, Trait("Category", "Integration")]
     public async Task OwnRead_IndividualOwnerKeepsOwnDetailsAfterManagementPermissionRevoked()
     {
@@ -697,7 +722,8 @@ public sealed partial class CashApiFlowTests
         Assert.DoesNotContain(scenario.Shift.InitialAmount.ToString("0"), payload, StringComparison.Ordinal);
         Assert.DoesNotContain(scenario.Administrator.User.Id.ToString(), payload, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Observación privada del responsable", payload, StringComparison.Ordinal);
-        Assert.Equal(HttpStatusCode.Forbidden,
+        // Decisión del 28/11/2026: quien conserva CASH.OWN_READ cuenta la caja abierta para cerrarla con autorización.
+        Assert.Equal(HttpStatusCode.OK,
             (await client.GetAsync("/api/cash/reconciliation")).StatusCode);
     }
 

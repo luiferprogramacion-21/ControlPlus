@@ -150,7 +150,7 @@ Lo mismo pasa con las demás operaciones con dinero o productos (movimientos de 
 Menú **Punto de venta**.
 
 1. **Agregar productos.** Busca por código interno, **código de barras** (con el lector), referencia o nombre, y pulsa **Agregar · Enter**. Con el lector basta escanear. Escanear el mismo producto varias veces suma la cantidad.
-2. **Ajustar cantidades.** Pulsa **Cantidad · F4** o cambia el número en la línea. Las cantidades son siempre **enteras** (unidad, paquete o metro). No se puede vender más de lo que hay en existencias. **Quitar · Supr** saca la línea.
+2. **Ajustar cantidades.** Pulsa **Cantidad · F4** o cambia el número en la línea. Las cantidades son siempre **enteras** (unidad, paquete o metro). No se puede vender más de lo que hay en existencias: si escribes más, la línea se pone **en rojo** con «Solo hay …», no deja **Cobrar** y el cursor queda en la cantidad para que la corrijas. **Quitar · Supr** saca la línea.
 3. **Cliente.** Es opcional en una venta de contado. Está en el **Resumen** de la derecha, justo encima de **Cobrar**: pulsa **Buscar o crear · F3** si quieres dejarlo en la venta.
 4. Pulsa **Cobrar · F9** y registra el pago (ver 2.5).
 5. **Confirmar venta · Enter**. El sistema registra el pago, descuenta el inventario y manda el ticket a imprimir.
@@ -284,7 +284,7 @@ La columna **Debe** de Clientes muestra cuánto debe cada cliente en total, suma
 
 | Necesitas | Quién |
 | --- | --- |
-| Cerrar la caja que tú abriste | Tú mismo, con la autorización de un Supervisor o del Administrador (ver 2.13) |
+| Cerrar la caja (la que abriste tú o la que abrió otra persona) | Tú mismo, con la autorización de un Supervisor o del Administrador (ver 2.13) |
 | Anular una venta | Supervisor o Administrador |
 | Cambio de producto de una venta ya hecha | Supervisor o Administrador |
 | Anular un abono, perdonar una deuda | Supervisor / Administrador (anular) · solo Administrador (perdonar) |
@@ -297,7 +297,7 @@ La columna **Debe** de Clientes muestra cuánto debe cada cliente en total, suma
 ## 2.13 Al terminar tu turno
 
 1. Confirma que no quedan ventas a medias (recupera o descarta).
-2. **Cierra la caja** si tú la abriste en turno individual: pulsa **Cerrar caja** (en Caja o en Inicio), cuenta el efectivo y confirma. Un Supervisor o el Administrador autoriza el cierre con su carné o su usuario y contraseña. Si el efectivo no cuadra, escribe qué pasó. En turno compartido, el cierre lo hace quien abrió la caja.
+2. **Cierra la caja**, la hayas abierto tú o la haya abierto otra persona (también en turno compartido): pulsa **Cerrar caja** (en Caja o en Inicio), cuenta el efectivo y confirma. Un Supervisor o el Administrador autoriza el cierre con su carné o su usuario y contraseña. Si el efectivo no cuadra, escribe qué pasó. Queda registrado que tú cerraste y quién autorizó.
 3. Sal del sistema con el botón de salir de la barra superior.
 
 ---
@@ -666,7 +666,7 @@ Estas reglas no se pueden cambiar con permisos:
 | Movimientos de caja | — | con Administrador | ✔ |
 | Abrir el cajón sin una venta | — | ✔ | ✔ |
 | Habilitar el cajón de dinero | — | — | ✔ |
-| Cerrar la caja | la suya, con autorización | ✔ (con Administrador si hay diferencia) | ✔ |
+| Cerrar la caja | cualquiera abierta, con autorización | ✔ (con Administrador si hay diferencia) | ✔ |
 | Anular una venta | — | con Administrador | ✔ |
 | Cambio de productos | — | con Administrador | ✔ |
 | Reimprimir tickets | ✔ | ✔ | ✔ |

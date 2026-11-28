@@ -104,10 +104,20 @@ describe('Sales: punto de venta de contado', () => {
       const two = product({ availableStock: 2 }); component.add(two); component.add(two); component.add(two);
       expect(component.cart()[0].quantity).toBe(2); expect(component.error()).toContain('Solo hay 2');
     });
-    it('normaliza la cantidad escrita a un entero dentro de las existencias', () => {
+    it('una cantidad mayor que las existencias no se cambia sola: queda marcada y no deja cobrar (28/11/2026)', () => {
       component.add(product()); const line = component.cart()[0];
-      line.quantity = 9; component.normalizeQuantity(line); expect(line.quantity).toBe(5);
+      line.quantity = 9; component.normalizeQuantity(line);
+      expect(line.quantity).toBe(9); expect(component.overStock(line)).toBe(true);
+      expect(component.error()).toContain('Solo hay 5'); expect(component.error()).toContain('Corrige la cantidad marcada en rojo');
+      component.startCheckout();
+      expect(component.checkoutMode()).toBe(false); expect(component.error()).toContain('Solo hay 5');
+      line.quantity = 5; component.normalizeQuantity(line); expect(component.overStock(line)).toBe(false);
+      component.startCheckout(); expect(component.checkoutMode()).toBe(true);
+    });
+    it('normaliza la cantidad escrita a un entero de al menos 1', () => {
+      component.add(product()); const line = component.cart()[0];
       line.quantity = 0; component.normalizeQuantity(line); expect(line.quantity).toBe(1);
+      line.quantity = 3.7; component.normalizeQuantity(line); expect(line.quantity).toBe(3);
     });
   });
 

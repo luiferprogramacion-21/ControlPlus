@@ -183,7 +183,7 @@ public sealed class CashController(
         await RegisterMovementAsync(request, cashService.RegisterCashDropAsync, cancellationToken);
 
     [HttpGet("reconciliation")]
-    // Auditoría C.1: el Cajero cuenta su propio turno individual; el servicio exige CASH.SHIFT_MANAGE o ser su responsable.
+    // Auditoría C.1 y decisión del 28/11/2026: el Cajero cuenta cualquier caja abierta para cerrarla con autorización.
     [PermissionAuthorize(PermissionCodes.CashOwnRead)]
     [ProducesResponseType<CashReconciliationDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -199,7 +199,7 @@ public sealed class CashController(
     }
 
     [HttpPost("shifts/{shiftId:guid}/close")]
-    // Auditoría C.1: el Cajero cierra su propio turno con autorización; el servicio valida permiso, responsable y autorizador.
+    // Auditoría C.1 y decisión del 28/11/2026: el Cajero cierra cualquier caja abierta con autorización; el servicio valida permiso y autorizador.
     [PermissionAuthorize(PermissionCodes.CashOwnRead)]
     [Consumes("application/json")]
     [ProducesResponseType<CashReconciliationDto>(StatusCodes.Status200OK)]
