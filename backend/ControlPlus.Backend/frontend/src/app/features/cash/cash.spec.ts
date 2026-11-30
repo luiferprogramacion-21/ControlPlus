@@ -321,43 +321,22 @@ describe('Cierre de caja del Cajero (pruebas del usuario del 24/11/2026, punto 4
   });
 });
 
-describe('El Cajero cierra la caja que abrió otra persona (decisión del 28/11/2026)', () => {
-  it('cuenta la caja abierta por el Administrador y la cierra con la autorización de un Supervisor', async () => {
-    const reconciliation: Reconciliation = {
-      shiftId: 'shift-admin', shiftVersion: 7, totalExpected: 50_000, totalCounted: null, totalDifference: null, cashDifference: null,
-      paymentMethods: [{ paymentMethodId: 'cash-1', code: 'EFECTIVO', name: 'Efectivo', affectsCash: true, expectedAmount: 50_000, countedAmount: null, difference: null }],
-    };
-    // Sin permisos de administrar la caja, el estado no trae el turno de otra persona: solo que hay una caja abierta y de quién.
+describe('La caja la cierra quien la abrió o un cargo superior (30/11/2026)', () => {
+  it('un Cajero no ve «Cerrar caja» ni cuenta la caja que abrió otra persona', async () => {
     const foreign = { isConfigured: true, hasOpenShift: true, defaultShiftMode: null, requiresPreviousShiftClosure: false,
       requiresOperatorSession: false, guidance: null, currentShift: null, ownOperatorSession: null, openShiftResponsibleName: 'Administrador' };
-    const api = {
-      state: vi.fn().mockResolvedValue(foreign), movements: vi.fn().mockResolvedValue({ items: [] }),
-      reconciliation: vi.fn().mockResolvedValue(reconciliation), close: vi.fn().mockResolvedValue(reconciliation),
-      closureDifferenceReasons: vi.fn(),
-    };
-    const prompts: AuthorizationPrompt[] = [];
-    const dialog = { open: vi.fn(async (prompt: AuthorizationPrompt) => { prompts.push(prompt); await prompt.run({ userName: 'supervisor', password: 'clave' }); return true; }) };
+    const api = { state: vi.fn().mockResolvedValue(foreign), movements: vi.fn().mockResolvedValue({ items: [] }), reconciliation: vi.fn() };
     TestBed.configureTestingModule({ providers: [
       { provide: CashApi, useValue: api },
       { provide: SessionService, useValue: { has: (permission: string) => permission === 'CASH.OWN_READ', hasRole: () => false, user: () => ({ id: 'u-cajero', userName: 'cajero', displayName: 'Cajera' }) } },
-      { provide: AuthorizationDialog, useValue: dialog },
+      { provide: AuthorizationDialog, useValue: { open: vi.fn() } },
       { provide: OperatorCard, useValue: { ensure: vi.fn(async () => individual) } },
       { provide: EstablishmentService, useValue: { name: () => 'Tienda', load: () => Promise.resolve() } },
       { provide: ConfirmationDialog, useValue: { confirm: vi.fn(async () => true) } },
     ] });
     const screen = TestBed.runInInjectionContext(() => new Cash());
-
     await screen.refresh();
-    expect(screen.canClose).toBe(true);
-    expect(api.reconciliation).toHaveBeenCalled();
-    expect(screen.reconciliation()?.shiftId).toBe('shift-admin');
-
-    screen.counted = { 'cash-1': 50_000 };
-    await screen.close();
-    expect(prompts).toHaveLength(1);
-    expect(api.close).toHaveBeenCalledWith('shift-admin', expect.objectContaining({
-      version: 7, paymentMethods: [{ paymentMethodId: 'cash-1', countedAmount: 50_000 }],
-      authorization: expect.objectContaining({ userName: 'supervisor' }),
-    }));
+    expect(screen.canClose).toBe(false);
+    expect(api.reconciliation).not.toHaveBeenCalled();
   });
 });

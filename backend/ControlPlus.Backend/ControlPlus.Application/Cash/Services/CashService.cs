@@ -404,14 +404,14 @@ public sealed partial class CashService(
     public async Task<Result<CashReconciliationDto>> GetReconciliationAsync(
         ActorContext actor, CancellationToken cancellationToken = default)
     {
-        // Auditoría del 23/11/2026 (C.1): el Cajero cuenta la caja para cerrarla. Desde el 28/11/2026 (decisión del usuario)
-        // puede contar y cerrar cualquier caja abierta, también la que abrió otra persona o la compartida; el cierre exige
-        // la autorización de un Supervisor o del Administrador.
+        // Auditoría del 23/11/2026 (C.1): el Cajero ve el arqueo solo de su propio turno individual, para poder cerrarlo.
         var canManage = await permissionChecker.HasPermissionAsync(actor.UserId, PermissionCodes.CashShiftManage, cancellationToken);
         var error = await RequireAsync(actor, canManage ? PermissionCodes.CashShiftManage : PermissionCodes.CashOwnRead, cancellationToken);
         if (error is not null) return Result.Failure<CashReconciliationDto>(error);
         var shift = await repository.GetOpenShiftAsync(false, cancellationToken);
         if (shift is null) return Result.Failure<CashReconciliationDto>(ApplicationError.NotFound("un turno abierto"));
+        if (!canManage && (shift.ModoOperacion != CashConstants.IndividualMode || shift.UsuarioResponsableId != actor.UserId))
+            return Result.Failure<CashReconciliationDto>(ApplicationError.Forbidden("Solo quien abrió la caja, un Supervisor o el Administrador pueden contarla y cerrarla."));
         var expected = await repository.GetExpectedAmountsAsync(shift.Id, cancellationToken);
         var validation = ValidateExpectedMethods(expected);
         return validation is null
@@ -425,9 +425,8 @@ public sealed partial class CashService(
         CloseCashShiftRequest request,
         CancellationToken cancellationToken = default)
     {
-        // Auditoría del 23/11/2026 (C.1): un Cajero cierra la caja con la autorización de un Supervisor o del Administrador;
-        // quien administra la caja la cierra solo, como antes. Desde el 28/11/2026 el Cajero también cierra la caja que abrió
-        // otra persona o la compartida (decisión del usuario): queda registrado quién cerró y quién autorizó.
+        // Auditoría del 23/11/2026 (C.1): un Cajero cierra su propio turno individual con la autorización de un Supervisor o
+        // del Administrador, igual que para abrirlo; quien administra la caja lo cierra solo, como antes.
         var canManage = await permissionChecker.HasPermissionAsync(actor.UserId, PermissionCodes.CashShiftManage, cancellationToken);
         var error = await RequireAsync(actor, canManage ? PermissionCodes.CashShiftManage : PermissionCodes.CashOwnRead, cancellationToken);
         if (error is not null) return Result.Failure<CashReconciliationDto>(error);
@@ -481,6 +480,9 @@ public sealed partial class CashService(
             request.Authorization is null;
         var shift = await repository.GetShiftForUpdateAsync(shiftId, cancellationToken);
         if (shift is null) return Result.Failure<CashReconciliationDto>(ApplicationError.NotFound("el turno de caja"));
+        if (!canManage && (shift.ModoOperacion != CashConstants.IndividualMode || shift.UsuarioResponsableId != actor.UserId))
+            return Result.Failure<CashReconciliationDto>(ApplicationError.Forbidden(
+                "Un Cajero solo puede cerrar la caja que él mismo abrió. Esta la cierra quien la abrió, un Supervisor o el Administrador."));
         var correlationId = Guid.CreateVersion7();
         Usuario? authorizer = null;
         if (request.Authorization is not null)

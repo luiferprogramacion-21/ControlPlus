@@ -284,7 +284,7 @@ La columna **Debe** de Clientes muestra cuánto debe cada cliente en total, suma
 
 | Necesitas | Quién |
 | --- | --- |
-| Cerrar la caja (la que abriste tú o la que abrió otra persona) | Tú mismo, con la autorización de un Supervisor o del Administrador (ver 2.13) |
+| Cerrar la caja que tú abriste | Tú mismo, con la autorización de un Supervisor o del Administrador (ver 2.13) |
 | Anular una venta | Supervisor o Administrador |
 | Cambio de producto de una venta ya hecha | Supervisor o Administrador |
 | Anular un abono, perdonar una deuda | Supervisor / Administrador (anular) · solo Administrador (perdonar) |
@@ -297,7 +297,7 @@ La columna **Debe** de Clientes muestra cuánto debe cada cliente en total, suma
 ## 2.13 Al terminar tu turno
 
 1. Confirma que no quedan ventas a medias (recupera o descarta).
-2. **Cierra la caja**, la hayas abierto tú o la haya abierto otra persona (también en turno compartido): pulsa **Cerrar caja** (en Caja o en Inicio), cuenta el efectivo y confirma. Un Supervisor o el Administrador autoriza el cierre con su carné o su usuario y contraseña. Si el efectivo no cuadra, escribe qué pasó. Queda registrado que tú cerraste y quién autorizó.
+2. **Cierra la caja** si tú la abriste en turno individual: pulsa **Cerrar caja** (en Caja o en Inicio), cuenta el efectivo y confirma. Un Supervisor o el Administrador autoriza el cierre con su carné o su usuario y contraseña. Si el efectivo no cuadra, escribe qué pasó. La caja que abrió otra persona, o la de turno compartido, la cierra quien la abrió, un Supervisor o el Administrador.
 3. Sal del sistema con el botón de salir de la barra superior.
 
 ---
@@ -666,7 +666,7 @@ Estas reglas no se pueden cambiar con permisos:
 | Movimientos de caja | — | con Administrador | ✔ |
 | Abrir el cajón sin una venta | — | ✔ | ✔ |
 | Habilitar el cajón de dinero | — | — | ✔ |
-| Cerrar la caja | cualquiera abierta, con autorización | ✔ (con Administrador si hay diferencia) | ✔ |
+| Cerrar la caja | la suya, con autorización | ✔ (con Administrador si hay diferencia) | ✔ |
 | Anular una venta | — | con Administrador | ✔ |
 | Cambio de productos | — | con Administrador | ✔ |
 | Reimprimir tickets | ✔ | ✔ | ✔ |

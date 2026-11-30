@@ -1091,7 +1091,9 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
     - Causas probables: la ventana abierta seguía con una versión anterior al aviso, o estuvo a la vista junto a
       PowerShell sin cambiar su visibilidad y se recargó antes de la revisión del minuto.
     - Desde entonces también revisa al recibir el foco, con un clic en la ventana.
-    - Se comprueba de nuevo en la próxima instalación.
+    - **Validado en la tienda el 30/11/2026** al instalar `1b0ac51`: con ControlPlus abierto y un clic en la
+      ventana apareció el aviso, y **Actualizar** cargó la versión nueva. Cierra `ISO-AUD-010`. Codex tenía
+      abierto el documento ISO, así que su estado se actualiza allí después.
 
 ## Plan hasta la entrega (decisión del usuario del 28 de noviembre de 2026)
 
@@ -1129,8 +1131,17 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
    respaldo. Hoy solo está acreditado el simulacro en el mismo equipo (`RECOVERY_DRILL_OK` del 27/11/2026);
    falta, por ejemplo, la recuperación en otro equipo. Siempre con `scripts/backups/emergency/`, sin
    reemplazar `controlplus` sin la confirmación explícita del operador.
-- **El Cajero cierra la caja que abrió otra persona (decisión del usuario del 28/11/2026, sin migración):** sustituye
-  «el Cajero solo cierra su propio turno individual» de C.1.
+- ~~**El Cajero cierra la caja que abrió otra persona (decisión del usuario del 28/11/2026, sin migración)**~~:
+  **REVOCADO por el usuario el 30/11/2026.** Vuelve la regla C.1: **la caja la cierra solo quien la abrió o un
+  cargo superior**. Es decir, el Cajero cierra su propio turno individual con autorización, y el Supervisor y el
+  Administrador (`CASH.SHIFT_MANAGE`) cierran cualquier caja, también la compartida.
+  - Mensajes del servidor: «Solo quien abrió la caja, un Supervisor o el Administrador pueden contarla y
+    cerrarla».
+  - Caja muestra al Cajero quién la cierra.
+  - Prueba: `Cashier_CannotCloseShiftOpenedByAnother_EvenWithSupervisorAuthorization`.
+  - Se conservan el «Responsable» con el nombre real y «Quién cierra» en el resumen.
+
+  Lo que sigue describe la decisión revocada, como historia:
   - El Cajero con `CASH.OWN_READ` cuenta y cierra **cualquier caja abierta**: la suya, la que abrió otra persona o la
     compartida. Siempre necesita la autorización de un Supervisor o del Administrador (carné o usuario y
     contraseña). Queda registrado como quien cerró, junto con el autorizador.
@@ -1141,7 +1152,7 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   - Se corrigió también «Responsable: Turno compartido», que salía siempre que la caja la había abierto otra
     persona: ahora muestra su nombre, y «Turno compartido» solo en turno compartido. El resumen del cierre dice
     «Quién cierra».
-  - **Aprobado por el usuario en la tienda el 30/11/2026** con `ab0e6eb`.
+  - Probado por el usuario en la tienda el 30/11/2026 con `ab0e6eb` y revocado ese mismo día.
 - **Cantidad mayor que las existencias (pedido del usuario del 28/11/2026, sin migración):** antes el punto de venta
   cambiaba solo la cantidad a lo que había (35 → 30) y dejaba cobrar.
   - Ahora la cantidad escrita se conserva y la fila y el campo quedan en rojo con «Solo hay N».

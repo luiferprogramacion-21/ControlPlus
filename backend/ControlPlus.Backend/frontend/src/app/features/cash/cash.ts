@@ -102,9 +102,9 @@ export class Cash implements OnInit {
       const state = await this.api.state(); stateLoaded = true; this.stateLoading.set(false); this.stateReadError.set(false); this.state.set(state); if (!state.hasOpenShift && !this.initialAmount && state.lastInitialAmount) this.initialAmount = state.lastInitialAmount;
       if (state.hasOpenShift) {
         this.movements.set((await this.api.movements()).items);
-        if (this.canClose) {
-          if (this.canManageCash && state.currentShift) await this.loadDrawerStatus();
-          if (state.currentShift && this.reconciliation()?.shiftId !== state.currentShift.id) { this.reconciliation.set(null); this.resetReasons(); }
+        if (this.canClose && state.currentShift) {
+          if (this.canManageCash) await this.loadDrawerStatus();
+          if (this.reconciliation()?.shiftId !== state.currentShift.id) { this.reconciliation.set(null); this.resetReasons(); }
           await this.loadReconciliation();
         }
       } else { this.closingMode.set(false); this.movements.set([]); this.reconciliation.set(null); this.drawer.set(null); this.drawerUncertain.set(false); this.resetReasons(); }
@@ -184,12 +184,13 @@ export class Cash implements OnInit {
     this.closeStep.set(step);
   }
   get selectedReasonName(): string { return this.reasons()?.find(reason => reason.id === this.reasonId)?.name ?? ''; }
+  /** Auditoría del 23/11/2026 (C.1): el Cajero cierra su propio turno individual con la autorización de un superior. */
   get canManageCash(): boolean { return this.session.has('CASH.SHIFT_MANAGE'); }
-  /**
-   * Auditoría del 23/11/2026 (C.1): el Cajero cierra la caja con la autorización de un Supervisor o del Administrador.
-   * Desde el 28/11/2026 (decisión del usuario) también la que abrió otra persona o la compartida.
-   */
-  get canClose(): boolean { return this.canManageCash || this.session.has('CASH.OWN_READ'); }
+  get ownsShift(): boolean {
+    const shift = this.state()?.currentShift;
+    return !!shift && shift.mode === 'INDIVIDUAL' && !!shift.responsibleUserId && shift.responsibleUserId === this.session.user()?.id;
+  }
+  get canClose(): boolean { return this.canManageCash || this.ownsShift; }
   /** Falta el motivo (quien administra la caja) o la explicación (el Cajero) de una diferencia. */
   get blockedByReason(): boolean {
     if (this.difference === 0) return false;

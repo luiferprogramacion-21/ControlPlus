@@ -190,28 +190,25 @@ public sealed partial class CashApiFlowTests
     }
 
     /// <summary>
-    /// Decisión del usuario del 28/11/2026: el Cajero también cierra la caja que abrió otra persona, siempre con la
-    /// autorización de un Supervisor o del Administrador; queda registrado como quien cerró.
+    /// Decisión del usuario del 30/11/2026, que revoca la del 28/11: la caja la cierra solo quien la abrió o un cargo
+    /// superior. Un Cajero no cuenta ni cierra la caja de otra persona, ni siquiera con la autorización de un Supervisor.
     /// </summary>
     [Fact, Trait("Category", "Integration")]
-    public async Task Cashier_ClosesShiftOpenedByAnother_OnlyWithSupervisorAuthorization()
+    public async Task Cashier_CannotCloseShiftOpenedByAnother_EvenWithSupervisorAuthorization()
     {
         var scenario = await PrepareCorrectionScenarioAsync(0m);
         using var cashier = CreateClient();
         SetBearer(cashier, (await LoginAsync(cashier, CashierUserName, CashierPassword)).AccessToken);
-
-        var reconciliation = await ReconcileAsync(cashier);
-        Assert.Equal(scenario.Shift.Id, reconciliation.ShiftId);
-        Assert.Equal(HttpStatusCode.Forbidden, (await cashier.PostAsJsonAsync(
-            $"/api/cash/shifts/{scenario.Shift.Id}/close", BalancedClose(reconciliation))).StatusCode);
-        var closed = await ReadSuccessAsync<CashReconciliationDto>(await cashier.PostAsJsonAsync(
-            $"/api/cash/shifts/{scenario.Shift.Id}/close", BalancedClose(reconciliation) with
-            { Authorization = new CashCloseAuthorizationRequest(SupervisorUserName, SupervisorPassword) }), HttpStatusCode.OK);
-        Assert.Equal(scenario.Shift.Id, closed.ShiftId);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cashier.GetAsync("/api/cash/reconciliation")).StatusCode);
 
         using var administrator = AuthenticatedClient(scenario.Administrator.AccessToken);
+        var reconciliation = await ReconcileAsync(administrator);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cashier.PostAsJsonAsync(
+            $"/api/cash/shifts/{scenario.Shift.Id}/close", BalancedClose(reconciliation) with
+            { Authorization = new CashCloseAuthorizationRequest(SupervisorUserName, SupervisorPassword) })).StatusCode);
         var state = await ReadSuccessAsync<CashStateDto>(await administrator.GetAsync("/api/cash/state"), HttpStatusCode.OK);
-        Assert.False(state.HasOpenShift);
+        Assert.True(state.HasOpenShift);
+        Assert.Equal(scenario.Shift.Id, state.CurrentShift!.Id);
     }
 
     [Fact, Trait("Category", "Integration")]
@@ -722,8 +719,7 @@ public sealed partial class CashApiFlowTests
         Assert.DoesNotContain(scenario.Shift.InitialAmount.ToString("0"), payload, StringComparison.Ordinal);
         Assert.DoesNotContain(scenario.Administrator.User.Id.ToString(), payload, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Observación privada del responsable", payload, StringComparison.Ordinal);
-        // Decisión del 28/11/2026: quien conserva CASH.OWN_READ cuenta la caja abierta para cerrarla con autorización.
-        Assert.Equal(HttpStatusCode.OK,
+        Assert.Equal(HttpStatusCode.Forbidden,
             (await client.GetAsync("/api/cash/reconciliation")).StatusCode);
     }
 
