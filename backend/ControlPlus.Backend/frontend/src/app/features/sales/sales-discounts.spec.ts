@@ -217,6 +217,23 @@ describe('Sales: descuentos y precio mayorista con autorización', () => {
       expect(component.discountScope()).toBe('product'); expect(component.discountTarget?.product.id).toBe('p1');
     });
 
+    it('un solo botón «Descuento · F8» pregunta si va a un producto o a toda la venta (30/11/2026)', () => {
+      component.openDiscountChooser();
+      expect(component.showDiscountChooser()).toBe(true); expect(component.discountScope()).toBeNull();
+      component.chooseDiscount(component.cart()[0]);
+      expect(component.showDiscountChooser()).toBe(false); expect(component.discountScope()).toBe('product');
+      expect(component.discountTarget?.product.id).toBe('p1');
+      component.closeDiscount(); component.openDiscountChooser(); component.chooseDiscount('sale');
+      expect(component.discountScope()).toBe('sale');
+    });
+
+    it('sin productos o sin el permiso, «Descuento» no abre la pregunta', () => {
+      component.cart.set([]); component.openDiscountChooser();
+      expect(component.showDiscountChooser()).toBe(false); expect(component.error()).toContain('Agrega un producto');
+      perms = ['SALES.CREATE']; component.add(product()); component.openDiscountChooser();
+      expect(component.showDiscountChooser()).toBe(false);
+    });
+
     it('un descuento en pesos al producto baja el total y viaja como VALOR_FIJO en la línea', async () => {
       await apply('product', { type: 'VALOR_FIJO', value: 3000 });
       expect(component.discounts).toBe(3000); expect(component.estimate).toBe(17000); expect(component.discountScope()).toBeNull();

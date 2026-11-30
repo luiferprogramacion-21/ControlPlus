@@ -16,7 +16,7 @@
 .cart-table td small { display:block; margin-top:4px; color:var(--cp-text-muted); font-size:12px; }
 .empty-row td { height:150px; }
 .pos-footer { flex:0 0 auto; padding-top:4px; }
-.cart-actions { grid-template-columns:1fr 1.3fr 1fr 1fr; }
+.cart-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .cart-actions .button { min-height:38px; padding:0 8px; font-size:12px; }
 .held-sales { width:min(100%, 760px); }
 .held-sales table { min-width:0; }
@@ -76,3 +76,12 @@
 .cash-entry .cash-bill { flex:1 1 0; min-width:72px; }
 .payment-applied { margin:0; color:var(--cp-text-secondary); font-size:13px; }
 @container cp (max-width:680px) { .cash-entry { grid-template-columns:minmax(0,1fr); } }
+/* Descuento único (30/11/2026): primero se elige el producto o toda la venta. */
+.discount-choice { width:min(100%,520px); }
+.discount-choice h2 { margin:0 0 4px; font-size:20px; }
+.discount-choice__list { display:flex; flex-direction:column; gap:6px; max-height:calc(45vh / var(--cp-zoom)); margin:12px 0; overflow-y:auto; }
+.discount-choice__option { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:52px; padding:8px 12px; border:1px solid var(--cp-control-border); border-radius:9px; background:var(--cp-surface); color:var(--cp-text); text-align:left; }
+.discount-choice__option:hover:not(:disabled) { border-color:var(--cp-primary); background:var(--cp-primary-soft); }
+.discount-choice__option:disabled { opacity:.5; }
+.discount-choice__option small { display:block; margin-top:2px; color:var(--cp-text-muted); font-size:12px; }
+.discount-choice__option b { white-space:nowrap; }

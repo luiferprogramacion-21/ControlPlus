@@ -142,6 +142,7 @@ export class Shell implements OnInit {
     { keys: 'Supr', action: 'Punto de venta: quitar el producto seleccionado.' },
     { keys: 'F6', action: 'Punto de venta: poner la venta en espera para atender a otro cliente.' },
     { keys: 'F7', action: 'Punto de venta: ver las ventas en espera y retomar una.' },
+    { keys: 'F8', action: 'Punto de venta: dar un descuento a un producto o a toda la venta.' },
     { keys: 'F9', action: 'Punto de venta: cobrar y confirmar la venta.' },
     { keys: 'Alt+1 a Alt+4', action: 'Al cobrar: sumar un billete de 10.000, 20.000, 50.000 o 100.000 (Alt+E exacto, Alt+B borrar).' },
   ];

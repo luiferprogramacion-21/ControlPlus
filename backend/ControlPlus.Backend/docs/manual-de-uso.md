@@ -73,8 +73,28 @@ Funcionan en todas las pantallas. **F1** (o tu nombre → «Atajos del teclado»
 | **F5** | Actualizar la lista de la pantalla. |
 | **Tab** / **Mayús + Tab** | Pasar al campo siguiente / anterior. |
 | **Doble clic** en una fila | Abrirla (como su botón Ver o Editar). |
-| **F2, F3, F4, Supr, F9** | Atajos del punto de venta (ver 2.3). |
-| **F6 / F7** | Punto de venta: poner la venta en espera / ver las ventas en espera (ver 2.7). |
+| **F2, F3, F4, Supr, F6, F7, F8, F9** | Atajos del punto de venta (ver la tabla siguiente). |
+
+### Teclas del punto de venta (para un teclado programable)
+
+Si la caja tiene un **teclado programable** (con teclas que se configuran), programa cada tecla con el atajo de
+esta tabla. Algunas acciones **no tienen botón** en la pantalla: se hacen con la tecla o directamente en la fila
+del producto.
+
+| Tecla | Qué hace | En la pantalla |
+| --- | --- | --- |
+| **F2** | Ir a buscar o escanear un producto. | Campo «Buscar producto» |
+| **Enter** | Agregar el producto escrito o escaneado. | **Agregar · Enter** |
+| **F3** | Buscar o crear el cliente. | **Buscar o crear · F3** (en el Resumen) |
+| **F4** | Ir a la cantidad del producto seleccionado para cambiarla. | Botones **−** y **+** de la fila |
+| **Supr** | Quitar el producto seleccionado. | **×** de la fila |
+| **F6** | Poner la venta en espera para atender a otro cliente. | **Poner en espera · F6** |
+| **F7** | Ver las ventas en espera y retomar una. | **En espera (n) · F7** |
+| **F8** | Dar un descuento: pregunta si es a un producto o a toda la venta. | **Descuento · F8** |
+| **F9** | Cobrar (y, en el cobro, confirmar la venta). | **Cobrar · F9** |
+| **Esc** | Volver del cobro a la venta o cerrar una ventana. | **Volver · Esc** |
+| **Alt + 1** a **Alt + 4** | En el cobro: sumar un billete de 10.000, 20.000, 50.000 o 100.000. | Botones de billetes |
+| **Alt + E** / **Alt + B** | En el cobro: efectivo exacto / borrar lo recibido. | **Exacto** / **Borrar** |
 
 ## 1.4 Cuando el sistema pide la autorización de otra persona
 
@@ -150,7 +170,7 @@ Lo mismo pasa con las demás operaciones con dinero o productos (movimientos de 
 Menú **Punto de venta**.
 
 1. **Agregar productos.** Busca por código interno, **código de barras** (con el lector), referencia o nombre, y pulsa **Agregar · Enter**. Con el lector basta escanear. Escanear el mismo producto varias veces suma la cantidad.
-2. **Ajustar cantidades.** Pulsa **Cantidad · F4** o cambia el número en la línea. Las cantidades son siempre **enteras** (unidad, paquete o metro). No se puede vender más de lo que hay en existencias: si escribes más, la línea se pone **en rojo** con «Solo hay …», no deja **Cobrar** y el cursor queda en la cantidad para que la corrijas. **Quitar · Supr** saca la línea.
+2. **Ajustar cantidades.** Usa **−** y **+** en la fila, escribe el número o pulsa **F4**. Las cantidades son siempre **enteras** (unidad, paquete o metro). No se puede vender más de lo que hay en existencias: si escribes más, la línea se pone **en rojo** con «Solo hay …», no deja **Cobrar** y el cursor queda en la cantidad para que la corrijas. La **×** de la fila (o **Supr**) saca el producto.
 3. **Cliente.** Es opcional en una venta de contado. Está en el **Resumen** de la derecha, justo encima de **Cobrar**: pulsa **Buscar o crear · F3** si quieres dejarlo en la venta.
 4. Pulsa **Cobrar · F9** y registra el pago (ver 2.5).
 5. **Confirmar venta · Enter**. El sistema registra el pago, descuenta el inventario y manda el ticket a imprimir.
@@ -163,7 +183,7 @@ En cada producto de la venta, **−** y **+** cambian la cantidad y la **×** lo
 
 ## 2.4 Descuentos y precio mayorista
 
-- Puedes dar descuento **hasta 5 %**: **Desc. producto** (a una línea) o **Desc. venta total**, en porcentaje o en pesos.
+- Puedes dar descuento **hasta 5 %** con **Descuento · F8**: primero eliges si va a **un producto** (de la lista) o a **toda la venta**, y luego el valor en porcentaje o en pesos.
 - El **precio mayorista** solo aplica desde **12 unidades de un mismo producto** en la venta (el Administrador puede cambiar ese mínimo).
 - **Para cualquiera de los dos necesitas la autorización de un Supervisor o del Administrador.** El sistema la pide al pulsar «Aplicar» o al elegir mayorista. Una vez autorizada, no se pide otra vez para esa venta.
 - El **motivo** del descuento es opcional.

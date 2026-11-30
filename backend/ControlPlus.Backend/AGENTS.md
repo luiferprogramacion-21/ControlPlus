@@ -1160,3 +1160,20 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   - **Cobrar** no pasa al cobro hasta corregirla y lleva el cursor a esa cantidad.
   - El botón + sigue sin pasar de las existencias.
   - **Aprobado por el usuario en la tienda el 30/11/2026** con `ab0e6eb`.
+- **Botones del punto de venta (pedido del usuario del 30/11/2026, sin migración; se apartan de la maqueta 06):**
+  - se quitaron «Cantidad · F4» y «Quitar · Supr», porque cada fila ya tiene − + y la ×; las teclas F4 y Supr
+    siguen funcionando;
+  - «Desc. producto» y «Desc. venta total» pasan a un solo **Descuento · F8**, que pregunta «¿A qué le aplicas el
+    descuento?» con la lista de productos del carrito y «A toda la venta». Respeta las mismas reglas: el precio
+    mayorista no admite descuento y la autorización del Cajero no cambia;
+  - quedan tres botones en una fila: Descuento, Poner en espera y En espera;
+  - el manual tiene la tabla de teclas para un teclado programable (sección 1.3).
+- **Poner en espera sin ser dueño de la caja (30/11/2026):** en turno individual de otra persona la base de datos
+  rechaza el borrador (`caja.validar_actor_operacion`), y la pantalla mostraba «entra en conflicto con el estado
+  actual del recurso». La regla se mantiene. Ahora «Poner en espera» explica «No se puede poner en espera. La caja
+  está abierta por …» sin llamar al servidor.
+- **Aprobado por el usuario en la tienda el 30/11/2026** (instalación de `c379620`):
+  - el aviso de versión nueva;
+  - la reversión de la caja (solo quien la abrió o un cargo superior la cierra).
+
+  Queda pendiente su revisión de los estilos endurecidos de Codex.

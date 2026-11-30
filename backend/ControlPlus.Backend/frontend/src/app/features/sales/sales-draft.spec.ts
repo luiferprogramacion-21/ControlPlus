@@ -151,6 +151,18 @@ describe('Sales: venta recuperable y ventas en espera', () => {
     expect(component.error()).toContain('No se pudo poner en espera.');
   });
 
+  it('quien no tiene la caja no la pone en espera: se explica sin llamar al servidor (30/11/2026)', async () => {
+    api.heldSales.mockResolvedValue([]);
+    await create();
+    component.cashState.set({ ...cash, currentShift: { ...cash.currentShift, responsibleUserId: 'otra-persona' }, openShiftResponsibleName: 'Maximiliano' } as never);
+    component.cart.set([line('p1')]);
+    api.createDraft.mockClear();
+    await component.holdSale();
+    expect(api.createDraft).not.toHaveBeenCalled();
+    expect(component.cart().length).toBe(1);
+    expect(component.error()).toContain('No se puede poner en espera. La caja está abierta por Maximiliano');
+  });
+
   it('retomar con una venta en pantalla la deja en espera primero', async () => {
     api.heldSales.mockResolvedValue([]);
     await create();

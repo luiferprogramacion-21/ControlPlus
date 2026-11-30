@@ -129,9 +129,9 @@
 
         <footer class="pos-footer">
           @if (locked && !checkoutMode()) { <div class="alert alert--warning pending-sale-alert" role="alert"><span>Esta venta tiene un cobro sin confirmar: no se supo si quedó guardada. Vuelve al cobro y pulsa «Reintentar confirmación» (no se cobra dos veces), o descarta el intento para editarla.</span><span class="pending-sale-alert__actions"><button class="button button--primary" type="button" (click)="startCheckoutAgain()">Volver al cobro</button><button class="button button--secondary" type="button" (click)="discardPending()">Descartar intento</button></span></div> }
-<div class="cart-actions"><button class="button button--secondary" type="button" (click)="focusQuantity()" [disabled]="!cart().length">Cantidad · F4</button>@if (session.has('SALES.DISCOUNT_APPLY')) { <button class="button button--secondary" type="button" (click)="openDiscount('product')" [disabled]="!cart().length || locked">Desc. producto</button>
-            <button class="button button--secondary" type="button" (click)="openDiscount('sale')" [disabled]="!cart().length || locked">Desc. venta total</button> }
-            <button class="button button--secondary" type="button" (click)="removeSelected()" [disabled]="!cart().length || locked">Quitar · Supr</button>
+<!-- Botones de abajo (pedido del usuario del 30/11/2026): cantidad y quitar ya están en cada fila (F4 y Supr siguen
+     funcionando) y el descuento es uno solo que pregunta a qué se aplica. -->
+<div class="cart-actions">@if (session.has('SALES.DISCOUNT_APPLY')) { <button class="button button--secondary" type="button" (click)="openDiscountChooser()" [disabled]="!cart().length || locked">Descuento · F8</button> }
             <button class="button button--secondary" type="button" (click)="holdSale()" [disabled]="!cart().length || locked || heldBusy()" title="Guarda esta venta y deja la pantalla libre para atender a otro cliente">Poner en espera · F6</button>
             <button class="button button--secondary" type="button" (click)="openHeldSales()" [disabled]="locked" title="Ventas guardadas para retomar">En espera ({{ heldSales().length | number:'1.0-0' }}) · F7</button>
           </div>
@@ -165,6 +165,23 @@
           [gross]="scope === 'product' ? (discountTarget ? price(discountTarget) * discountTarget.quantity : 0) : subtotal" [maxPercent]="maxDiscount" [costFloor]="discountCostFloor(scope)"
           [current]="scope === 'product' ? (discountTarget?.discount ?? null) : generalDiscount" [currentReason]="discountReason" [replaces]="discountReplaces"
           (applied)="applyDiscount($event)" (removed)="removeDiscount(scope)" (closed)="closeDiscount()" />
+      }
+      @if (showDiscountChooser()) {
+        <div class="discount-sheet" role="dialog" aria-modal="true" aria-labelledby="discount-choice-title" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+          <div class="discount-sheet__backdrop" (click)="showDiscountChooser.set(false)"></div>
+          <section class="discount-sheet__card discount-choice">
+            <h2 id="discount-choice-title">¿A qué le aplicas el descuento?</h2>
+            <p class="field-hint">Elige un producto o toda la venta.</p>
+            <div class="discount-choice__list">
+              @for (line of cart(); track line.product.id) {
+                <button class="discount-choice__option" type="button" (click)="chooseDiscount(line)" [disabled]="line.priceType === 'MAYORISTA'"><span><strong>{{ line.product.name }}</strong><small>{{ line.quantity | number:'1.0-0' }} × {{ price(line) | currency:'COP':'symbol':'1.0-0' }}@if (line.priceType === 'MAYORISTA') { · precio mayorista: no admite descuento } @else if (line.discount) { · ya tiene descuento }</small></span><b>{{ (price(line) * line.quantity - lineDiscount(line)) | currency:'COP':'symbol':'1.0-0' }}</b></button>
+              }
+            </div>
+            <button class="button button--primary button--full" type="button" (click)="chooseDiscount('sale')" [disabled]="hasWholesale">A toda la venta · {{ subtotal | currency:'COP':'symbol':'1.0-0' }}</button>
+            @if (hasWholesale) { <p class="field-hint">Con productos a precio mayorista la venta no admite descuento total.</p> }
+            <div class="form-actions"><button class="button button--secondary" type="button" (click)="showDiscountChooser.set(false)">Cancelar</button></div>
+          </section>
+        </div>
       }
       @if (showCancel()) {
         <div class="discount-sheet" role="dialog" aria-modal="true" aria-labelledby="cancel-title">

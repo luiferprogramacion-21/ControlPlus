@@ -62,6 +62,8 @@ export class Sales implements OnInit, OnDestroy {
   readonly activePayments = signal<PaymentCode[]>(['EFECTIVO']);
   /** Which discount window is open: for the selected product or for the whole sale. */
   readonly discountScope = signal<'product' | 'sale' | null>(null);
+  /** Un solo botón de descuento (30/11/2026): primero se elige si va a un producto o a toda la venta. */
+  readonly showDiscountChooser = signal(false);
   readonly selectedProductId = signal<string | null>(null);
   readonly customers = signal<Customer[]>([]);
   readonly loading = signal(false);
@@ -267,6 +269,8 @@ export class Sales implements OnInit, OnDestroy {
   /** Poner en espera: guarda la venta en pantalla y deja la pantalla libre para el siguiente cliente. */
   async holdSale(): Promise<void> {
     if (!this.cart().length || this.locked || this.busy() || this.heldBusy() || this.checkoutMode() || this.sale()) return;
+    // Solo quien puede vender en este turno deja ventas en espera; se explica por qué en lugar del error de la base.
+    if (!this.canSell) { this.error.set(`No se puede poner en espera. ${this.blockReason || 'No hay un turno de Caja en el que puedas vender.'}`); return; }
     this.heldBusy.set(true); this.error.set('');
     clearTimeout(this.draftTimer); this.draftTimer = undefined;
     try {
@@ -716,6 +720,17 @@ export class Sales implements OnInit, OnDestroy {
     this.error.set(''); this.discountScope.set(scope);
   }
   closeDiscount(): void { this.discountScope.set(null); this.focusSearch(); }
+  openDiscountChooser(): void {
+    if (!this.session.has('SALES.DISCOUNT_APPLY') || this.locked) return;
+    if (!this.cart().length) { this.error.set('Agrega un producto antes de aplicar un descuento.'); return; }
+    this.error.set(''); this.showDiscountChooser.set(true);
+  }
+  chooseDiscount(target: CartLine | 'sale'): void {
+    this.showDiscountChooser.set(false);
+    if (target === 'sale') { this.openDiscount('sale'); return; }
+    this.selectedProductId.set(target.product.id);
+    this.openDiscount('product');
+  }
   /** What the open window would replace, so the cashier is not surprised. */
   get discountReplaces(): string {
     if (this.discountScope() === 'product' && this.generalDiscount) return 'Se reemplazará el descuento aplicado a la venta total.';
@@ -912,6 +927,7 @@ export class Sales implements OnInit, OnDestroy {
       return;
     }
     if (this.showCancel()) { if (event.key === 'Escape') { event.preventDefault(); this.showCancel.set(false); } return; }
+    if (this.showDiscountChooser()) { if (event.key === 'Escape') { event.preventDefault(); this.showDiscountChooser.set(false); this.focusSearch(); } return; }
     if (this.checkoutMode()) {
       if (event.key === 'Escape') { event.preventDefault(); this.returnToSale(); }
       if (event.key === 'F9') { event.preventDefault(); void this.confirm(); }
@@ -931,6 +947,7 @@ export class Sales implements OnInit, OnDestroy {
     if (event.key === 'F4') { event.preventDefault(); this.focusQuantity(); }
     if (event.key === 'F6') { event.preventDefault(); void this.holdSale(); }
     if (event.key === 'F7') { event.preventDefault(); void this.openHeldSales(); }
+    if (event.key === 'F8') { event.preventDefault(); this.openDiscountChooser(); }
     if (event.key === 'F9') { event.preventDefault(); this.startCheckout(); }
     if (event.key === 'Delete' && !editing) { event.preventDefault(); this.removeSelected(); }
     if (event.key === 'Escape' && this.results().length) { event.preventDefault(); this.results.set([]); this.activeIndex.set(-1); this.focusSearch(); }
