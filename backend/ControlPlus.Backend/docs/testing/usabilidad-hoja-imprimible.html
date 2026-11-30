@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de usabilidad ControlPlus</title>
+<style>
+  :root { --tinta: #1d2733; --suave: #5b6b7c; --linea: #b9c4cf; --marca: #0F2C4D; --acento: #FD6D32; --fondo: #f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 12px/1.3 "Segoe UI", system-ui, sans-serif; }
+  .hoja { width: 210mm; min-height: 297mm; margin: 12px auto; padding: 9mm 10mm 7mm; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 15%); }
+  .ayuda-pantalla { max-width: 210mm; margin: 12px auto; padding: 12px 16px; border-left: 4px solid var(--acento); background: #fff; }
+  h1 { margin: 0; color: var(--marca); font-size: 18px; }
+  h2 { margin: 8px 0 4px; color: var(--marca); font-size: 14px; }
+  .rol { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--marca); color: #fff; font-size: 12px; vertical-align: middle; }
+  .datos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 14px; margin-top: 6px; }
+  .dato { border-bottom: 1px solid var(--linea); padding-top: 10px; color: var(--suave); font-size: 11px; }
+  .nota { margin: 6px 0 0; padding: 5px 9px; border-radius: 6px; background: #fff4ee; color: #6b2f12; font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td { border: 1px solid var(--linea); padding: 3px 4px; vertical-align: top; }
+  th { background: #e9eef3; color: var(--marca); font-size: 11px; text-align: left; }
+  td.n { width: 22px; text-align: center; color: var(--suave); }
+  td.tarea { width: 36%; }
+  td.tarea small { display: block; color: var(--suave); font-size: 10px; }
+  .caja { display: inline-block; width: 11px; height: 11px; margin-right: 3px; border: 1px solid var(--tinta); vertical-align: -1px; }
+  .opciones { white-space: nowrap; font-size: 10.5px; line-height: 1.5; }
+  td.corto { width: 52px; }
+  td.obs { width: 22%; }
+  .sus td { padding: 2px 4px; } .sus td.escala { width: 26px; text-align: center; }
+  .sus td.pregunta { width: auto; }
+  .abiertas div { min-height: 26px; margin-bottom: 2px; border-bottom: 1px solid var(--linea); color: var(--suave); font-size: 11px; }
+  .pie { margin: 4px 0 0; color: var(--suave); font-size: 10px; }
+  @media print {
+    body { background: #fff; }
+    .ayuda-pantalla { display: none; }
+    .hoja { margin: 0; box-shadow: none; page-break-after: always; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ayuda-pantalla">
+  <strong>Cómo usar esta hoja.</strong> Imprime con <strong>Ctrl + P</strong> la hoja del rol de cada persona (una por
+  persona). Las páginas son: 1 Cajero, 2 Supervisor, 3 Administrador. Mientras trabaja normalmente, anota cada tarea que
+  se presente. Al terminar, la persona llena el cuestionario de la última parte. No escribas nombres: usa P1, P2, P3…
+</div>
+
+<!-- ======================= CAJERO ======================= -->
+<section class="hoja">
+  <h1>Prueba de usabilidad de ControlPlus <span class="rol">Cajero</span></h1>
+  <div class="datos">
+    <div class="dato">Participante (P1, P2…)</div>
+    <div class="dato">Fecha</div>
+    <div class="dato">Hora inicio / fin</div>
+    <div class="dato">Uso previo: nunca · poco · mucho</div>
+  </div>
+  <p class="nota">Observa el trabajo normal con clientes reales. <strong>No ayudes</strong> salvo que la persona lo pida o
+  lleve más de 2 minutos trabada; cada ayuda se anota. El tiempo va desde que empieza la tarea hasta que termina.
+  Si la tarea no ocurrió en el día, marca «No ocurrió».</p>
+  <h2>Tareas</h2>
+  <table>
+    <tr><th>#</th><th>Tarea</th><th>Resultado</th><th>Tiempo (min:seg)</th><th>Errores</th><th>Ayudas</th><th>Qué pasó</th></tr>
+    <tr><td class="n">1</td><td class="tarea">Ingresar con su usuario y contraseña</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">2</td><td class="tarea">Vender en efectivo y dar el cambio<small>Buscar o escanear, Cobrar · F9, billetes, Confirmar</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">3</td><td class="tarea">Vender con Nequi o transferencia</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">4</td><td class="tarea">Pago mixto (parte en efectivo y parte en Nequi)</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">5</td><td class="tarea">Cambiar una cantidad y quitar un producto antes de cobrar<small>− + o F4, la × o Supr</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">6</td><td class="tarea">Elegir o crear el cliente de la venta<small>Buscar o crear · F3</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">7</td><td class="tarea">Poner una venta en espera y retomarla<small>F6 y F7</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">8</td><td class="tarea">Recibir un abono a un crédito</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">9</td><td class="tarea">Reimprimir un ticket<small>Historial de ventas</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">10</td><td class="tarea">Contar y cerrar su caja<small>Con la autorización de un Supervisor o del Administrador</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+  </table>
+  <p class="pie">Error: algo que hizo mal y tuvo que corregir (botón equivocado, dato mal escrito, se devolvió). Ayuda: cada vez que preguntó o que alguien le indicó qué hacer.</p>
+  <h2>Cuestionario (lo llena la persona al final)</h2>
+  <p class="pie">Marca un número: 1 = totalmente en desacuerdo · 5 = totalmente de acuerdo.</p>
+  <table class="sus">
+    <tr><th>#</th><th>Afirmación</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td class="n">1</td><td class="pregunta">Me gustaría usar este sistema con frecuencia.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">2</td><td class="pregunta">El sistema me pareció más complicado de lo necesario.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">3</td><td class="pregunta">El sistema fue fácil de usar.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">4</td><td class="pregunta">Necesitaría que alguien que sepa me ayude para poder usarlo.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">5</td><td class="pregunta">Las partes del sistema funcionan bien juntas.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">6</td><td class="pregunta">El sistema tiene demasiadas cosas que no son coherentes entre sí.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">7</td><td class="pregunta">La mayoría de las personas aprendería a usarlo muy rápido.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">8</td><td class="pregunta">El sistema me pareció muy difícil de manejar.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">9</td><td class="pregunta">Me sentí seguro/a usando el sistema.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">10</td><td class="pregunta">Tuve que aprender muchas cosas antes de poder usarlo.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+  </table>
+  <div class="abiertas">
+    <h2>Preguntas abiertas</h2>
+    <div>¿Qué fue lo más difícil?</div>
+    <div>¿Qué cambiarías?</div>
+    <div>¿Algo te confundió o te dio miedo hacer?</div>
+  </div>
+</section>
+
+<!-- ======================= SUPERVISOR ======================= -->
+<section class="hoja">
+  <h1>Prueba de usabilidad de ControlPlus <span class="rol">Supervisor</span></h1>
+  <div class="datos">
+    <div class="dato">Participante (P1, P2…)</div>
+    <div class="dato">Fecha</div>
+    <div class="dato">Hora inicio / fin</div>
+    <div class="dato">Uso previo: nunca · poco · mucho</div>
+  </div>
+  <p class="nota">Observa el trabajo normal con clientes reales. <strong>No ayudes</strong> salvo que la persona lo pida o
+  lleve más de 2 minutos trabada; cada ayuda se anota. Si la tarea no ocurrió en el día, marca «No ocurrió».</p>
+  <h2>Tareas</h2>
+  <table>
+    <tr><th>#</th><th>Tarea</th><th>Resultado</th><th>Tiempo (min:seg)</th><th>Errores</th><th>Ayudas</th><th>Qué pasó</th></tr>
+    <tr><td class="n">1</td><td class="tarea">Autorizar a un Cajero (descuento, precio mayorista o cierre)<small>Con su carné o usuario y contraseña</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">2</td><td class="tarea">Dar un descuento<small>Descuento · F8: a un producto o a toda la venta</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">3</td><td class="tarea">Vender a crédito<small>Registrar crédito, cliente y fecha de vencimiento</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">4</td><td class="tarea">Hacer un cambio o devolución de producto</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">5</td><td class="tarea">Recibir la mercancía de un pedido</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">6</td><td class="tarea">Consultar los productos con stock bajo o agotados</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">7</td><td class="tarea">Crear un apartado o recibir un abono de apartado</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">8</td><td class="tarea">Cerrar la caja del día</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+  </table>
+  <p class="pie">Error: algo que hizo mal y tuvo que corregir. Ayuda: cada vez que preguntó o que alguien le indicó qué hacer.</p>
+  <h2>Cuestionario (lo llena la persona al final)</h2>
+  <p class="pie">Marca un número: 1 = totalmente en desacuerdo · 5 = totalmente de acuerdo.</p>
+  <table class="sus">
+    <tr><th>#</th><th>Afirmación</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td class="n">1</td><td class="pregunta">Me gustaría usar este sistema con frecuencia.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">2</td><td class="pregunta">El sistema me pareció más complicado de lo necesario.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">3</td><td class="pregunta">El sistema fue fácil de usar.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">4</td><td class="pregunta">Necesitaría que alguien que sepa me ayude para poder usarlo.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">5</td><td class="pregunta">Las partes del sistema funcionan bien juntas.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">6</td><td class="pregunta">El sistema tiene demasiadas cosas que no son coherentes entre sí.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">7</td><td class="pregunta">La mayoría de las personas aprendería a usarlo muy rápido.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">8</td><td class="pregunta">El sistema me pareció muy difícil de manejar.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">9</td><td class="pregunta">Me sentí seguro/a usando el sistema.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">10</td><td class="pregunta">Tuve que aprender muchas cosas antes de poder usarlo.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+  </table>
+  <div class="abiertas">
+    <h2>Preguntas abiertas</h2>
+    <div>¿Qué fue lo más difícil?</div>
+    <div>¿Qué cambiarías?</div>
+    <div>¿Algo te confundió o te dio miedo hacer?</div>
+  </div>
+</section>
+
+<!-- ======================= ADMINISTRADOR ======================= -->
+<section class="hoja">
+  <h1>Prueba de usabilidad de ControlPlus <span class="rol">Administrador</span></h1>
+  <div class="datos">
+    <div class="dato">Participante (P1, P2…)</div>
+    <div class="dato">Fecha</div>
+    <div class="dato">Hora inicio / fin</div>
+    <div class="dato">Uso previo: nunca · poco · mucho</div>
+  </div>
+  <p class="nota">Observa el trabajo normal. <strong>No ayudes</strong> salvo que la persona lo pida o lleve más de 2
+  minutos trabada; cada ayuda se anota. Si la tarea no ocurrió en el día, marca «No ocurrió».</p>
+  <h2>Tareas</h2>
+  <table>
+    <tr><th>#</th><th>Tarea</th><th>Resultado</th><th>Tiempo (min:seg)</th><th>Errores</th><th>Ayudas</th><th>Qué pasó</th></tr>
+    <tr><td class="n">1</td><td class="tarea">Crear un producto nuevo e imprimir su etiqueta</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">2</td><td class="tarea">Cambiar el precio de un producto</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">3</td><td class="tarea">Crear un usuario y emitir su carné</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">4</td><td class="tarea">Anular una venta o corregir su medio de pago</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">5</td><td class="tarea">Hacer un pedido a un proveedor</td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">6</td><td class="tarea">Consultar las ventas del día<small>Reportes o Dashboard</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+    <tr><td class="n">7</td><td class="tarea">Revisar que los respaldos estén al día<small>Soporte y continuidad</small></td><td class="opciones"><span class="caja"></span>Sola <span class="caja"></span>Con ayuda <span class="caja"></span>No <span class="caja"></span>No ocurrió</td><td class="corto"></td><td class="corto"></td><td class="corto"></td><td class="obs"></td></tr>
+  </table>
+  <p class="pie">Error: algo que hizo mal y tuvo que corregir. Ayuda: cada vez que preguntó o que alguien le indicó qué hacer.</p>
+  <h2>Cuestionario (lo llena la persona al final)</h2>
+  <p class="pie">Marca un número: 1 = totalmente en desacuerdo · 5 = totalmente de acuerdo.</p>
+  <table class="sus">
+    <tr><th>#</th><th>Afirmación</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td class="n">1</td><td class="pregunta">Me gustaría usar este sistema con frecuencia.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">2</td><td class="pregunta">El sistema me pareció más complicado de lo necesario.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">3</td><td class="pregunta">El sistema fue fácil de usar.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">4</td><td class="pregunta">Necesitaría que alguien que sepa me ayude para poder usarlo.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">5</td><td class="pregunta">Las partes del sistema funcionan bien juntas.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">6</td><td class="pregunta">El sistema tiene demasiadas cosas que no son coherentes entre sí.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">7</td><td class="pregunta">La mayoría de las personas aprendería a usarlo muy rápido.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">8</td><td class="pregunta">El sistema me pareció muy difícil de manejar.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">9</td><td class="pregunta">Me sentí seguro/a usando el sistema.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+    <tr><td class="n">10</td><td class="pregunta">Tuve que aprender muchas cosas antes de poder usarlo.</td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td><td class="escala"></td></tr>
+  </table>
+  <div class="abiertas">
+    <h2>Preguntas abiertas</h2>
+    <div>¿Qué fue lo más difícil?</div>
+    <div>¿Qué cambiarías?</div>
+    <div>¿Algo te confundió o te dio miedo hacer?</div>
+  </div>
+</section>
+
+</body>
+</html>

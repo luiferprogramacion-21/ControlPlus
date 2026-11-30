@@ -1118,7 +1118,13 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
    - repetición de OWASP ZAP en el entorno aislado;
    - prueba con empleados reales de los tres roles (Cajero, Supervisor y Administrador), con una hoja de
      tareas por rol para anotar tiempo, errores y ayuda (`ISO-AUD-004`). Los empleados usan sus propias
-     contraseñas, que nunca se comparten con el agente;
+     contraseñas, que nunca se comparten con el agente.
+     - El usuario la hace con **personal al azar, observando el trabajo normal**, con ventas reales (decisión
+       del 30/11/2026).
+     - Material: `docs/testing/usabilidad-hoja-imprimible.html` y método y criterios en
+       `docs/testing/usabilidad-prueba-por-rol.md`. Se mide eficacia de 80 % sin ayuda, venta de hasta 60 s,
+       cierre de hasta 5 min y SUS de al menos 68.
+     - Los resultados se registran anónimos (P1, P2…);
    - revisión de los permisos sembrados sin función y de los documentos con estados viejos;
    - actualizar la matriz ISO y cerrar o aceptar cada hallazgo con su evidencia.
 3. **Despliegue:**
@@ -1179,3 +1185,6 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   - la reversión de la caja (solo quien la abrió o un cargo superior la cierra).
 
   Queda pendiente su revisión de los estilos endurecidos de Codex.
+- **Estilos endurecidos de Codex aprobados por el usuario el 30/11/2026.** Revisó pantallas, listas desplegables,
+  mensajes, tamaño de pantalla, impresión del carné, del pedido y de las etiquetas. La consola de Edge no mostró
+  ningún bloqueo de la política de contenido. Con esto queda **cerrada la etapa 1 (pruebas)** del plan de entrega.
