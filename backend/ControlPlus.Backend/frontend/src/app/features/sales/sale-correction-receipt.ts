@@ -1,3 +1,4 @@
+import { printStyleTag } from '../../core/print-style';
 import { groupedNumber } from '../../shared/number-input';
 import { CorrectionReceipt } from './sales-api';
 import { escapeHtml } from './ticket';
@@ -21,7 +22,7 @@ export function buildCorrectionReceiptHtml(receipt: CorrectionReceipt): string {
   const credit = correction.creditAdjustment > 0
     ? `<tr><td>${refund ? 'Baja la deuda' : 'Sube la deuda'}</td><td class="r">${money(correction.creditAdjustment)}</td></tr>` : '';
   const occurred = correction.occurredAtUtc ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(correction.occurredAtUtc)) : '';
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Corrección ${escapeHtml(correction.visibleNumber)}</title><style>
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Corrección ${escapeHtml(correction.visibleNumber)}</title>${printStyleTag()}
 @page { size: 80mm auto; margin: 3mm; }
 * { box-sizing: border-box; } body { width: 74mm; margin: 0; font: 12px/1.35 'Courier New', monospace; color: #000; }
 h1 { margin: 0; font-size: 16px; text-align: center; } .c { text-align: center; } .r { text-align: right; white-space: nowrap; }

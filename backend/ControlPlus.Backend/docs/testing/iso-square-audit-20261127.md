@@ -42,7 +42,7 @@ y añade medidas propias para cubrir el modelo de nueve características de 2501
 | `npm audit` completo | 0 vulnerabilidades después de actualizar Angular a 22.2.5 y Vite a 8.3.5 | Antes de la corrección detectó 1 aviso alto y 1 bajo en dependencias de desarrollo |
 | CI de `1bfad86` | Aprobado, ejecución `46020622376` | Frontend, backend sin base, backend con PostgreSQL 18 y navegador aprobados |
 | CI del código vigente en `351f988` | Aprobado, ejecución `46056425621` | Los cuatro trabajos aprobaron: frontend, backend sin base, backend con PostgreSQL 18 y navegador |
-| SonarQube de `b0a4962` | Quality Gate OK, cobertura nueva 85,0 %, duplicación nueva 0,90667 %, 0 infracciones nuevas | Es la última medición publicada, pero precede a los cambios posteriores y no representa el árbol local actual |
+| SonarQube de `b0a4962` | Quality Gate OK, cobertura nueva 85,0 %, duplicación nueva 0,90667 %, 0 infracciones nuevas | Medición histórica anterior a los cortes del 28 y 30 de noviembre |
 | Playwright del commit `351f988` | Trabajo de navegador aprobado en el CI final | Acredita los recorridos vigentes del repositorio contra una API y PostgreSQL descartables |
 | Simulacro real de recuperación del 27 de noviembre | `RECOVERY_DRILL_OK`: restauración en 1 minuto y copia de 23 minutos de antigüedad, ambas dentro de la meta de 30 minutos | La copia cifrada coincidió con 39 migraciones, 26 productos, 103 ventas y la última venta; la base temporal se eliminó y no se reemplazó `controlplus`. No acredita todavía la instalación en otro equipo |
 | OWASP ZAP 2.17 contra una API y una base `controlplus_test_*` aisladas | Escaneo pasivo, API Scan anónimo y API Scan con sesión de Cajero, Supervisor y Administrador: unas 420.000 solicitudes. Tres fallas reales corregidas (CSP ausente, carácter nulo y textos largos en permisos), un riesgo residual y seis falsos positivos o alertas informativas | Véase `ISO-AUD-008` y `docs/testing/zap-audit-20261127.md`. No incluye prueba manual de penetración ni reglas de negocio |
@@ -150,10 +150,10 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
 ### ISO-AUD-005 evidencia publicada desactualizada
 
 - Clasificación: evaluación y medición, ISO/IEC 25040 e ISO/IEC 25023.
-- Evidencia: el último SonarQube publicado corresponde a `b0a4962`; en cambio, el CI de `351f988`
+- Evidencia inicial: el SonarQube disponible entonces correspondía a `b0a4962`; en cambio, el CI de `351f988`
   aprobó los trabajos actuales de PostgreSQL 18 y Playwright.
 - El análisis del 28 de noviembre sobre `9be8d8e` terminó con Quality Gate fallido. La cobertura nueva fue 76,6 % (mínimo 80 %), con un hallazgo de mantenibilidad en proveedores y duplicación nueva del 0,27 %. El analizador todavía no importaba la cobertura del recorrido Python.
-- Se corrigió la asignación repetida del arreglo en proveedores y se incorporó la generación e importación del XML de coverage.py. En la validación local pasaron las 300 operaciones y el script obtuvo 87 % de cobertura combinada de líneas y ramas. El cierre del hallazgo requiere comprobar el siguiente Quality Gate del proyecto.
+- Se corrigió la asignación repetida del arreglo en proveedores y se incorporó la generación e importación del XML de coverage.py. En la validación local pasaron las 300 operaciones y el script obtuvo 87 % de cobertura combinada de líneas y ramas. El 30 de noviembre se verificó el análisis de `ab0e6eb`: Quality Gate OK, cobertura nueva 80,0 %, duplicación nueva 0,24978 % y cero hallazgos nuevos. Pasaron las 1.039 pruebas .NET. ISO-AUD-005 cerrado para ese commit.
 
 ### ISO-AUD-006 presupuestos de estilos
 

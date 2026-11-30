@@ -1,3 +1,4 @@
+import { printStyleTag } from '../../core/print-style';
 import { code128Widths } from '../../core/code128';
 import { cardIconSvg } from './credential-card-icon';
 
@@ -58,7 +59,7 @@ export function printedBarcodeSvg(token: string, barHeightMm = 18): string {
 export function buildCredentialCardHtml(card: CredentialCard): string {
   const across = fitsAcross(card.token);
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Carné ${escape(card.userName)}</title>
-<style>
+${printStyleTag()}
   @page { size: 80mm auto; margin: 3mm 4.5mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; width: ${PRINTED_CARD_WIDTH_MM}mm; font-family: Arial, Helvetica, sans-serif; color: #000; }

@@ -1,3 +1,4 @@
+import { printStyleTag } from '../../core/print-style';
 import { inject, Injectable } from '@angular/core';
 import { Establishment, EstablishmentService } from '../../core/establishment';
 import { Supplier } from '../suppliers/suppliers-api';
@@ -27,7 +28,7 @@ export function buildPurchaseOrderHtml(order: Order, supplier: Supplier, operato
   const author = order.createdByName?.trim() || operatorName;
   const businessContact = [establishment?.identification ? `NIT ${establishment.identification}` : null,
     establishment?.phone, establishment?.address].filter(Boolean).map(value => escapeHtml(value!)).join(' · ');
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Pedido ${escapeHtml(order.visibleNumber)}</title><style>
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Pedido ${escapeHtml(order.visibleNumber)}</title>${printStyleTag()}
 @page { size: A4 portrait; margin: 14mm; }
 * { box-sizing: border-box; } body { margin: 0; color: #17263a; font: 12px/1.45 Arial, sans-serif; }
 header { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 3px solid #245da8; }

@@ -309,7 +309,15 @@ var hasFrontend = File.Exists(Path.Combine(app.Environment.WebRootPath ?? string
 var frontendFiles = FrontendCaching.Options();
 if (hasFrontend)
 {
-    app.UseDefaultFiles();
+    // Render index.html with a fresh nonce, including direct requests for the file.
+    app.Use(async (context, next) =>
+    {
+        if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+            (context.Request.Path == "/" || context.Request.Path.Equals("/index.html", StringComparison.OrdinalIgnoreCase)))
+            await WriteFrontendIndex(context);
+        else
+            await next();
+    });
     app.UseStaticFiles(frontendFiles);
 }
 app.UseRateLimiter();
@@ -343,7 +351,19 @@ if (hasFrontend)
 {
     // Las rutas de la pantalla (/operacion/...) devuelven index.html; las de /api que no existen siguen dando 404.
     // nonfile: los archivos (main.js, estilos) los sirve UseStaticFiles; solo las rutas de la pantalla caen aquí.
-    app.MapFallbackToFile("{**path:nonfile:regex(^(?!api(/|$)).*$)}", "index.html", frontendFiles).AllowAnonymous();
+    app.MapFallback("{**path:nonfile:regex(^(?!api(/|$)).*$)}", WriteFrontendIndex).AllowAnonymous();
+}
+
+async Task WriteFrontendIndex(HttpContext context)
+{
+    var nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+    var html = await File.ReadAllTextAsync(Path.Combine(app.Environment.WebRootPath!, "index.html"), context.RequestAborted);
+    context.Response.Headers["Content-Security-Policy"] = SecurityHeaders.ContentSecurityPolicy.Replace(
+        "style-src 'self';", $"style-src 'self' 'nonce-{nonce}';", StringComparison.Ordinal);
+    context.Response.Headers.CacheControl = FrontendCaching.Revalidate;
+    context.Response.ContentType = "text/html; charset=utf-8";
+    if (!HttpMethods.IsHead(context.Request.Method))
+        await context.Response.WriteAsync(html.Replace("<app-root>", $"<meta name=\"controlplus-print-nonce\" nonce=\"{nonce}\"><app-root ngCspNonce=\"{nonce}\">", StringComparison.Ordinal), context.RequestAborted);
 }
 
 await app.RunAsync();

@@ -1,3 +1,4 @@
+import { printStyleTag } from '../../core/print-style';
 import { Injectable } from '@angular/core';
 import { SaleLine } from './sales-api';
 
@@ -67,7 +68,7 @@ export function buildTicketHtml(receipt: SaleReceipt, extras: TicketExtras = {},
   const footer = receipt.receiptFooter?.trim() ? multiline(receipt.receiptFooter) : '¡Gracias por su compra!';
   const dueDate = receipt.dueDate && receipt.saleType === 'CREDITO'
     ? `<br><strong>Vence: ${escapeHtml(longDate(receipt.dueDate))}</strong>` : '';
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ticket ${escapeHtml(receipt.visibleNumber)}</title><style>
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ticket ${escapeHtml(receipt.visibleNumber)}</title>${printStyleTag()}
 @page { size: 80mm auto; margin: 3mm; }
 * { box-sizing: border-box; } body { width: 74mm; margin: 0; font: 12px/1.35 'Courier New', monospace; color: #000; }
 h1 { margin: 0; font-size: 16px; text-align: center; } .c { text-align: center; } .r { text-align: right; white-space: nowrap; } .muted { color: #333; } .business-data, .receipt-copy { margin: 2px 0; }
