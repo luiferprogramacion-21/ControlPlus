@@ -1126,6 +1126,12 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
        cierre de hasta 5 min y SUS de al menos 68.
      - Los resultados se registran anónimos (P1, P2…);
    - revisión de los permisos sembrados sin función y de los documentos con estados viejos;
+     - **Hecho por Claude el 30/11/2026:**
+       - dependencias sin vulnerabilidades conocidas: NuGet en los 7 proyectos, npm de producción y completo de la
+         pantalla, y npm de las pruebas de navegador;
+       - `PRODUCTS.LABELS_MANAGE` ya tiene función (Etiquetas) y los otros 8 permisos están ocultos en
+         Administración como reservados (`visible-permissions.ts`);
+       - `credit-risk.md`, `vat-setting-contract.md` y `backups.md` tienen su nota de «Estado vigente».
    - actualizar la matriz ISO y cerrar o aceptar cada hallazgo con su evidencia.
 3. **Despliegue:**
    - respaldo previo verificado;
