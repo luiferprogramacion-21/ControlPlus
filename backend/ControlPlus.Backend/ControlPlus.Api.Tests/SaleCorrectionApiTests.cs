@@ -32,6 +32,7 @@ public sealed partial class SalesApiFlowTests
         var request = new ConfirmSaleChangeRequest(sale.Version, null,
             [new(Assert.Single(sale.Lines).Id, 1, true)], [], "AUTO",
             [new("EFECTIVO", 400m, null, null), new("TRANSFERENCIA", 600m, null, "REFUND")], null, "Cantidad cobrada de más");
+        await FinancialCommitFailure.VerifyAsync(_postgres, () => PostChangeAsync(client, sale.Id, "correction-mixed", request));
         var change = await ReadAsync<SaleChangeDto>(await PostChangeAsync(client, sale.Id, "correction-mixed", request), HttpStatusCode.Created);
         Assert.Equal(0m, change.TotalDelivered); Assert.Equal(1000m, change.TotalReturned);
         Assert.Equal(-1000m, change.Difference); Assert.Equal("DEVOLUCION", change.Treatment);

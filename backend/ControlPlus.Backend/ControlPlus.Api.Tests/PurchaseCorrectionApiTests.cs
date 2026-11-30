@@ -24,10 +24,12 @@ public sealed partial class PurchasesApiFlowTests
         Assert.Null(preparation.BlockReason);
         Assert.Equal(2, preparation.UnitsToRemove);
         var reason = await CorrectionReasonAsync(client);
-        var corrected = await ReadAsync<PurchaseDto>(await PostPurchaseCorrectionAsync(client,
+        Task<HttpResponseMessage> Correct() => PostPurchaseCorrectionAsync(client,
             setup.PurchaseId, "purchase-receipt-correction", new CancelPurchaseRequest(
                 preparation.PurchaseVersion, reason.Id, "La recepción se registró dos veces", null,
-                preparation.OrderVersion)), HttpStatusCode.OK);
+                preparation.OrderVersion));
+        await FinancialCommitFailure.VerifyAsync(_postgres, Correct);
+        var corrected = await ReadAsync<PurchaseDto>(await Correct(), HttpStatusCode.OK);
 
         Assert.Equal("ANULADA", corrected.Status);
         var order = await ReadJsonAsync(await client.GetAsync($"/api/purchase-orders/{setup.OrderId}"),

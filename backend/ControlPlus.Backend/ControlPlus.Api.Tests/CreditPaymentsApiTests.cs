@@ -778,6 +778,8 @@ public sealed class CreditPaymentsApiTests : IAsyncLifetime
         var request = new CancelCreditPaymentRequest(paid.Version,
             reasons.Single(x => x.Code == "ERROR_REGISTRO").Id, "Abono duplicado");
 
+        await FinancialCommitFailure.VerifyAsync(_postgres, () => CancelPaymentAsync(client,
+            creditId, selectedPayment.Id, "credit-cancel-closed-shift", request));
         var cancelled = await ReadAsync<CancelCreditPaymentDto>(await CancelPaymentAsync(client,
             creditId, selectedPayment.Id, "credit-cancel-closed-shift", request), HttpStatusCode.OK);
         Assert.Equal(1_000m, cancelled.Balance);

@@ -1,4 +1,5 @@
 """Windows: python scripts/performance/measure-isolated.py (PostgreSQL 18 y .NET 10)."""
+import argparse
 import http.client
 import json
 import math
@@ -21,7 +22,7 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def measure(api, key, password):
+def measure(api, key, password, restart_test=None):
     headers = {"Content-Type": "application/json"}
 
     def request(path, body=None, extra=None):
@@ -46,12 +47,19 @@ def measure(api, key, password):
     units, _ = request("measurement-units")
     unit = next(u["id"] for u in units if u["code"] == "UNIDAD")
     ids = []
-    for i in range(100):
+    for i in range(1 if restart_test else 100):
         product, _ = request("products", dict(categoryId=cat["id"], measurementUnitId=unit,
             generateBarcode=True, name=f"Articulo PERF{i:03}", retailPrice=5000,
             minimumStock=0, initialQuantity=10, initialUnitCost=3000),
             {"Idempotency-Key": str(uuid.uuid4())})
         ids.append(product["id"])
+
+    if restart_test:
+        request("cash/shifts", dict(initialAmount=10000, mode="INDIVIDUAL"))
+        body = dict(lines=[dict(productId=ids[0], quantity=1, priceType="MINORISTA")],
+                    payments=[dict(methodCode="EFECTIVO", appliedAmount=5000, receivedAmount=5000)])
+        idem = {"Idempotency-Key": str(uuid.uuid4())}
+        return restart_test(request, body, idem, ids[0])
 
     samples = {"busqueda": [], "venta": [], "cierre": []}
     for cycle in range(-1, 100):
@@ -83,6 +91,9 @@ def measure(api, key, password):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--restart-test', action='store_true')
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="ControlPlus-perf-") as temp:
         directory = Path(temp)
         data = directory / "pg"
@@ -114,10 +125,14 @@ def main():
             publish = directory / "api"
             run("dotnet", "publish", "ControlPlus.Api", "-c", "Release", "-o", publish)
             with (directory / "api.log").open("wb") as log:
-                server = subprocess.Popen(["dotnet", "ControlPlus.Api.dll"], cwd=publish, env=env,
+                def launch():
+                    return subprocess.Popen(["dotnet", "ControlPlus.Api.dll"], cwd=publish, env=env,
                     stdout=log, stderr=subprocess.STDOUT)
-                try:
-                    api = http.client.HTTPConnection("127.0.0.1", apiport, timeout=30)
+
+                server = launch()
+                api = http.client.HTTPConnection("127.0.0.1", apiport, timeout=30)
+
+                def wait_ready():
                     for _ in range(100):
                         if server.poll() is not None:
                             raise RuntimeError("La API temporal terminó antes de iniciar")
@@ -132,8 +147,79 @@ def main():
                         time.sleep(.2)
                     else:
                         raise RuntimeError("La API temporal no está lista")
-                    return measure(api, env["Installation__MasterKey"], "Aa1!" + secrets.token_hex(8))
+
+                def verify_restart(request, body, idem, product_id):
+                    nonlocal server
+                    def sql(statement):
+                        return subprocess.check_output([PG / "psql", "-XAt", "-v", "ON_ERROR_STOP=1",
+                            "-d", db, "-c", statement], env=env, text=True).strip()
+
+                    def snapshot():
+                        return sql("""SELECT (SELECT count(*) FROM ventas.venta),
+                            (SELECT count(*) FROM ventas.pago_venta),
+                            (SELECT count(*) FROM caja.movimiento_caja),
+                            (SELECT count(*) FROM compras.movimiento_inventario),
+                            (SELECT stock_actual FROM catalogo.producto WHERE id = '""" + product_id + "')")
+
+                    def restart():
+                        nonlocal server
+                        server.kill()
+                        server.wait(timeout=15)
+                        api.close()
+                        server = launch()
+                        wait_ready()
+
+                    before = snapshot()
+                    # Pause this disposable sale transaction at commit until its API process dies.
+                    sql("""CREATE FUNCTION ventas.pause_test_sale() RETURNS trigger LANGUAGE plpgsql AS $$
+                        BEGIN PERFORM pg_advisory_xact_lock(19870421); PERFORM pg_sleep(4); RETURN NEW; END $$;
+                        CREATE CONSTRAINT TRIGGER pause_test_sale AFTER INSERT ON ventas.venta
+                        DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION ventas.pause_test_sale()""")
+                    from concurrent.futures import ThreadPoolExecutor
+                    with ThreadPoolExecutor(max_workers=1) as worker:
+                        attempt = worker.submit(request, "sales", body, idem)
+                        for _ in range(100):
+                            if sql("SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=19870421 AND granted") == "1":
+                                break
+                            if attempt.done():
+                                attempt.result()
+                            time.sleep(.05)
+                        else:
+                            raise RuntimeError("Sale did not reach commit")
+                        server.kill()
+                        server.wait(timeout=15)
+                        try:
+                            attempt.result(timeout=10)
+                        except (ConnectionError, http.client.RemoteDisconnected):
+                            pass
+                        else:
+                            raise RuntimeError("Interrupted sale received a response")
+                    # Wait for PostgreSQL to detect the lost client and release its transaction.
+                    sql("DROP TRIGGER pause_test_sale ON ventas.venta")
+                    api.close()
+                    server = launch()
+                    wait_ready()
+                    interrupted = snapshot()
+                    if interrupted != before and interrupted.split("|")[0] == before.split("|")[0]:
+                        raise RuntimeError("Partial sale after restart")
+                    sale, _ = request("sales", body, idem)
+                    committed = snapshot()
+                    restart()
+                    replay, _ = request("sales", body, idem)
+                    rec, _ = request("cash/reconciliation")
+                    difference = tuple(b-a for a,b in zip(map(int,before.split("|")),map(int,committed.split("|"))))
+                    if (sale["id"] != replay["id"] or snapshot() != committed or difference != (1,1,1,1,-1)
+                            or interrupted not in (before, committed) or rec["totalExpected"] != 15000):
+                        raise RuntimeError("Replay changed financial state")
+                    print("RESTART_INTEGRITY_OK before=", before, "interrupted=", interrupted, "after=", committed, "cash=15000")
+                    return True
+
+                try:
+                    wait_ready()
+                    return measure(api, env["Installation__MasterKey"], "Aa1!" + secrets.token_hex(8),
+                                   verify_restart if options.restart_test else None)
                 finally:
+                    api.close()
                     server.terminate()
                     server.wait()
         finally:

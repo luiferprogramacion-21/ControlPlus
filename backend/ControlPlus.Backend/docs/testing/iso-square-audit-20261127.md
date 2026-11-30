@@ -93,7 +93,7 @@ Estado de medición de los requisitos iniciales:
 | Identificador | Requisito propuesto | Estado |
 | --- | --- | --- |
 | QR-PERF-001 | El 95 % de las búsquedas de producto responde en hasta 1 segundo bajo un volumen y equipo definidos | Cumplido en la muestra local de 100 productos y un cliente, con p95 de 31,16 ms |
-| QR-REL-001 | Ninguna operación financiera confirmada queda parcialmente persistida ante un fallo controlado | Cubierto por varios casos de integración; falta inventario consolidado |
+| QR-REL-001 | Ninguna operación financiera confirmada queda parcialmente persistida ante un fallo controlado | Ver la [matriz de integridad financiera y el ensayo de reinicio](integridad-financiera.md) |
 | QR-SEC-001 | Toda respuesta HTTP incluye protecciones básicas contra inferencia de tipo, marcos y capacidades no usadas | Corregido y probado en una respuesta correcta y una solicitud no autorizada |
 | QR-SEC-002 | Las dependencias de producción y construcción no tienen vulnerabilidades conocidas por NuGet o npm | Cumple en la consulta del 27 de noviembre de 2026 |
 | QR-SEC-003 | El escaneo de OWASP ZAP con la política media, sin sesión y con cada rol, no provoca errores 500 ni deja alertas altas o medias sin corregir, aceptar o descartar con motivo | Cumple tras las correcciones de `ISO-AUD-008`; el riesgo de `style-src 'unsafe-inline'` queda aceptado provisionalmente |

@@ -28,6 +28,7 @@ public sealed partial class CashApiFlowTests
             Assert.Equal(HttpStatusCode.BadRequest, (await PostCorrectionAsync(supervisor, path,
                 "manual-income-without-authorizer", request)).StatusCode);
 
+        await FinancialCommitFailure.VerifyAsync(_postgres, () => PostCorrectionAsync(client, path, "manual-income-correction", request));
         var corrected = await ReadSuccessAsync<CashMovementCorrectionDto>(await PostCorrectionAsync(
             client, path, "manual-income-correction", request), HttpStatusCode.OK);
         Assert.Equal(original.Id, corrected.OriginalMovementId);

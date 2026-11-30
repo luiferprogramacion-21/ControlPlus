@@ -26,14 +26,19 @@ public sealed partial class LayawayCreateApiFlowTests
         var reasons = await ReadAsync<IReadOnlyCollection<LayawayPaymentCancellationReasonDto>>(
             await client.GetAsync("/api/layaways/payment-cancellation-reasons"), HttpStatusCode.OK);
         var reason = reasons.First(x => x.Code != "OTRO");
-        using var message = new HttpRequestMessage(HttpMethod.Post,
-            $"/api/layaways/{created.Id}/payments/{payment.Id}/cancel")
+        async Task<HttpResponseMessage> Correct()
         {
-            Content = JsonContent.Create(new CancelLayawayPaymentRequest(created.Version, reason.Id,
-                "Abono aplicado al apartado equivocado", null))
-        };
-        message.Headers.Add("Idempotency-Key", "layaway-correction-payment-cancel");
-        var result = await ReadAsync<CancelLayawayPaymentDto>(await client.SendAsync(message), HttpStatusCode.OK);
+            using var message = new HttpRequestMessage(HttpMethod.Post,
+                $"/api/layaways/{created.Id}/payments/{payment.Id}/cancel")
+            {
+                Content = JsonContent.Create(new CancelLayawayPaymentRequest(created.Version, reason.Id,
+                    "Abono aplicado al apartado equivocado", null))
+            };
+            message.Headers.Add("Idempotency-Key", "layaway-correction-payment-cancel");
+            return await client.SendAsync(message);
+        }
+        await FinancialCommitFailure.VerifyAsync(_postgres, Correct);
+        var result = await ReadAsync<CancelLayawayPaymentDto>(await Correct(), HttpStatusCode.OK);
 
         Assert.Equal(created.Total, result.Balance);
         Assert.Equal("ACTIVO", result.State);
@@ -63,10 +68,15 @@ public sealed partial class LayawayCreateApiFlowTests
         var request = new CorrectLayawayProductsRequest(created.Version,
             "La cantidad registrada no correspondía a la separada",
             [new(scenario.ProductId, 2)], [], null);
-        using var message = new HttpRequestMessage(HttpMethod.Post,
-            $"/api/layaways/{created.Id}/product-corrections") { Content = JsonContent.Create(request) };
-        message.Headers.Add("Idempotency-Key", "layaway-correction-products-apply");
-        var correction = await ReadAsync<LayawayCorrectionDto>(await client.SendAsync(message), HttpStatusCode.OK);
+        async Task<HttpResponseMessage> Correct()
+        {
+            using var message = new HttpRequestMessage(HttpMethod.Post,
+                $"/api/layaways/{created.Id}/product-corrections") { Content = JsonContent.Create(request) };
+            message.Headers.Add("Idempotency-Key", "layaway-correction-products-apply");
+            return await client.SendAsync(message);
+        }
+        await FinancialCommitFailure.VerifyAsync(_postgres, Correct);
+        var correction = await ReadAsync<LayawayCorrectionDto>(await Correct(), HttpStatusCode.OK);
 
         Assert.Equal(1001m, correction.PreviousTotal);
         Assert.Equal(2002m, correction.Total);

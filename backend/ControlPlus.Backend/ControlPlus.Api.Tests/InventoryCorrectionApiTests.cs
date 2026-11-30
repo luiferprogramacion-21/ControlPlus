@@ -33,6 +33,8 @@ public sealed partial class InventoryApiFlowTests
 
         var correctionRequest = new CreateInventoryAdjustmentRequest(scenario.ProductId, -4,
             reason.Id, currentVersion, "Corrección del conteo", null, original.Id);
+        await FinancialCommitFailure.VerifyAsync(_postgres, () => PostAdjustmentAsync(client,
+            scenario.Admin.AccessToken, "inventory-correction-apply", correctionRequest));
         var corrected = await ReadAsync<InventoryMovementDto>(await PostAdjustmentAsync(client,
             scenario.Admin.AccessToken, "inventory-correction-apply", correctionRequest), HttpStatusCode.Created);
 
