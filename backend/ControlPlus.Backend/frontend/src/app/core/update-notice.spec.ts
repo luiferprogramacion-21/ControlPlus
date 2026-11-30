@@ -53,6 +53,18 @@ describe('Aviso de versión nueva (opción B del 28/11/2026)', () => {
     expect(notice.available()).toBe(true);
   });
 
+  it('revisa al volver a la ventana con un clic, aunque nunca haya dejado de verse (30/11/2026)', async () => {
+    loadedWith('main-C75KZ5QW.js');
+    vi.useFakeTimers();
+    try {
+      const notice = TestBed.inject(UpdateNotice);
+      respond(page('main-NEW00001.js'));
+      notice.start();
+      window.dispatchEvent(new Event('focus'));
+      await vi.waitFor(() => expect(notice.available()).toBe(true));
+    } finally { vi.useRealTimers(); }
+  });
+
   it('en desarrollo, sin huella, no pregunta nada', async () => {
     const notice = TestBed.inject(UpdateNotice);
     const fetchSpy = vi.spyOn(globalThis, 'fetch');

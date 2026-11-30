@@ -281,7 +281,13 @@ El hallazgo queda cerrado para este escenario local. La concurrencia entre cajas
   - el botón recarga solo al pulsarlo.
 
   Además se simuló en Edge una instalación con la pantalla abierta: el aviso apareció al volver a la ventana.
-- Estado: corregido. Falta verlo en la tienda con la próxima instalación.
+- Resultado en la tienda el 30 de noviembre de 2026 con `ab0e6eb`: el aviso no apareció.
+  - En Edge, contra la versión instalada (`main-QOYED2VX.js`, solo la pantalla de ingreso), se simuló otra huella
+    y el aviso sí apareció.
+  - Causas probables: la ventana abierta conservaba una versión anterior al aviso, o estaba a la vista sin cambiar
+    su visibilidad y se recargó antes de la revisión del minuto.
+  - Ajuste: también revisa al recibir el foco. Prueba nueva en `update-notice.spec.ts` (6 casos).
+- Estado: corregido en el código; falta verlo en la tienda con la próxima instalación.
 
 ## Criterio de cierre de la auditoría
 

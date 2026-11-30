@@ -1086,6 +1086,12 @@ El usuario probó la lista de pendientes por rol. Pidió estos cambios, que qued
     Actualizar». Nunca se recarga sola.
   - Sin huella (`ng serve`) no pregunta nada.
   - Véase `ISO-AUD-010`.
+  - **Prueba en la tienda del 30/11/2026 con `ab0e6eb`:** el aviso no apareció. Probado en Edge contra la versión
+    instalada (pantalla de ingreso, simulando otra huella), el aviso sí apareció.
+    - Causas probables: la ventana abierta seguía con una versión anterior al aviso, o estuvo a la vista junto a
+      PowerShell sin cambiar su visibilidad y se recargó antes de la revisión del minuto.
+    - Desde entonces también revisa al recibir el foco, con un clic en la ventana.
+    - Se comprueba de nuevo en la próxima instalación.
 
 ## Plan hasta la entrega (decisión del usuario del 28 de noviembre de 2026)
 
@@ -1135,9 +1141,11 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   - Se corrigió también «Responsable: Turno compartido», que salía siempre que la caja la había abierto otra
     persona: ahora muestra su nombre, y «Turno compartido» solo en turno compartido. El resumen del cierre dice
     «Quién cierra».
+  - **Aprobado por el usuario en la tienda el 30/11/2026** con `ab0e6eb`.
 - **Cantidad mayor que las existencias (pedido del usuario del 28/11/2026, sin migración):** antes el punto de venta
   cambiaba solo la cantidad a lo que había (35 → 30) y dejaba cobrar.
   - Ahora la cantidad escrita se conserva y la fila y el campo quedan en rojo con «Solo hay N».
   - El aviso dice «Solo hay N unidades de … Corrige la cantidad marcada en rojo».
   - **Cobrar** no pasa al cobro hasta corregirla y lleva el cursor a esa cantidad.
   - El botón + sigue sin pasar de las existencias.
+  - **Aprobado por el usuario en la tienda el 30/11/2026** con `ab0e6eb`.

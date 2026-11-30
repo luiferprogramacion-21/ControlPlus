@@ -36,11 +36,15 @@ export class UpdateNotice {
   private readonly loaded = loadedMainScript(this.doc);
   private timer: ReturnType<typeof setInterval> | undefined;
 
-  /** Empieza a revisar cada minuto y cada vez que se vuelve a la ventana. Sin versión compilada no hace nada. */
+  /**
+   * Empieza a revisar cada minuto, cuando la ventana vuelve a verse y cuando se hace clic en ella (prueba del 30/11/2026:
+   * con la ventana a la vista junto a PowerShell no cambia su visibilidad, solo el foco). Sin versión compilada no hace nada.
+   */
   start(): void {
     if (!this.loaded || this.timer !== undefined) return;
     this.timer = setInterval(() => void this.check(), UPDATE_CHECK_MS);
     this.doc.addEventListener('visibilitychange', () => { if (this.doc.visibilityState === 'visible') void this.check(); });
+    this.doc.defaultView?.addEventListener('focus', () => void this.check());
   }
 
   /** Pregunta al servidor qué versión entrega ahora. Si no responde (por ejemplo, mientras se instala), lo intenta después. */
