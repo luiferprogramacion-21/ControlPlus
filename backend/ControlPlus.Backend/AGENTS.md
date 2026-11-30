@@ -1168,6 +1168,8 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
     mayorista no admite descuento y la autorización del Cajero no cambia;
   - quedan tres botones en una fila: Descuento, Poner en espera y En espera;
   - el manual tiene la tabla de teclas para un teclado programable (sección 1.3).
+  - **Aprobado por el usuario en la tienda el 30/11/2026** con `33c2842`: botones, descuento único, F4/Supr y el
+    aviso de «Poner en espera».
 - **Poner en espera sin ser dueño de la caja (30/11/2026):** en turno individual de otra persona la base de datos
   rechaza el borrador (`caja.validar_actor_operacion`), y la pantalla mostraba «entra en conflicto con el estado
   actual del recurso». La regla se mantiene. Ahora «Poner en espera» explica «No se puede poner en espera. La caja
