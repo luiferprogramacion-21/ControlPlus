@@ -1136,7 +1136,9 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 3. **Despliegue:**
    - respaldo previo verificado;
    - instalar la versión final solo con CI verde y `git status` limpio;
-   - revisar en pantalla cada módulo con la lista de verificación;
+   - revisar en pantalla cada módulo con la lista de verificación `docs/despliegue-lista-verificacion.html`
+     (imprimible: antes de instalar, instalación, revisión por módulo y por rol, respaldo posterior, entrega y qué
+     hacer si algo falla);
    - entregar el manual de uso, la guía de instalación y el kit de recuperación (sin contraseñas en el
      repositorio).
 4. **Restauración de la copia,** después del despliegue: continuar con la recuperación desde una copia de

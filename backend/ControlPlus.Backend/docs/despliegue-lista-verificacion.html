@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despliegue de ControlPlus</title>
+<style>
+  :root { --tinta: #1d2733; --suave: #5b6b7c; --linea: #b9c4cf; --marca: #0F2C4D; --acento: #FD6D32; --fondo: #f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 12px/1.35 "Segoe UI", system-ui, sans-serif; }
+  .hoja { width: 210mm; min-height: 297mm; margin: 12px auto; padding: 9mm 11mm 8mm; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 15%); }
+  .ayuda-pantalla { max-width: 210mm; margin: 12px auto; padding: 12px 16px; border-left: 4px solid var(--acento); background: #fff; }
+  h1 { margin: 0; color: var(--marca); font-size: 18px; }
+  h2 { margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 2px solid var(--marca); color: var(--marca); font-size: 13.5px; }
+  .datos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 14px; margin-top: 6px; }
+  .dato { border-bottom: 1px solid var(--linea); padding-top: 10px; color: var(--suave); font-size: 11px; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--linea); }
+  li::before { content: ""; width: 11px; height: 11px; margin-top: 2px; border: 1px solid var(--tinta); }
+  li small { display: block; color: var(--suave); font-size: 10.5px; }
+  .modulos li { grid-template-columns: 16px 112px 1fr; }
+  .modulos li b { color: var(--marca); }
+  pre { margin: 4px 0; padding: 6px 9px; border-radius: 6px; background: #eef2f6; font: 11.5px/1.45 Consolas, monospace; white-space: pre-wrap; }
+  .nota { margin: 6px 0 0; padding: 5px 9px; border-radius: 6px; background: #fff4ee; color: #6b2f12; font-size: 11px; }
+  .firma { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  @media print {
+    body { background: #fff; }
+    .ayuda-pantalla { display: none; }
+    .hoja { margin: 0; box-shadow: none; page-break-after: always; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ayuda-pantalla">
+  <strong>Cómo usar esta lista.</strong> Imprímela con <strong>Ctrl + P</strong> (dos páginas) y marca cada casilla
+  mientras haces el despliegue de la versión final. Los comandos y la confirmación del CI te los da Claude en el
+  momento; aquí solo se anotan. Si algo falla, no desinstales nada: toma una captura y avísale a Claude.
+</div>
+
+<section class="hoja">
+  <h1>Despliegue de la versión final de ControlPlus</h1>
+  <div class="datos">
+    <div class="dato">Fecha y hora</div>
+    <div class="dato">Versión (commit)</div>
+    <div class="dato">Quién instala</div>
+    <div class="dato">Resultado: OK · con problemas</div>
+  </div>
+
+  <h2>1. Antes de instalar</h2>
+  <ul>
+    <li><span>Claude confirmó que el <strong>CI salió verde</strong> en los cuatro trabajos para esa versión.</span></li>
+    <li><span>Claude confirmó que la carpeta no tiene trabajo de otra persona sin terminar.</span></li>
+    <li><span>Si la versión trae <strong>cambios en la base de datos</strong>, Claude dio el comando para activarlos (con respaldo, antes de instalar). <small>Si no los trae, marcar igual: «sin migración».</small></span></li>
+    <li><span>No hay ventas a medio cobrar. <small>Las ventas en espera se conservan; lo ideal es instalar con la caja cerrada o en un momento sin clientes.</small></span></li>
+    <li><span>El personal sabe que ControlPlus estará fuera de servicio unos minutos.</span></li>
+    <li><span><strong>Respaldo previo:</strong> Administración → Soporte y continuidad → <strong>Crear respaldo</strong> y esperar que termine bien.</span></li>
+    <li><span>En esa misma pantalla, la <strong>copia local (USB)</strong> y la <strong>copia externa (OneDrive)</strong> están al día. <small>La USB debe estar conectada.</small></span></li>
+  </ul>
+
+  <h2>2. Instalar</h2>
+  <ul>
+    <li><span>Dejar ControlPlus abierto (para ver el aviso de versión nueva).</span></li>
+    <li><span>Abrir <strong>PowerShell como Administrador</strong> (clic derecho en Inicio → «Terminal (Administrador)») y escribir:
+      <pre>cd C:\ControlPlus\backend\ControlPlus.Backend
+Stop-Service ControlPlus
+.\scripts\service\Install-ControlPlusService.ps1</pre></span></li>
+    <li><span>Terminó con <strong>CONTROLPLUS_SERVICE_OK</strong>.</span></li>
+    <li><span>Clic en la ventana de ControlPlus: apareció «Hay una versión nueva» → <strong>Actualizar</strong>.</span></li>
+    <li><span>El acceso del escritorio abre ControlPlus en su propia ventana, con su ícono.</span></li>
+  </ul>
+
+  <h2>3. Revisar con el Administrador</h2>
+  <ul class="modulos">
+    <li><b>Ingreso e Inicio</b><span>Entra con usuario y contraseña; Inicio muestra las tareas frecuentes.</span></li>
+    <li><b>Punto de venta</b><span>Buscar y escanear; − + y ×; cantidad mayor que las existencias en rojo; Descuento · F8; En espera F6/F7; cliente F3.</span></li>
+    <li><b>Cobro</b><span>Efectivo con el cambio al lado; Nequi o transferencia; pago mixto; se abre el cajón; sale el ticket y dice «Impreso».</span></li>
+    <li><b>Historial de ventas</b><span>Ver el detalle de una venta y reimprimir su ticket.</span></li>
+    <li><b>Cambios</b><span>Buscar una venta por su número (sin confirmar el cambio si no hace falta).</span></li>
+    <li><b>Caja</b><span>Estado del turno con el nombre del responsable y los movimientos.</span></li>
+    <li><b>Apartados</b><span>La lista y el detalle de un apartado.</span></li>
+    <li><b>Créditos</b><span>La lista; abrir el abono de un crédito (cancelar si no se cobra).</span></li>
+    <li><b>Clientes</b><span>Resumen (deben, morosos, por vencer), grupos y la ficha de un cliente.</span></li>
+    <li><b>Catálogo</b><span>Resumen y grupos, la ficha de un producto y Categorías.</span></li>
+    <li><b>Inventario</b><span>Filtro de estado (stock bajo, agotados) y el historial de un producto.</span></li>
+    <li><b>Etiquetas</b><span>Vista previa de una etiqueta e impresión de una.</span></li>
+    <li><b>Compras</b><span>Recibir un pedido, Compra sin pedido y Nuevo pedido; imprimir o descargar el PDF de un pedido.</span></li>
+    <li><b>Reportes y Dashboard</b><span>Ventas del día, PDF del reporte y alertas del Dashboard (incluido «Respaldo externo»).</span></li>
+    <li><b>Administración</b><span>Usuarios (ficha y carné), Auditoría, Soporte y continuidad y las pestañas de Configuración.</span></li>
+    <li><b>Tamaño</b><span>A 125 % no queda nada cortado; la tabla de productos no se desliza a los lados.</span></li>
+  </ul>
+</section>
+
+<section class="hoja">
+  <h2>4. Revisar con los otros roles</h2>
+  <ul>
+    <li><span><strong>Cajero:</strong> entra, el menú muestra solo lo suyo, vende y cobra; al cerrar su caja pide la autorización de un Supervisor o del Administrador.</span></li>
+    <li><span><strong>Cajero con la caja de otra persona:</strong> no ve «Cerrar caja» y la pantalla dice quién la cierra.</span></li>
+    <li><span><strong>Supervisor:</strong> entra, autoriza con su carné o su contraseña y ve Compras, Inventario y Reportes según su rol.</span></li>
+    <li><span><strong>Turno compartido</strong> (si se usa): cada persona pasa su carné y arriba dice «Operador: nombre · rol».</span></li>
+  </ul>
+
+  <h2>5. Respaldo después de instalar</h2>
+  <ul>
+    <li><span>Soporte y continuidad → <strong>Crear respaldo</strong> otra vez y que termine bien (copia local y externa).</span></li>
+    <li><span>Las metas de recuperación siguen en <strong>30 minutos</strong> de pérdida máxima y <strong>30 minutos</strong> para recuperar.</span></li>
+  </ul>
+
+  <h2>6. Entrega</h2>
+  <ul>
+    <li><span><strong>Manual de uso</strong> disponible para el personal (una parte por rol): <small>docs\manual-de-uso.md</small></span></li>
+    <li><span><strong>Guía de instalación y del servicio</strong>: <small>docs\windows-service.md</small></span></li>
+    <li><span><strong>Kit de recuperación</strong> guardado fuera del computador: contraseña de cifrado de las copias, contraseña de <em>postgres</em> y acceso a la cuenta de OneDrive. <small>Nunca en el chat, en el repositorio ni en el computador de la tienda (manual 4.11).</small></span></li>
+    <li><span>Resultados de la prueba de usabilidad y de SonarQube registrados en la auditoría ISO.</span></li>
+    <li><span>La versión instalada y la fecha quedan anotadas arriba en esta hoja.</span></li>
+  </ul>
+
+  <h2>Si algo falla</h2>
+  <p class="nota">No desinstales ni borres nada. Toma una captura y avísale a Claude: él te da el comando para volver a la
+  versión anterior, que se instala igual que esta. Los datos no se pierden: si la versión no trae cambios en la base de
+  datos, la base no cambia al reinstalar, y además quedó el respaldo del punto 1.</p>
+
+  <div class="firma">
+    <div class="dato">Revisó (Administrador)</div>
+    <div class="dato">Fecha</div>
+    <div class="dato">Observaciones</div>
+  </div>
+</section>
+
+</body>
+</html>
