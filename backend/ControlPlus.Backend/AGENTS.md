@@ -1196,3 +1196,28 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 - **Estilos endurecidos de Codex aprobados por el usuario el 30/11/2026.** Revisó pantallas, listas desplegables,
   mensajes, tamaño de pantalla, impresión del carné, del pedido y de las etiquetas. La consola de Edge no mostró
   ningún bloqueo de la política de contenido. Con esto queda **cerrada la etapa 1 (pruebas)** del plan de entrega.
+
+## Instalador gráfico para un equipo nuevo del 2 de diciembre de 2026
+
+- El usuario pidió corregir el ZIP de distribución para que lleve instalador y pantalla de instalación. Indicó
+  que debe comenzar **siempre vacío**: negocio, primer Administrador y caja; sin productos, clientes o ventas
+  de muestra y sin importar datos de la tienda. Esta solicitud autoriza la función nueva dentro del plan de entrega.
+- La pantalla de instalación nueva se solicita expresamente en este corte. El paquete oficial no incluye una
+  maqueta de instalación; se conserva la identidad de la pantalla de ingreso (logo, Segoe UI, azul y superficies
+  claras) en un asistente nativo de Windows, sin modificar las pantallas operativas existentes.
+- El ZIP incluye la API y Angular compilados y el runtime de .NET para Windows x64. En el destino solo se
+  requiere Windows con permiso de Administrador y PostgreSQL 18; no Git, Node ni el SDK. `Instalar.cmd` abre el asistente.
+- Se rechazan servicios, archivos privados, roles o bases de una instalación existente. No se borran ni se
+  reemplazan datos para «dejarla vacía». El proceso solo crea una base nueva y aplica a ella el historial ya
+  publicado, desde una ejecución explícita del migrador del paquete; el arranque normal no migra.
+- Las claves de aplicación y respaldo se generan o introducen localmente, viajan al trabajador por entrada
+  estándar y se guardan con acceso de SYSTEM/Administradores. No se copian secretos de desarrollo al ZIP.
+- El agente valida el instalador en clústeres temporales, puertos distintos de 5432/5000 y bases
+  `controlplus_test_*`. La base real `controlplus` y el servicio instalado de la tienda quedan fuera de las pruebas.
+- Instrucciones de usuario en `docs/installer.md` y en el manual. La aceptación de usabilidad por empleados
+  sigue pendiente por decisión del usuario; no se da por aprobada al crear el instalador.
+- Validación local: .NET sin integración 431/431, Angular 873/873 y ambas compilaciones sin advertencias;
+  parser PowerShell 5.1, formulario y comunicación del trabajador comprobados. El ensayo aislado del instalador
+  aprobó 102 comprobaciones con PostgreSQL 18, historial exacto de 39 migraciones, datos comerciales vacíos y
+  conservación ante base/roles/reintento anteriores; se retiraron los procesos y carpetas temporales.
+  Véase `docs/testing/installer-20261202.md`. El servicio y el reinicio en otro equipo requieren revisión allí.

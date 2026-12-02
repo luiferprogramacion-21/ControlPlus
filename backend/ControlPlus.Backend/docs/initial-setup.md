@@ -1,5 +1,10 @@
 # Arranque de una instalación nueva
 
+**Desde el 2 de diciembre de 2026:** la instalación para un usuario final se entrega en un ZIP con asistente gráfico.
+Se empieza siempre vacío y se conservan las comprobaciones para impedir reemplazar una instalación existente.
+Véase [Instalar ControlPlus en un equipo nuevo](installer.md). El script descrito a continuación se conserva para
+automatización técnica y las pruebas del CI; el usuario del paquete no tiene que ejecutarlo.
+
 `scripts/setup/Initialize-ControlPlus.ps1` deja lista una instalación nueva de ControlPlus en un solo paso guiado. Se agregó el 17 de noviembre de 2026 (tarea I de la revisión de ese día) porque antes había que llamar la API a mano. La tienda Baratísimo ya está instalada: este script es para una instalación nueva o para la guía de instalación de la entrega.
 
 ## Requisitos

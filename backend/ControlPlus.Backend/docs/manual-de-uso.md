@@ -485,7 +485,7 @@ El Administrador es responsable de que el sistema sea confiable: configura el ne
 
 ## 4.1 Primer día: lista de verificación
 
-1. **Instalación inicial** (una sola vez): crea el primer Administrador con la clave maestra y deja lista la caja. Está en `docs/initial-setup.md`.
+1. **Instalación inicial** (una sola vez y siempre vacía): extrae el ZIP del instalador, abre **Instalar** y sigue las pantallas para crear el negocio, el primer Administrador y la caja. El equipo necesita PostgreSQL 18; no necesita las herramientas de desarrollo. Si ya hay una instalación o una base de ControlPlus, se detiene y conserva sus datos. Guía: `docs/installer.md`.
 2. **Configuración → Establecimiento:** nombre comercial, NIT opcional, teléfono, dirección y los textos de encabezado y pie del ticket.
 3. **Administración → Usuarios:** crea los Supervisores y Cajeros (ver 4.2), con su **correo** para que puedan recuperar la contraseña.
 4. **Carné** para quienes lo necesiten (turno compartido o autorizaciones rápidas).
