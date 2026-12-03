@@ -1,6 +1,7 @@
 import { groupedNumber, NumberInput } from '../../shared/number-input';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,13 +15,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../core/session.service';
-import { errorText, Page } from '../../core/api';
+import { errorText, Page, reasonOr } from '../../core/api';
 import { profitPercentOf, suggestedPrice } from '../../shared/price-calculator';
 import { CatalogApi, Category, CostHistory, CreateProductInput, Product, ProductInput, ProductSummary, productStockState, StockStatus, Supplier, Unit } from './catalog-api';
 import { InventoryApi, Movement } from '../inventory/inventory-api';
 import { readableCode } from '../../core/readable-code';
 import { Icon } from '../../layout/icon';
-import { toastSignal } from '../../core/toast';
+import { ToastService, toastSignal } from '../../core/toast';
 import { WindowSheet } from '../../shared/window-sheet';
 import { HelpTip } from '../../shared/help-tip';
 import { AuthorizationDialog, authorizationBody } from '../../shared/authorization-dialog';
@@ -48,6 +49,9 @@ export class Catalog implements OnInit {
   private readonly authorization = inject(AuthorizationDialog);
   private readonly inventory = inject(InventoryApi);
   private readonly router = inject(Router);
+  private readonly toasts = inject(ToastService);
+  private readonly retailMinimumError = 'El precio de venta debe ser de $100 o más. Corrige el valor para guardar.';
+  private readonly wholesaleMinimumError = 'El precio mayorista debe ser de $100 o más. Corrígelo o deja el campo vacío.';
   readonly tab = signal<'products' | 'categories'>('products');
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -65,6 +69,9 @@ export class Catalog implements OnInit {
   readonly suppliers = signal<Supplier[]>([]);
   readonly selectedProduct = signal<Product | null>(null);
   readonly selectedCategory = signal<Category | null>(null);
+  readonly productCategoryOpen = signal(false);
+  readonly productCategorySaving = signal(false);
+  readonly productCategoryError = signal('');
   readonly costHistory = signal<CostHistory | null>(null);
   readonly costProductName = signal('');
   readonly costProduct = signal<Product | null>(null);
@@ -89,6 +96,11 @@ export class Catalog implements OnInit {
     description: ['', Validators.maxLength(500)],
     abbreviation: ['', Validators.pattern(/^[A-Za-z]{2,10}$/)],
   });
+  readonly productCategoryForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(100)]],
+    description: ['', Validators.maxLength(500)],
+    abbreviation: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2,10}$/)]],
+  });
   readonly productForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
     internalCode: [''],
@@ -96,13 +108,29 @@ export class Catalog implements OnInit {
     measurementUnitId: ['', Validators.required],
     supplierId: [''],
     barcode: [''], barcodeFormat: [''], description: [''],
-    retailPrice: [0, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
-    wholesalePrice: this.fb.control<number | string | null>('', Validators.pattern(/^\d*$/)),
+    retailPrice: [0, [Validators.required, Validators.min(100), Validators.pattern(/^\d+$/)]],
+    wholesalePrice: this.fb.control<number | string | null>('', [Validators.min(100), Validators.pattern(/^\d*$/)]),
     taxPercentage: ['', [Validators.min(0), Validators.max(100)]],
     minimumStock: [0, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
     initialQuantity: [0, [Validators.required, Validators.min(0), Validators.max(2147483647), Validators.pattern(/^\d+$/)]],
     initialUnitCost: this.fb.control<string | null>('', Validators.pattern(/^\d{1,14}(?:\.\d{1,4})?$/)),
   });
+
+  constructor() {
+    this.productForm.controls.retailPrice.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.clearCorrectedPriceError());
+    this.productForm.controls.wholesalePrice.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.clearCorrectedPriceError());
+  }
+
+  private clearCorrectedPriceError(): void {
+    const message = this.error();
+    if ((message === this.retailMinimumError && this.productForm.controls.retailPrice.valid) ||
+        (message === this.wholesaleMinimumError && this.productForm.controls.wholesalePrice.valid)) {
+      this.error.set('');
+      for (const toast of this.toasts.toasts()) {
+        if (toast.message === message) this.toasts.dismiss(toast.id);
+      }
+    }
+  }
 
   // --- calculadora de precio (decisión del 18 de noviembre de 2026) -------------------------------
   readonly profitPercent = signal<number | null>(null);
@@ -328,7 +356,7 @@ export class Catalog implements OnInit {
     this.setHasTax(product.taxPercentage != null);
   }
   newProduct(): void {
-    if (this.saving() || this.checkingCreate()) return;
+    if (this.saving() || this.checkingCreate() || this.productCategorySaving()) return;
     if (this.restorePendingCreate()) return;
     this.cancel(); this.generateBarcode.set(true); this.moreProductData.set(false);
     this.selectedProduct.set({ id: '', version: 0 } as Product);
@@ -341,6 +369,8 @@ export class Catalog implements OnInit {
     this.applyDefaultUnit();
   }
   cancel(): void {
+    if (this.productCategorySaving()) return;
+    this.cancelProductCategory();
     const pending = this.createAttempt?.state === 'pending';
     if (!pending) this.createAttempt = null;
     this.selectedCategory.set(null); this.selectedProduct.set(null);
@@ -349,6 +379,51 @@ export class Catalog implements OnInit {
     this.productForm.controls.internalCode.updateValueAndValidity();
     this.categoryForm.reset(); this.setAbbreviationRequired(false); this.productForm.reset(); this.notice.set('');
     this.createOutcomeUncertain.set(pending); this.createErrorKind.set(pending ? 'uncertain' : null); this.reconciliationCandidates.set([]); this.reconciliationQueryFailed.set(false);
+  }
+
+  newProductCategory(): void {
+    if (!this.selectedProduct() || !this.session.has('CATEGORIES.MANAGE') || this.saving() || this.checkingCreate() || this.createOutcomeUncertain() || this.productCategoryOpen()) return;
+    this.productCategoryForm.reset();
+    this.productCategoryError.set('');
+    this.productCategoryOpen.set(true);
+  }
+
+  cancelProductCategory(): void {
+    if (this.productCategorySaving()) return;
+    this.productCategoryOpen.set(false);
+    this.productCategoryError.set('');
+    this.productCategoryForm.reset();
+  }
+
+  async saveProductCategory(): Promise<void> {
+    if (this.productCategorySaving()) return;
+    if (!this.session.has('CATEGORIES.MANAGE')) {
+      this.productCategoryError.set('No tienes permiso para crear categorías. Pide ayuda al Administrador.');
+      return;
+    }
+    if (this.productCategoryForm.invalid) {
+      this.productCategoryForm.markAllAsTouched();
+      this.productCategoryError.set('Escribe el nombre y un prefijo de 2 a 10 letras.');
+      return;
+    }
+    const product = this.selectedProduct();
+    if (!product || !this.productCategoryOpen() || this.createOutcomeUncertain()) return;
+    const actorId = this.session.user()?.id;
+    const value = this.productCategoryForm.getRawValue();
+    this.productCategorySaving.set(true);
+    this.productCategoryError.set('');
+    try {
+      const category = await this.api.createCategory(value.name.trim(), value.description.trim() || null, value.abbreviation.trim().toUpperCase());
+      if (this.selectedProduct() !== product || this.session.user()?.id !== actorId) return;
+      this.categoryOptions.update(items => [...items.filter(item => item.id !== category.id), category]
+        .sort((a, b) => a.name.localeCompare(b.name, 'es')));
+      this.productForm.controls.categoryId.setValue(category.id);
+      this.productForm.controls.categoryId.markAsDirty();
+      this.productCategoryOpen.set(false);
+      this.productCategoryForm.reset();
+    } catch (e) {
+      this.productCategoryError.set(reasonOr(e, 'No se pudo guardar la categoría. Revisa los datos e inténtalo otra vez.'));
+    } finally { this.productCategorySaving.set(false); }
   }
 
   private readCreateAttempt(): ProductCreateAttempt | null {
@@ -410,6 +485,11 @@ export class Catalog implements OnInit {
   recoverCreate(): Promise<void> { return this.submitProduct(true); }
 
   private async submitProduct(recoverOriginal: boolean): Promise<void> {
+    if (this.productCategorySaving()) return;
+    if (this.productCategoryOpen()) {
+      this.productCategoryError.set('Guarda o cancela la categoría antes de guardar el producto.');
+      return;
+    }
     if (this.saving() || this.checkingCreate()) return;
     const pending = this.readCreateAttempt()?.state === 'pending';
     if (recoverOriginal) {
@@ -424,7 +504,9 @@ export class Catalog implements OnInit {
       const c = this.productForm.controls;
       if (c.measurementUnitId.invalid || c.barcode.invalid || c.description.invalid || c.wholesalePrice.invalid) this.moreProductData.set(true);
       // Nunca se queda callado: dice qué revisar.
-      if (this.productForm.invalid) this.error.set('Revisa los campos marcados en rojo y vuelve a guardar.');
+      if (c.retailPrice.hasError('min')) this.error.set(this.retailMinimumError);
+      else if (c.wholesalePrice.hasError('min')) this.error.set(this.wholesaleMinimumError);
+      else if (this.productForm.invalid) this.error.set('Revisa los campos marcados en rojo y vuelve a guardar.');
       return;
     }
     const selected = this.selectedProduct();

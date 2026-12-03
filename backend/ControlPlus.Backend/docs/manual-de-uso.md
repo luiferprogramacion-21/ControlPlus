@@ -520,6 +520,14 @@ En **Usuarios** → **Abrir ficha** → pestaña **Carné**: emite el carné de 
 Menú **Catálogo**.
 
 - **Categorías:** toda categoría lleva una **abreviatura** única de 2 a 10 letras (por ejemplo PAP, JUG). Con ella se arman las referencias de sus productos (`PAP-000004`). Las referencias ya asignadas no cambian aunque cambies la abreviatura.
+- La ventana que abre **Categorías** lleva el título **Productos**, según la decisión del 2 de diciembre de 2026.
+- **Crear una categoría al registrar un producto:** el Administrador con permiso para gestionar categorías pulsa
+  **+ Nueva categoría** junto al campo Categoría. Escribe nombre y prefijo y pulsa **Guardar categoría**.
+  Queda seleccionada y se conservan los datos que ya había escrito del producto. **Cancelar categoría** vuelve
+  al producto sin borrar esos datos.
+- **Precio mínimo:** el precio de venta y el mayorista, cuando se indique, deben ser de **$100 o más**.
+  Si escribes menos, aparece una alerta y el producto no se guarda hasta corregirlo. El mayorista puede quedar vacío.
+  Un producto preparado desde un pedido puede seguir **Sin precio** si se deja vacío; no se puede vender así.
 - **Productos:** nombre, categoría, unidad (**unidad, paquete o metro**), precio minorista y mayorista, stock mínimo, proveedor preferido. Puedes dejar activado **Generar código** (el sistema crea un código de barras propio) o registrar uno existente, que no puede repetirse.
 - **Existencias iniciales:** al crear un producto puedes indicar cantidad y costo de entrada.
 - **Resumen y filtros:** igual que lo ve el Supervisor (ver 3.9), y además el botón **Inactivos**, que muestra solo los productos inactivos.

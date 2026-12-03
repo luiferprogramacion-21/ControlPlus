@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthorizationDialog, AuthorizationPrompt } from '../../shared/authorization-dialog';
 import { InventoryApi } from '../inventory/inventory-api';
 import { Router } from '@angular/router';
+import { ToastService } from '../../core/toast';
 
 describe('Catalog: existencias iniciales', () => {
   let component: Catalog;
@@ -356,7 +357,7 @@ describe('Catalog: existencias iniciales', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.componentInstance.tab()).toBe('categories');
-    expect(root.querySelector('.catalog__header h2')?.textContent).toBe('Categorías');
+    expect(root.querySelector('.catalog__header h2')?.textContent).toBe('Productos');
     expect(Array.from(root.querySelectorAll<HTMLButtonElement>('.catalog__actions button')).map(x => x.textContent?.trim())).toEqual(['← Productos']);
   });
 
@@ -418,6 +419,147 @@ describe('Catalog: existencias iniciales', () => {
       instance.switchTab('categories'); await fixture.whenStable(); fixture.detectChanges();
       const text = (fixture.nativeElement as HTMLElement).textContent!;
       expect(text).toContain('Prefijo'); expect(text).toContain('PAP'); expect(text).toContain('Sin configurar');
+    });
+  });
+
+  describe('crear categoría desde el producto', () => {
+    const category = { id: 'new-category', name: 'Juguetes', description: null, isActive: true, version: 1, abbreviation: 'JUG' };
+    beforeEach(() => { user.permissions.push('CATEGORIES.MANAGE'); api.createCategory.mockResolvedValue(category); });
+
+    it('guarda, selecciona la categoría y conserva los datos del producto', async () => {
+      component.productForm.patchValue({ name: 'Carrito', retailPrice: 3500, initialQuantity: 6, initialUnitCost: '1000' });
+      const previous = component.productForm.getRawValue();
+      component.newProductCategory();
+      component.productCategoryForm.patchValue({ name: 'Juguetes', abbreviation: 'jug' });
+      await component.saveProductCategory();
+      expect(api.createCategory).toHaveBeenCalledWith('Juguetes', null, 'JUG');
+      expect(component.categoryOptions()).toContainEqual(category);
+      expect(component.productForm.getRawValue()).toEqual({ ...previous, categoryId: category.id });
+      expect(component.selectedProduct()).not.toBeNull();
+      expect(component.productCategoryOpen()).toBe(false);
+    });
+
+    it('cancelar solo cierra los datos de la nueva categoría', () => {
+      const previous = component.productForm.getRawValue();
+      component.newProductCategory();
+      component.productCategoryForm.patchValue({ name: 'Juguetes', abbreviation: 'JUG' });
+      component.cancelProductCategory();
+      expect(component.productForm.getRawValue()).toEqual(previous);
+      expect(component.selectedProduct()).not.toBeNull();
+      expect(api.createCategory).not.toHaveBeenCalled();
+    });
+
+    it('Escape cierra la categoría y conserva abierto el producto con sus datos', async () => {
+      const fixture = TestBed.createComponent(Catalog);
+      fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+      const instance = fixture.componentInstance;
+      instance.newProduct();
+      instance.productForm.patchValue({ name: 'Cuaderno', retailPrice: 5000 });
+      instance.newProductCategory(); fixture.detectChanges();
+      const panel = fixture.nativeElement.querySelector('.product-category-create') as HTMLElement;
+      panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(instance.productCategoryOpen()).toBe(false);
+      expect(instance.selectedProduct()).not.toBeNull();
+      expect(instance.productForm.controls.name.value).toBe('Cuaderno');
+    });
+
+    it('un rechazo conserva el producto y la categoría escrita y muestra el motivo', async () => {
+      api.createCategory.mockRejectedValueOnce(new HttpErrorResponse({ status: 409, error: { title: 'Ya existe una categoría con ese nombre.' } }));
+      const previous = component.productForm.getRawValue();
+      component.newProductCategory();
+      component.productCategoryForm.patchValue({ name: 'Juguetes', abbreviation: 'JUG' });
+      await component.saveProductCategory();
+      expect(component.productCategoryOpen()).toBe(true);
+      expect(component.productCategoryForm.controls.name.value).toBe('Juguetes');
+      expect(component.productForm.getRawValue()).toEqual(previous);
+      expect(component.productCategoryError()).toContain('Ya existe una categoría');
+    });
+
+    it('vuelve a comprobar el permiso al guardar', async () => {
+      component.newProductCategory();
+      component.productCategoryForm.patchValue({ name: 'Juguetes', abbreviation: 'JUG' });
+      user.permissions = user.permissions.filter(permission => permission !== 'CATEGORIES.MANAGE');
+      await component.saveProductCategory();
+      expect(api.createCategory).not.toHaveBeenCalled();
+      expect(component.productCategoryError()).toContain('permiso');
+    });
+
+    it('sin permiso no abre el formulario', () => {
+      user.permissions = user.permissions.filter(permission => permission !== 'CATEGORIES.MANAGE');
+      component.newProductCategory();
+      expect(component.productCategoryOpen()).toBe(false);
+    });
+
+    it('no guarda el producto mientras se está creando su categoría', async () => {
+      component.newProductCategory();
+      await component.saveProduct();
+      expect(api.createProduct).not.toHaveBeenCalled();
+      expect(component.productCategoryError()).toContain('Guarda o cancela');
+    });
+
+    it('no envía dos creaciones al pulsar guardar dos veces', async () => {
+      let finish!: (value: typeof category) => void;
+      api.createCategory.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+      component.newProductCategory();
+      component.productCategoryForm.patchValue({ name: 'Juguetes', abbreviation: 'JUG' });
+      const first = component.saveProductCategory();
+      await component.saveProductCategory();
+      expect(api.createCategory).toHaveBeenCalledOnce();
+      finish(category);
+      await first;
+    });
+  });
+
+  describe('precio mínimo de cien pesos', () => {
+    it.each([0, 1, 99])('rechaza precio de venta %s e indica cómo corregirlo', async price => {
+      component.productForm.controls.retailPrice.setValue(price);
+      await component.saveProduct();
+      expect(api.createProduct).not.toHaveBeenCalled();
+      expect(component.error()).toContain('$100');
+    });
+
+    it('acepta exactamente cien pesos y mayorista vacío', async () => {
+      component.productForm.patchValue({ retailPrice: 100, wholesalePrice: '' });
+      await component.saveProduct();
+      expect(api.createProduct).toHaveBeenCalledWith(expect.objectContaining({ retailPrice: 100, wholesalePrice: null }), true, expect.any(String));
+    });
+
+    it('al corregir el precio retira el aviso local y su mensaje emergente', async () => {
+      component.productForm.controls.retailPrice.setValue(50);
+      await component.saveProduct();
+      TestBed.tick();
+      const toasts = TestBed.inject(ToastService);
+      expect(toasts.toasts().some(toast => toast.message.includes('$100'))).toBe(true);
+      component.productForm.controls.retailPrice.setValue(100);
+      expect(component.error()).toBe('');
+      expect(toasts.toasts().some(toast => toast.message.includes('$100'))).toBe(false);
+    });
+
+    it.each([0, 50, 99])('rechaza precio mayorista %s y permite borrarlo', async price => {
+      component.productForm.controls.wholesalePrice.setValue(price);
+      await component.saveProduct();
+      expect(api.createProduct).not.toHaveBeenCalled();
+      expect(component.error()).toContain('mayorista');
+      expect(component.moreProductData()).toBe(true);
+      component.productForm.controls.wholesalePrice.setValue('');
+      await component.saveProduct();
+      expect(api.createProduct).toHaveBeenCalledOnce();
+    });
+
+    it('muestra la alerta al escribir un precio menor de cien sin esperar a guardar', async () => {
+      const fixture = TestBed.createComponent(Catalog);
+      fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+      const instance = fixture.componentInstance;
+      instance.newProduct(); fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector('#product-retail-price') as HTMLInputElement;
+      input.value = '50';
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+      fixture.detectChanges();
+      expect(instance.productForm.controls.retailPrice.touched).toBe(false);
+      expect(fixture.nativeElement.querySelector('.product-price-alert')?.textContent).toContain('$100');
+      expect(instance.productForm.controls.retailPrice.value).toBe(50);
     });
   });
 

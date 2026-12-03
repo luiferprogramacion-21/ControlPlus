@@ -8,6 +8,7 @@ using ControlPlus.Application.Purchases.Ports;
 using ControlPlus.Application.Security.Contracts;
 using ControlPlus.Application.Security.Ports;
 using ControlPlus.Application.Security.Services;
+using ControlPlus.Domain.Catalog;
 using ControlPlus.Domain.OfficialModel;
 using ControlPlus.Domain.Purchases;
 using ControlPlus.Domain.Security.Enums;
@@ -1063,8 +1064,8 @@ public sealed class PurchaseService(IPurchaseRepository repository, IUserReposit
                  (rate is < 0m or > 100m || decimal.Round(rate, 2) != rate)))
                 return ValidatedInput.Fail("Cada línea requiere producto, cantidad entera positiva y costo/IVA dentro de la precisión oficial.");
             if (line.NewRetailPrice is decimal newRetailPrice &&
-                (newRetailPrice <= 0m || decimal.Truncate(newRetailPrice) != newRetailPrice))
-                return ValidatedInput.Fail("El precio de venta nuevo debe ser un valor entero mayor que cero.");
+                !ProductPricePolicy.IsValid(newRetailPrice))
+                return ValidatedInput.Fail("El precio de venta nuevo debe ser un valor entero de al menos $100.");
             if (vatMode == "NO_DISCRIMINADO" && line.VatPercentage is not null)
                 return ValidatedInput.Fail("NO_DISCRIMINADO no admite vatPercentage.");
         }

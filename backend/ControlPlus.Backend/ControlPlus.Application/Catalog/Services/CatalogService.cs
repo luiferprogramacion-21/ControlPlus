@@ -7,6 +7,7 @@ using ControlPlus.Application.Common;
 using ControlPlus.Application.Security.Contracts;
 using ControlPlus.Application.Security.Ports;
 using ControlPlus.Application.Security.Services;
+using ControlPlus.Domain.Catalog;
 using ControlPlus.Domain.OfficialModel;
 using ControlPlus.Domain.Purchases;
 using ControlPlus.Domain.Security.Enums;
@@ -233,6 +234,10 @@ public sealed class CatalogService(
             return Result.Failure<ProductDto>(ApplicationError.Validation("El costo inicial es obligatorio cuando hay existencias."));
         if (request.InitialQuantity == 0 && request.InitialUnitCost is not null)
             return Result.Failure<ProductDto>(ApplicationError.Validation("El costo inicial requiere existencias positivas."));
+        if (request.ForPurchaseOrder && (request.SupplierId is null || request.SupplierId == Guid.Empty ||
+                request.InitialQuantity != 0 || request.InitialUnitCost is not null))
+            return Result.Failure<ProductDto>(ApplicationError.Validation(
+                "El producto nuevo de un pedido requiere proveedor y se crea sin existencias ni costo inicial."));
         if (request.InitialUnitCost is decimal cost &&
             (cost < 0 || cost > PurchaseCostPolicy.MaximumFourPlaceAmount || cost != decimal.Round(cost, 4)))
             return Result.Failure<ProductDto>(ApplicationError.Validation("El costo inicial debe ser no negativo y tener hasta cuatro decimales dentro de numeric(18,4)."));
@@ -248,6 +253,11 @@ public sealed class CatalogService(
         }
         var error = await RequireAsync(actor, PermissionCodes.ProductsCreate, cancellationToken);
         if (error is not null) return Result.Failure<ProductDto>(error);
+        if (request.ForPurchaseOrder)
+        {
+            error = await RequireAsync(actor, PermissionCodes.PurchaseOrdersManage, cancellationToken);
+            if (error is not null) return Result.Failure<ProductDto>(error);
+        }
         if (request.InitialQuantity > 0)
         {
             var authorization = await userRepository.GetAuthorizationSnapshotAsync(actor.UserId, cancellationToken);
@@ -278,7 +288,7 @@ public sealed class CatalogService(
         var validation = ValidateProduct(requestedInternalCode, request.Name, request.Description, request.Barcode,
             request.BarcodeFormat, request.GenerateBarcode, request.RetailPrice, request.WholesalePrice,
             request.TaxPercentage, request.MinimumStock, allowGeneratedBarcodeWithoutValue: true,
-            allowMissingInternalCode: true);
+            allowMissingInternalCode: true, allowWithoutPrice: request.ForPurchaseOrder);
         if (validation is not null) return Result.Failure<ProductDto>(validation);
         var related = await ValidateRelationsAsync(request.CategoryId, request.MeasurementUnitId, request.SupplierId, cancellationToken);
         if (related.Error is not null) return Result.Failure<ProductDto>(related.Error);
@@ -520,16 +530,16 @@ public sealed class CatalogService(
     private static ApplicationError? ValidateProduct(
         string? internalCode, string? name, string? description, string? barcode, string? barcodeFormat,
         bool barcodeGenerated, decimal retailPrice, decimal? wholesalePrice, decimal? taxPercentage, int minimumStock,
-        bool allowGeneratedBarcodeWithoutValue, bool allowMissingInternalCode = false)
+        bool allowGeneratedBarcodeWithoutValue, bool allowMissingInternalCode = false, bool allowWithoutPrice = false)
     {
         if ((!allowMissingInternalCode && string.IsNullOrWhiteSpace(internalCode)) || internalCode?.Trim().Length > 50)
             return ApplicationError.Validation("El código interno es obligatorio y no puede superar 50 caracteres.");
         if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 200)
             return ApplicationError.Validation("El nombre es obligatorio y no puede superar 200 caracteres.");
-        if (retailPrice < 0 || retailPrice != decimal.Truncate(retailPrice))
-            return ApplicationError.Validation("El precio minorista debe ser un valor entero mayor o igual a cero.");
-        if (wholesalePrice is < 0 || wholesalePrice is decimal value && value != decimal.Truncate(value))
-            return ApplicationError.Validation("El precio mayorista debe ser nulo o un valor entero mayor o igual a cero.");
+        if (!ProductPricePolicy.IsValidRetailPrice(retailPrice, allowWithoutPrice))
+            return ApplicationError.Validation("El precio de venta debe ser un valor entero de al menos $100.");
+        if (wholesalePrice is decimal value && !ProductPricePolicy.IsValid(value))
+            return ApplicationError.Validation("El precio mayorista debe quedar vacío o ser un valor entero de al menos $100.");
         if (taxPercentage is < 0 or > 100) return ApplicationError.Validation("El IVA debe estar entre 0 y 100.");
         if (minimumStock < 0) return ApplicationError.Validation("El stock mínimo no puede ser negativo.");
         var normalizedBarcode = NormalizeOptional(barcode);

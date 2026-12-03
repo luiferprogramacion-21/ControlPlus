@@ -36,12 +36,30 @@ describe('Purchase orders', () => {
     draft.name = 'Carro nuevo'; draft.categoryId = 'cat'; draft.quantity = 6;
     await component.addOrderProduct();
     expect(catalog.createProduct).toHaveBeenCalledWith(expect.objectContaining({ name: 'Carro nuevo', categoryId: 'cat', measurementUnitId: 'u-und',
-      supplierId: 'supplier', retailPrice: 0, initialQuantity: 0, initialUnitCost: null }), true, draft.key);
+      supplierId: 'supplier', retailPrice: 0, initialQuantity: 0, initialUnitCost: null, forPurchaseOrder: true }), true, draft.key);
     expect(component.orderLines.at(-1)).toEqual({ productId: 'new', productName: 'Carro nuevo', productCode: 'JUG-000099', available: 0, selected: true, quantity: 6 });
     expect(component.newOrderProduct()).toBeNull();
     expect(component.notice()).toContain('Todavía no tiene precio de venta');
     permissions.delete('PRODUCTS.CREATE');
     expect(component.canCreateOrderProduct).toBe(false);
+  });
+
+  it('exige al menos $100 al escribir el precio de un producto nuevo del pedido y conserva el borrador', async () => {
+    permissions.add('PRODUCTS.CREATE');
+    const draft = { name: 'Carro nuevo', categoryId: 'cat', retailPrice: 99, quantity: 2, key: 'pedido-nuevo' };
+    component.newOrderProduct.set(draft);
+    catalog.createProduct.mockClear();
+    for (const price of [0, 1, 99]) {
+      draft.retailPrice = price;
+      await component.addOrderProduct();
+      expect(component.error()).toContain('$100');
+      expect(component.newOrderProduct()).toBe(draft);
+    }
+    expect(catalog.createProduct).not.toHaveBeenCalled();
+    draft.retailPrice = 100;
+    catalog.createProduct.mockResolvedValue({ id: 'precio-100', name: draft.name, internalCode: 'JUG-000100', retailPrice: 100, availableStock: 0 });
+    await component.addOrderProduct();
+    expect(catalog.createProduct).toHaveBeenCalledWith(expect.objectContaining({ retailPrice: 100, forPurchaseOrder: true }), true, draft.key);
   });
 
   it('rechaza cantidades fraccionarias y productos sin seleccionar', async () => { component.orderLines[0].quantity = 1.5; expect(component.orderValidation()).toContain('enteras'); await component.saveOrder(); expect(create).not.toHaveBeenCalled(); component.orderLines[0].selected = false; expect(component.orderValidation()).toContain('Incluye'); });

@@ -1228,3 +1228,25 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 - El usuario pidió además desactivar el aviso de guardar contraseñas. El instalador verifica la política obligatoria
   de Edge `PasswordManagerEnabled=0` y ambos accesos abren Edge. La política del equipo actual se comprobó
   en 0, sin borrar contraseñas anteriores. La pantalla nueva pide y confirma una clave PostgreSQL al crear el servicio.
+
+## Productos y guía ilustrada del 2 de diciembre de 2026
+
+- El usuario autorizó crear categorías desde el formulario de producto. Se añade **+ Nueva categoría** para
+  quien tenga `CATEGORIES.MANAGE`, con nombre y prefijo obligatorios. Guardar selecciona la categoría y
+  conserva el producto; cancelar solo descarta la categoría pendiente. Se vuelven a comprobar permisos al guardar.
+- El usuario aclaró expresamente que quiere cambiar **el título de la ventana Categorías por Productos**.
+  Se cambia ese encabezado; los campos y las acciones de categoría conservan sus nombres.
+- Nuevo mínimo de **$100** para el precio de venta y para el mayorista cuando se indique. La alerta del
+  formulario se muestra al escribir un valor menor y guardar se rechaza con el motivo. La aplicación valida
+  también nuevas escrituras y cambios de precio. No se modifica el costo, el valor de pagos ni el resultado
+  de descuentos o precios históricos. Se conserva el flujo aprobado de producto de pedido sin precio,
+  mediante una solicitud explícita para pedido con proveedor, permiso de pedidos y sin existencia inicial.
+  No se agregan migraciones ni se modifican datos anteriores.
+- Los avisos del formulario se muestran sin cubrir sus botones. El aviso del mínimo se retira también del
+  mensaje emergente cuando se corrige el precio; Escape dentro de Crear categoría vuelve al producto conservándolo.
+- El usuario pidió imágenes reales y lenguaje sencillo en la guía de instalación. Se entrega una edición
+  ilustrada con las cuatro pantallas y tres pasos breves por pantalla, conservando la plantilla de ControlPlus.
+- Validación final de este corte: .NET 439/439 sin integración, Angular 893/893 y ambas compilaciones sin
+  advertencias. Chrome verificó categoría nueva, conservación del formulario, alertas, rechazo de precios bajos
+  por la aplicación y guardado real de precio 100 en un PostgreSQL aislado. Limpieza confirmada; no se accedió
+  a la base de la tienda. Evidencia en `docs/testing/catalog-product-form-20261202.md`.

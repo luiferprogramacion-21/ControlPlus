@@ -1,7 +1,7 @@
 <section class="catalog">
   <!-- Maqueta 11 (aprobada el 26/11/2026): resumen que filtra, grupos, una fila clara por producto y ficha con pestañas. -->
   <header class="catalog__header">
-    <div class="catalog__title"><span class="module-heading__icon"><cp-icon name="catalog" /></span><div><h2>{{ tab() === 'categories' ? 'Categorías' : 'Catálogo' }}</h2><p>{{ tab() === 'categories' ? 'Grupos de productos y el prefijo de sus referencias' : 'Qué hay, qué falta y qué no tiene precio' }}</p></div></div>
+    <div class="catalog__title"><span class="module-heading__icon"><cp-icon name="catalog" /></span><div><h2>{{ tab() === 'categories' ? 'Productos' : 'Catálogo' }}</h2><p>{{ tab() === 'categories' ? 'Grupos de productos y el prefijo de sus referencias' : 'Qué hay, qué falta y qué no tiene precio' }}</p></div></div>
     <div class="catalog__actions">
       @if (tab() === 'products') {
         @if (session.has('PRODUCTS.CREATE')) { <button class="button button--primary" type="button" [disabled]="saving() || checkingCreate()" (click)="newProduct()">{{ createOutcomeUncertain() ? 'Retomar producto sin confirmar' : '+ Nuevo producto' }}</button> }
@@ -173,14 +173,31 @@
         @if (product.id) {
           <mat-form-field appearance="outline"><mat-label>N.º de producto</mat-label><input matInput formControlName="internalCode" readonly></mat-form-field>
         }
-        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Categoría</mat-label><mat-select formControlName="categoryId">
+        <div class="product-category-picker"><mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Categoría</mat-label><mat-select formControlName="categoryId">
           @for (category of categoryOptions(); track category.id) {
             <mat-option [value]="category.id" [disabled]="!product.id && !canCreateProductIn(category)">{{ category.name }}{{ !product.id && !canCreateProductIn(category) ? ' (sin prefijo)' : '' }}</mat-option>
           }
         </mat-select>
           @if (!product.id && hasCategoriesWithoutAbbreviation()) { <mat-hint>Las categorías sin prefijo se configuran en la pestaña Categorías antes de crear productos.</mat-hint> }
           <mat-error>Selecciona una categoría.</mat-error></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Precio minorista</mat-label><input id="product-retail-price" matInput type="text" cpNumberInput step="1" min="0" formControlName="retailPrice"><mat-error>Usa un entero no negativo.</mat-error></mat-form-field>
+        @if (session.has('CATEGORIES.MANAGE')) {
+          <button class="product-category-add" mat-stroked-button type="button" [disabled]="saving() || checkingCreate() || productCategorySaving() || productCategoryOpen() || createOutcomeUncertain()" (click)="newProductCategory()">+ Nueva categoría</button>
+        }
+        </div>
+        @if (productCategoryOpen()) {
+          <section class="product-category-create" [formGroup]="productCategoryForm" aria-labelledby="product-category-title" (keydown.escape)="$event.preventDefault(); $event.stopPropagation(); cancelProductCategory()">
+            <h4 id="product-category-title">Crear categoría</h4>
+            <p>Al guardarla quedará seleccionada para este producto.</p>
+            <mat-form-field appearance="outline"><mat-label>Nombre de la categoría</mat-label><input matInput formControlName="name" maxlength="100"><mat-error>Escribe el nombre de la categoría.</mat-error></mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Prefijo de la categoría</mat-label><input matInput formControlName="abbreviation" maxlength="10" autocapitalize="characters" class="category-prefix"><mat-hint>De 2 a 10 letras. Por ejemplo, PAP para Papelería.</mat-hint><mat-error>Usa de 2 a 10 letras, sin números ni espacios.</mat-error></mat-form-field>
+            @if (productCategoryError()) { <p class="alert alert--error" role="alert">{{ productCategoryError() }}</p> }
+            <div class="product-category-actions"><button mat-flat-button type="button" [disabled]="productCategorySaving()" (click)="saveProductCategory()">{{ productCategorySaving() ? 'Guardando categoría…' : 'Guardar categoría' }}</button><button mat-button type="button" [disabled]="productCategorySaving()" (click)="cancelProductCategory()">Cancelar categoría</button></div>
+          </section>
+        }
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Precio minorista</mat-label><input id="product-retail-price" matInput type="text" cpNumberInput step="1" min="100" formControlName="retailPrice"><mat-error>El precio debe ser de $100 o más, sin decimales.</mat-error></mat-form-field>
+        @if (productForm.controls.retailPrice.hasError('min') && (productForm.controls.retailPrice.dirty || productForm.controls.retailPrice.touched)) {
+          <p class="alert alert--error product-price-alert" role="alert">El precio de venta debe ser de $100 o más. Corrige el valor para guardar.</p>
+        }
         @if (!product.id) {
           <mat-form-field appearance="outline"><mat-label>Existencia inicial</mat-label><cp-help matSuffix text="Cuántas unidades hay hoy en la tienda al crear el producto." /><input matInput type="text" cpNumberInput step="1" min="0" max="2147483647" formControlName="initialQuantity"><mat-error>Usa un entero entre 0 y 2.147.483.647.</mat-error></mat-form-field>
           <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Costo de compra por unidad</mat-label><cp-help matSuffix text="Lo que te cuesta cada unidad. Sirve para calcular la ganancia y evitar vender por debajo del costo." /><input matInput type="text" cpNumberInput [cpNumberString]="true" min="0" step="0.0001" formControlName="initialUnitCost"><mat-hint>Cuánto pagaste al proveedor por cada unidad que estás ingresando. Decimales con coma.</mat-hint><mat-error>Usa un valor de 0 a 14 dígitos enteros y hasta 4 decimales.</mat-error></mat-form-field>
@@ -204,7 +221,10 @@
           <mat-form-field appearance="outline"><mat-label>Código de barras</mat-label><cp-help matSuffix text="El código que lee el lector. Si el producto no trae uno, deja marcado «Generar código» y el sistema crea uno." /><input matInput formControlName="barcode" [readonly]="!!product.id && product.barcodeGenerated"></mat-form-field>
         }
         <mat-form-field appearance="outline"><mat-label>Descripción</mat-label><textarea matInput formControlName="description"></textarea></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Precio mayorista</mat-label><cp-help matSuffix text="Precio para quien compra al por mayor. Solo se usa desde el mínimo de unidades de un mismo producto que fija el Administrador." /><input matInput type="text" cpNumberInput step="1" min="0" formControlName="wholesalePrice"><mat-error>Usa un valor entero sin decimales.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Precio mayorista</mat-label><cp-help matSuffix text="Precio para quien compra al por mayor. Solo se usa desde el mínimo de unidades de un mismo producto que fija el Administrador." /><input matInput type="text" cpNumberInput step="1" min="100" formControlName="wholesalePrice"><mat-error>El precio debe ser de $100 o más, sin decimales, o quedar vacío.</mat-error></mat-form-field>
+        @if (productForm.controls.wholesalePrice.hasError('min') && (productForm.controls.wholesalePrice.dirty || productForm.controls.wholesalePrice.touched)) {
+          <p class="alert alert--error product-price-alert" role="alert">El precio mayorista debe ser de $100 o más. Corrígelo o deja el campo vacío.</p>
+        }
         @if (referenceCost(product) !== null) {
           <div class="price-calculator" role="group" aria-label="Calculadora de precio">
             <strong>Calculadora de precio</strong>
@@ -233,7 +253,7 @@
             @else if (!reconcilingCreate() && !reconciliationQueryFailed()) { <p>Sin coincidencias en la consulta; esto no demuestra que el alta no se haya guardado.</p> }
           }
         </div> }
-        <div class="actions form-actions"><button mat-flat-button type="submit" [disabled]="saving() || checkingCreate() || (createOutcomeUncertain() && !product.id)">Guardar</button><button mat-button type="button" (click)="cancel()" [disabled]="saving() || checkingCreate()">{{ createOutcomeUncertain() && !product.id ? 'Cerrar formulario' : 'Cancelar' }}</button></div>
+        <div class="actions form-actions"><button mat-flat-button type="submit" [disabled]="saving() || checkingCreate() || productCategoryOpen() || productCategorySaving() || (createOutcomeUncertain() && !product.id)">Guardar</button><button mat-button type="button" (click)="cancel()" [disabled]="saving() || checkingCreate() || productCategorySaving()">{{ createOutcomeUncertain() && !product.id ? 'Cerrar formulario' : 'Cancelar' }}</button></div>
       </form>
     </section>
     </div>

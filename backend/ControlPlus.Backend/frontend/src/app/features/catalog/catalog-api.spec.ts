@@ -29,6 +29,14 @@ describe('CatalogApi: alta de producto', () => {
     expect((await task).id).toBe('product');
   });
 
+  it('identifica el producto de pedido que queda pendiente de precio', async () => {
+    const task = api.createProduct({ ...input, retailPrice: 0, initialQuantity: 0, initialUnitCost: null, forPurchaseOrder: true }, true, 'pedido-sin-precio');
+    const request = http.expectOne('/api/products');
+    expect(request.request.body).toMatchObject({ retailPrice: 0, forPurchaseOrder: true, initialQuantity: 0 });
+    request.flush({ id: 'product' } as Product);
+    await task;
+  });
+
   it('crea categorías enviando nombre, descripción y abreviatura', async () => {
     const task = api.createCategory('Papelería', null, 'PAP');
     const request = http.expectOne('/api/categories');

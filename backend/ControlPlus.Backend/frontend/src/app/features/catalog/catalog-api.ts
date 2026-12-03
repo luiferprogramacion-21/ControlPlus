@@ -28,7 +28,7 @@ export interface ProductInput {
   barcode: string | null; barcodeFormat: string | null; name: string; description: string | null;
   retailPrice: number; wholesalePrice: number | null; taxPercentage: number | null; minimumStock: number;
 }
-export interface CreateProductInput extends ProductInput { initialQuantity: number; initialUnitCost: number | null; }
+export interface CreateProductInput extends ProductInput { initialQuantity: number; initialUnitCost: number | null; forPurchaseOrder?: boolean; }
 export interface UpdateProductInput extends ProductInput { internalCode: string; }
 export interface CostItem { purchaseId: string; documentDate: string; quantity: number; documentUnitCost: number; resultingAverageCost: number; }
 export interface CostHistory { productId: string; currentAverageCost: number | null; lastConfirmedPurchaseCost: number | null; history: Page<CostItem>; }

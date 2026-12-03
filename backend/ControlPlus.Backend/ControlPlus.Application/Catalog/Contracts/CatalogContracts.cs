@@ -104,7 +104,9 @@ public sealed record CreateProductRequest(
     decimal? TaxPercentage,
     int MinimumStock,
     int InitialQuantity = 0,
-    decimal? InitialUnitCost = null);
+    decimal? InitialUnitCost = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    bool ForPurchaseOrder = false);
 
 public sealed record UpdateProductRequest(
     Guid CategoryId,

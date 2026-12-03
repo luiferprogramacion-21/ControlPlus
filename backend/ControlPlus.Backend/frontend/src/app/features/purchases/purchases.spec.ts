@@ -54,6 +54,21 @@ describe('Purchases', () => {
     component.receipt.lines[0].quantity = 2;
     expect(component.receiptValidation()).toBe('');
   });
+  it('exige al menos $100 al poner un precio nuevo en una recepción o una compra', () => {
+    const line = component.receipt.lines[0]; line.quantity = 1;
+    for (const price of [0, 1, 99]) {
+      line.newRetailPrice = price;
+      expect(component.receiptValidation()).toContain('$100');
+    }
+    line.newRetailPrice = 100;
+    expect(component.receiptValidation()).toBe('');
+    component.suppliers.set([{ id: supplierId, isActive: true } as any]);
+    component.form.supplierId = supplierId; component.form.invoiceDate = '2026-12-02';
+    component.form.lines = [{ productId, quantity: 1, unitCost: 1, vatPercentage: null, newRetailPrice: 99 }];
+    expect(component.purchaseValidation()).toContain('$100');
+    component.form.lines[0].newRetailPrice = 100;
+    expect(component.purchaseValidation()).toBe('');
+  });
   it('la calculadora pone en «precio nuevo» el costo más la ganancia, redondeado de 50 en 50', () => {
     const line = component.receipt.lines[0]; line.unitCost = 1234;
     component.profit[line.orderLineId] = 25; component.applyProfit(line.orderLineId, line);
@@ -186,6 +201,13 @@ describe('Purchases: producto nuevo en la compra sin pedido (pruebas del 26/11/2
     await component.addPurchaseProduct();
     expect(createProduct).not.toHaveBeenCalled();
     expect(component.error()).toContain('precio de venta');
+    for (const price of [0, 1, 99]) {
+      draft.retailPrice = price;
+      await component.addPurchaseProduct();
+      expect(component.error()).toContain('$100');
+      expect(component.newPurchaseProduct()).toBe(draft);
+    }
+    expect(createProduct).not.toHaveBeenCalled();
     draft.retailPrice = 3000;
     createProduct.mockResolvedValue({ id: 'p-new', name: 'Cuaderno rayado', internalCode: 'PAP-000009', retailPrice: 3000, isActive: true });
     await component.addPurchaseProduct();
