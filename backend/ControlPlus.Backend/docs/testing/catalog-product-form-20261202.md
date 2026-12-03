@@ -36,6 +36,11 @@ Las pruebas PostgreSQL adicionales de Catálogo y Compras/Recepción se incluyen
 local exige el puerto 5432; no se modifica ese guard ni se utiliza la base de la tienda para ejecutarlas.
 La revisión en Chrome usa otro PostgreSQL, puertos y base descartables; no instala servicios.
 
+La preparación compartida de Ventas crea `SALE-ZERO` con precio 100 por la API y después fija cero
+directamente en su base de prueba. Así representa un producto histórico sin precio para comprobar
+que no se puede vender, sin pedir al alta nueva que acepte un precio ahora prohibido. El primer CI
+(`47197552960`) detectó esa preparación anterior en 68 casos; las otras tres tareas terminaron bien.
+
 El recorrido final en Chrome terminó con `CATALOG_BROWSER_QA_OK` y limpieza confirmada. Verificó el
 título Productos, aviso inmediato de precio 50, conservación al cancelar, creación y selección reales
 de categoría, rechazo directo del servidor para precios 0/1/99 y mayorista 99 sin añadir productos,

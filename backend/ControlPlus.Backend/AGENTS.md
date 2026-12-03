@@ -1250,3 +1250,19 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   advertencias. Chrome verificó categoría nueva, conservación del formulario, alertas, rechazo de precios bajos
   por la aplicación y guardado real de precio 100 en un PostgreSQL aislado. Limpieza confirmada; no se accedió
   a la base de la tienda. Evidencia en `docs/testing/catalog-product-form-20261202.md`.
+
+## Guía de respaldo y recuperación del 3 de diciembre de 2026
+
+- El usuario pidió también la guía de respaldo y restauración. Se preparó el documento ilustrado
+  `Guia_Respaldos_y_Recuperacion_ControlPlus.docx`, con su plantilla, siete páginas y lenguaje sencillo.
+  Las capturas de Soporte y continuidad muestran datos de demostración identificados como ejemplos;
+  no acreditan la creación de una copia ni una recuperación de los datos reales de la tienda.
+- Explica los dos destinos, activar y guardar, comprobar ambos resultados, elegir una copia y probarla.
+  Distingue esa prueba de la recuperación real asistida, que reemplaza datos y exige revisar qué
+  operaciones posteriores faltan. El instalador vacío no recupera el historial en un equipo nuevo.
+- Indica conservar fuera del computador las claves y ajustes privados necesarios, sin escribirlos en
+  la guía ni en el chat. La prueba mensual y la comprobación de la copia externa no reemplazan un
+  ensayo de emergencia con ayuda de soporte. No se accedió a `controlplus` ni al servicio de la tienda.
+- La preparación histórica `SALE-ZERO` de las pruebas de Ventas se adapta al nuevo mínimo: alta por
+  API con 100 y precio cero mediante EF únicamente en la base temporal de la prueba. Se conserva la
+  comprobación de venta inválida y no se relaja la regla del catálogo para nuevas escrituras.

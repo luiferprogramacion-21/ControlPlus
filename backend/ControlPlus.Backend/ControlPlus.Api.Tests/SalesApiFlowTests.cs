@@ -1300,7 +1300,7 @@ public sealed partial class SalesApiFlowTests : IAsyncLifetime
             await Create("SALE-INACTIVE", 500m),
             await Create("SALE-UNDER-COST", 100m),
             await Create("SALE-ROLE", 1_000m),
-            await Create("SALE-ZERO", 0m));
+            await Create("SALE-ZERO", 100m));
 
         await using var scope = _factory!.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<OfficialControlPlusDbContext>();
@@ -1312,6 +1312,9 @@ public sealed partial class SalesApiFlowTests : IAsyncLifetime
         }.Contains(x.Id)).ToArrayAsync();
         foreach (var product in rows)
         {
+            // Simulate a historical unpriced product without bypassing the minimum on new catalog writes.
+            if (product.Id == products.ZeroTotal)
+                product.PrecioMinorista = 0m;
             product.StockActual = product.Id == products.LowStock ? 1 : 100;
             product.CostoPromedio = product.Id switch
             {
