@@ -1221,3 +1221,10 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   aprobó 102 comprobaciones con PostgreSQL 18, historial exacto de 39 migraciones, datos comerciales vacíos y
   conservación ante base/roles/reintento anteriores; se retiraron los procesos y carpetas temporales.
   Véase `docs/testing/installer-20261202.md`. El servicio y el reinicio en otro equipo requieren revisión allí.
+- Ampliación solicitada el 2 de diciembre: incluir dependencias y preparar PostgreSQL desde el mismo asistente,
+  sin recorrer su instalación manual. Se incluye el instalador oficial firmado de PostgreSQL 18.7-2 con SHA-256
+  fijado en `scripts/installer/PostgreSql.Dependency.json`. Solo se ejecuta si no hay instalación anterior,
+  directorio, registro ni puerto ocupado; PostgreSQL 18 existente se conserva, sin actualizarlo ni cambiar claves.
+- El usuario pidió además desactivar el aviso de guardar contraseñas. El instalador verifica la política obligatoria
+  de Edge `PasswordManagerEnabled=0` y ambos accesos abren Edge. La política del equipo actual se comprobó
+  en 0, sin borrar contraseñas anteriores. La pantalla nueva pide y confirma una clave PostgreSQL al crear el servicio.

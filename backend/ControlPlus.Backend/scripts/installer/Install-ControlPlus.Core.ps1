@@ -176,7 +176,8 @@ function Read-ControlPlusInstallerManifest {
         }
         $seen[$relative] = $true
     }
-    foreach ($required in @('api/ControlPlus.Api.exe','Install-ControlPlus.Core.ps1','Install-ControlPlus.Worker.ps1','Install-ControlPlus.PublishedService.ps1')) {
+    foreach ($required in @('api/ControlPlus.Api.exe','Install-ControlPlus.Core.ps1','Install-ControlPlus.Worker.ps1','Install-ControlPlus.PublishedService.ps1',
+        'Install-ControlPlus.PostgreSql.ps1','Set-ControlPlusBrowser.ps1','dependencies/postgresql-18.7-2-windows-x64.exe')) {
         if (-not $seen.ContainsKey($required)) { throw 'El paquete está incompleto.' }
     }
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $package 'api') -Recurse -File -Force) {
@@ -260,8 +261,9 @@ function Invoke-ControlPlusInstallation {
             finally { $identity.Dispose() }
             if (-not $administrator) { throw 'Ejecute el instalador como Administrador de Windows.' }
             if (Get-Service -Name 'ControlPlus' -ErrorAction SilentlyContinue) { throw 'Ya existe el servicio ControlPlus. Este instalador solo admite instalaciones nuevas.' }
-            $postgres = Get-Service -Name 'postgresql-x64-18' -ErrorAction SilentlyContinue
-            if (-not $postgres -or $postgres.Status -ne 'Running') { throw 'Instale PostgreSQL 18 e inicie su servicio antes de continuar.' }
+            . (Join-Path $package 'Install-ControlPlus.PostgreSql.ps1')
+            . (Join-Path $package 'Set-ControlPlusBrowser.ps1')
+            $null = Get-ControlPlusEdgePath
             $context.InstallDirectory = Assert-ControlPlusInstallerPlainPath $context.InstallDirectory
             $context.DataDirectory = Assert-ControlPlusInstallerPlainPath $context.DataDirectory
         }
@@ -270,14 +272,22 @@ function Invoke-ControlPlusInstallation {
         if ($context.InstallDirectory -ieq $context.DataDirectory -or $context.InstallDirectory.StartsWith($context.DataDirectory + '\', [StringComparison]::OrdinalIgnoreCase) -or
             $context.DataDirectory.StartsWith($context.InstallDirectory + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Los directorios de publicación y configuración deben ser independientes.' }
         if (Get-NetTCPConnection -LocalPort $context.ApiPort -State Listen -ErrorAction SilentlyContinue) { throw 'El puerto de la aplicación ya está ocupado. Cierre la otra instancia antes de instalar.' }
+        $mutex = New-Object Threading.Mutex($false, ('Global\ControlPlusNewInstallation-' + $context.PgPort))
+        try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
+        if (-not $locked) { throw 'Ya hay otro instalador preparando este PostgreSQL.' }
+        if (-not $testMode) {
+            $postgresPlan = Get-ControlPlusPostgreSqlPlan
+            if ($postgresPlan -eq 'Install') {
+                Assert-ControlPlusPostgreSqlPassword ([string]$Request.PostgresPassword) ([string]$Request.PostgresPasswordConfirmation)
+                Write-ControlPlusInstallerProgress 'dependencies' 'Instalando PostgreSQL 18 y sus herramientas automáticamente. Puede tardar varios minutos.' 7
+                Install-ControlPlusPostgreSqlDependency -PackageDirectory $package -Dependency $manifest.postgreSql -Password ([string]$Request.PostgresPassword) -Confirmation ([string]$Request.PostgresPasswordConfirmation)
+            }
+        }
         foreach ($name in @('psql.exe','pg_dump.exe','pg_restore.exe')) {
             if (-not (Test-Path -LiteralPath (Join-Path $context.PgBinDirectory $name) -PathType Leaf)) { throw 'Faltan las herramientas de PostgreSQL 18.' }
         }
         $version = Invoke-ControlPlusInstallerProcess -FilePath (Join-Path $context.PgBinDirectory 'psql.exe') -Arguments @('--version')
         if ($version -notmatch 'PostgreSQL\) 18\.') { throw 'Las herramientas de PostgreSQL deben ser de la versión 18.' }
-        $mutex = New-Object Threading.Mutex($false, ('Global\ControlPlusNewInstallation-' + $context.PgPort))
-        try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
-        if (-not $locked) { throw 'Ya hay otro instalador preparando este PostgreSQL.' }
         Write-ControlPlusInstallerProgress 'preflight' 'Comprobando que el destino esté vacío.' 12
         $preflight = Invoke-ControlPlusInstallerSql $context 'postgres' @"
 SELECT current_setting('server_version_num');

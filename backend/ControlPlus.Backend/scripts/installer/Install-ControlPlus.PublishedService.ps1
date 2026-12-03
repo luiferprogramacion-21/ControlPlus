@@ -132,24 +132,14 @@ function Install-ControlPlusPublishedService {
         $serviceControl = Join-Path $env:SystemRoot 'System32\sc.exe'
         & $serviceControl failure ControlPlus reset= 86400 actions= restart/10000/restart/10000/restart/60000 | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo configurar el reinicio automático del servicio.' }
-        # La misma espera de recuperación de PostgreSQL usada por el instalador de desarrollo.
-        $pgRegistry = 'HKLM:\SYSTEM\CurrentControlSet\Services\postgresql-x64-18'
-        $pgImage = (Get-ItemProperty -LiteralPath $pgRegistry -Name ImagePath).ImagePath
-        if ($pgImage -match '(?i)PostgreSQL\\18\\.*pg_ctl\.exe"?\s+runservice' -and
-            $pgImage -notmatch '\s-t\s+600(\s|$)') {
-            if ($pgImage -match '\s-t\s+\d+') { $pgImage = $pgImage -replace '\s-t\s+\d+', ' -t 600' }
-            else { $pgImage += ' -t 600' }
-            Set-ItemProperty -LiteralPath $pgRegistry -Name ImagePath -Value $pgImage
-        }
         Start-Service -Name 'ControlPlus'
         Wait-ControlPlusPublishedHttp -Path '/api/health' -Seconds 90 | Out-Null
         Wait-ControlPlusPublishedHttp -Path '/api/health/database' -Seconds 30 | Out-Null
         $screen = Wait-ControlPlusPublishedHttp -Path '/' -Seconds 30
         if ($screen.Content -notmatch '<html') { throw 'La pantalla instalada no respondió correctamente.' }
 
-        $edgePolicy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
-        New-Item -Path $edgePolicy -Force | Out-Null
-        New-ItemProperty -Path $edgePolicy -Name 'PasswordManagerEnabled' -PropertyType DWord -Value 0 -Force | Out-Null
+        . (Join-Path $PSScriptRoot 'Set-ControlPlusBrowser.ps1')
+        Set-ControlPlusBrowserPolicy
         $iconSource = Join-Path $install 'wwwroot\controlplus.ico'
         $iconHash = (Get-FileHash -LiteralPath $iconSource -Algorithm SHA256).Hash
         # El acceso común debe poder leer el ícono con una cuenta Windows normal. ProgramData conserva

@@ -76,9 +76,9 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
        <TextBlock x:Name="PgCheck" Text="Comprobando PostgreSQL 18…" Margin="0,0,0,12"/>
        <TextBlock Text="•   Windows de 64 bits y permiso de Administrador." Margin="0,0,0,12"/>
        <TextBlock Text="•   La carpeta del ZIP debe estar extraída por completo." Margin="0,0,0,12"/>
-       <TextBlock Text="•   Ten a mano la contraseña de PostgreSQL de este equipo."/>
+       <TextBlock Text="•   PostgreSQL 18 se instala con sus opciones automáticamente si hace falta."/>
       </StackPanel></Border>
-      <Button x:Name="GetPostgres" Content="Descargar PostgreSQL" HorizontalAlignment="Left" Margin="0,18,0,0" Background="#E7F0FB" Foreground="#285EA8"/>
+      <TextBlock Text="El paquete incluye PostgreSQL 18 y sus herramientas. No necesitas instalarlo por separado ni seleccionar componentes." Foreground="#607285" Margin="0,18,0,0"/>
       <TextBlock x:Name="ExistingNotice" Foreground="#A83232" FontWeight="SemiBold" Margin="0,20,0,0"/>
       <TextBlock Text="ControlPlus y su pantalla ya vienen compilados. La operación del negocio funciona localmente, incluso sin Internet." Foreground="#607285" Margin="0,22,0,0"/>
      </StackPanel>
@@ -100,8 +100,9 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
      <StackPanel x:Name="Page2" Visibility="Collapsed">
       <TextBlock Text="Protege tu instalación" Style="{StaticResource Heading}"/>
       <TextBlock Text="La base se creará en este equipo. Si ya existe una base de ControlPlus, el instalador se detendrá." Foreground="#526172"/>
-      <TextBlock Text="Contraseña de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgPassword" MaxLength="256"/>
-      <TextBlock Text="La que elegiste al instalar PostgreSQL 18. Solo se utiliza durante la preparación." Foreground="#607285" FontSize="12" Margin="0,6,0,0"/>
+      <TextBlock x:Name="PgPasswordLabel" Text="Contraseña nueva de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgPassword" MaxLength="128"/>
+      <TextBlock x:Name="PgPasswordHelp" Text="Elige al menos 12 caracteres con mayúscula, minúscula y número. Puedes usar ! @ % _ + . -" Foreground="#607285" FontSize="12" Margin="0,6,0,0"/>
+      <StackPanel x:Name="PgConfirmationPanel"><TextBlock Text="Repite la contraseña de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgConfirm" MaxLength="128"/></StackPanel>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <StackPanel><TextBlock Text="Clave de los respaldos" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupPassword" MaxLength="128"/></StackPanel>
        <StackPanel Grid.Column="2"><TextBlock Text="Repite la clave" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupConfirm" MaxLength="128"/></StackPanel>
@@ -148,8 +149,8 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
 $reader = New-Object Xml.XmlNodeReader($xaml)
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Close() }
 $names = @('Root','Logo','VersionText','BodyScroll','Page0','Page1','Page2','Page3','Page4','Step0','Step1','Step2','Step3',
-    'PgCheck','ExistingNotice','GetPostgres','Business','Identification','AdminName','AdminUser','AdminPassword','AdminConfirm',
-    'PgPassword','BackupPassword','BackupConfirm','BackupsLater','BackupFolders','BrowseLocal','BrowseExternal','LocalFolder',
+    'PgCheck','ExistingNotice','Business','Identification','AdminName','AdminUser','AdminPassword','AdminConfirm',
+    'PgPassword','PgPasswordLabel','PgPasswordHelp','PgConfirm','PgConfirmationPanel','BackupPassword','BackupConfirm','BackupsLater','BackupFolders','BrowseLocal','BrowseExternal','LocalFolder',
     'ExternalFolder','SummaryBusiness','SummaryAdmin','SummaryBackups','ProgressHeading','ProgressMessage','Progress','ProgressSteps',
     'FinishMessage','OpenApplication','FormError','Back','Next')
 $ui = @{}
@@ -159,9 +160,19 @@ if (-not (Test-Path -LiteralPath $logoPath)) { $logoPath = Join-Path $PSScriptRo
 if (Test-Path -LiteralPath $logoPath) { $ui.Logo.Source = New-Object Windows.Media.Imaging.BitmapImage([Uri](Resolve-Path -LiteralPath $logoPath).Path) }
 $script:page = 0; $script:busy = $false; $script:worker = $null; $script:lineTask = $null; $script:workerCompleted = $false
 $script:canInstallHere = $true
-$pgPath = Join-Path $env:ProgramFiles 'PostgreSQL\18\bin\psql.exe'
-if ($preview -or (Test-Path -LiteralPath $pgPath)) { $ui.PgCheck.Text = '✓   PostgreSQL 18 disponible.'; $ui.PgCheck.Foreground = '#246B45' }
-else { $ui.PgCheck.Text = 'Falta PostgreSQL 18. Instálalo y vuelve a abrir este asistente.'; $ui.PgCheck.Foreground = '#A83232'; $script:canInstallHere = $false }
+. (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
+. (Join-Path $PSScriptRoot 'Set-ControlPlusBrowser.ps1')
+$script:postgresPlan = 'Install'
+try {
+    if (-not $preview) { $script:postgresPlan = Get-ControlPlusPostgreSqlPlan; $null=Get-ControlPlusEdgePath }
+    if ($script:postgresPlan -eq 'Existing') {
+        $ui.PgCheck.Text='✓   PostgreSQL 18 disponible. Se conserva su instalación.'
+        $ui.PgPasswordLabel.Text='Contraseña actual de PostgreSQL'
+        $ui.PgPasswordHelp.Text='La que elegiste al instalar PostgreSQL 18 en este equipo. No se cambiará.'
+        $ui.PgConfirmationPanel.Visibility='Collapsed'
+    } else { $ui.PgCheck.Text='✓   PostgreSQL 18 incluido. Se instalará automáticamente.' }
+    $ui.PgCheck.Foreground='#246B45'
+} catch { $ui.PgCheck.Text='Revisa PostgreSQL o Microsoft Edge antes de continuar. No se reemplazará una instalación anterior.'; $ui.PgCheck.Foreground='#A83232'; $script:canInstallHere=$false }
 if (-not $preview) {
     if ((Get-Service -Name ControlPlus -ErrorAction SilentlyContinue) -or
         (Test-Path -LiteralPath (Join-Path $env:ProgramData 'ControlPlus\api-secrets.json')) -or
@@ -193,7 +204,7 @@ function Show-InstallerPage([int]$Page) {
 }
 
 function Clear-InstallerSecrets {
-    foreach ($name in @('AdminPassword','AdminConfirm','PgPassword','BackupPassword','BackupConfirm')) { $ui[$name].Clear() }
+    foreach ($name in @('AdminPassword','AdminConfirm','PgPassword','PgConfirm','BackupPassword','BackupConfirm')) { $ui[$name].Clear() }
 }
 
 function Test-InstallerForm([int]$Page) {
@@ -206,6 +217,10 @@ function Test-InstallerForm([int]$Page) {
     }
     if ($Page -eq 2) {
         if ([string]::IsNullOrWhiteSpace($ui.PgPassword.Password)) { $ui.FormError.Text='Escribe la contraseña de PostgreSQL de este equipo.'; $ui.PgPassword.Focus() | Out-Null; return $false }
+        if ($script:postgresPlan -eq 'Install') {
+            try { Assert-ControlPlusPostgreSqlPassword $ui.PgPassword.Password $ui.PgConfirm.Password }
+            catch { $ui.FormError.Text='Revisa la contraseña de PostgreSQL: al menos 12 caracteres, mayúscula, minúscula, número y ambas iguales.'; $ui.PgPassword.Focus() | Out-Null; return $false }
+        }
         if ($ui.BackupPassword.Password.Length -lt 12) { $ui.FormError.Text='La clave de respaldos debe tener al menos 12 caracteres.'; $ui.BackupPassword.Focus() | Out-Null; return $false }
         if ($ui.BackupPassword.Password -cne $ui.BackupConfirm.Password) { $ui.FormError.Text='Las claves de respaldos no coinciden.'; $ui.BackupConfirm.Focus() | Out-Null; return $false }
         if (-not $ui.BackupsLater.IsChecked -and ([string]::IsNullOrWhiteSpace($ui.LocalFolder.Text) -or [string]::IsNullOrWhiteSpace($ui.ExternalFolder.Text))) { $ui.FormError.Text='Elige ambas carpetas o deja su configuración para después.'; return $false }
@@ -219,7 +234,7 @@ function Start-InstallerWorker {
         EstablishmentName=$ui.Business.Text.Trim(); Identification=$ui.Identification.Text.Trim()
         AdminUserName=$ui.AdminUser.Text.Trim(); AdminDisplayName=$ui.AdminName.Text.Trim()
         AdminPassword=$ui.AdminPassword.Password; AdminPasswordConfirmation=$ui.AdminConfirm.Password
-        PostgresPassword=$ui.PgPassword.Password; BackupPassphrase=$ui.BackupPassword.Password
+        PostgresPassword=$ui.PgPassword.Password; PostgresPasswordConfirmation=$ui.PgConfirm.Password; BackupPassphrase=$ui.BackupPassword.Password
         BackupPassphraseConfirmation=$ui.BackupConfirm.Password; LocalBackupPath=$ui.LocalFolder.Text.Trim()
         ExternalBackupPath=$ui.ExternalFolder.Text.Trim(); ConfigureBackupsLater=[bool]$ui.BackupsLater.IsChecked
     }
@@ -300,8 +315,7 @@ function Select-InstallerFolder($Field) {
 }
 $ui.BrowseLocal.Add_Click({ Select-InstallerFolder $ui.LocalFolder })
 $ui.BrowseExternal.Add_Click({ Select-InstallerFolder $ui.ExternalFolder })
-$ui.GetPostgres.Add_Click({ Start-Process 'https://www.postgresql.org/download/windows/' | Out-Null })
-$ui.OpenApplication.Add_Click({ Start-Process 'http://localhost:5000/' | Out-Null })
+$ui.OpenApplication.Add_Click({ Open-ControlPlusBrowser })
 $window.Add_Closing({ param($sender,$eventArgs)
     if ($script:busy) { $eventArgs.Cancel=$true; [Windows.MessageBox]::Show('Espera a que termine la preparación. No cierres el instalador mientras está trabajando.', 'ControlPlus') | Out-Null }
     else { Clear-InstallerSecrets; $script:timer.Stop(); if ($script:worker) { $script:worker.Dispose() } }
@@ -315,7 +329,7 @@ if ($preview) {
     $ui.VersionText.Text='Vista previa · sin instalación'
     $ui.Business.Text='Mi tienda'; $ui.AdminName.Text='Administrador de la tienda'
     $ui.AdminPassword.Password='8173'; $ui.AdminConfirm.Password='8173'
-    $ui.PgPassword.Password='VistaPrevia'; $ui.BackupPassword.Password='ClaveSoloDeVistaPrevia'; $ui.BackupConfirm.Password='ClaveSoloDeVistaPrevia'
+    $ui.PgPassword.Password='VistaPrevia2026'; $ui.PgConfirm.Password='VistaPrevia2026'; $ui.BackupPassword.Password='ClaveSoloDeVistaPrevia'; $ui.BackupConfirm.Password='ClaveSoloDeVistaPrevia'
     for ($previewPage=0; $previewPage -lt 4; $previewPage++) {
         Show-InstallerPage $previewPage
         $ui.Root.Width=980; $ui.Root.Height=740

@@ -485,7 +485,7 @@ El Administrador es responsable de que el sistema sea confiable: configura el ne
 
 ## 4.1 Primer día: lista de verificación
 
-1. **Instalación inicial** (una sola vez y siempre vacía): extrae el ZIP del instalador, abre **Instalar** y sigue las pantallas para crear el negocio, el primer Administrador y la caja. El equipo necesita PostgreSQL 18; no necesita las herramientas de desarrollo. Si ya hay una instalación o una base de ControlPlus, se detiene y conserva sus datos. Guía: `docs/installer.md`.
+1. **Instalación inicial** (una sola vez y siempre vacía): extrae el ZIP del instalador, abre **Instalar** y sigue las pantallas para crear el negocio, el primer Administrador y la caja. El paquete incluye PostgreSQL 18 y lo instala con sus opciones automáticamente si hace falta; no necesita las herramientas de desarrollo. Si PostgreSQL ya está instalado, conserva su configuración. Si ya hay una instalación o una base de ControlPlus, se detiene y conserva sus datos. El acceso usa Edge con el guardado de nuevas contraseñas desactivado. Guía: `docs/installer.md`.
 2. **Configuración → Establecimiento:** nombre comercial, NIT opcional, teléfono, dirección y los textos de encabezado y pie del ticket.
 3. **Administración → Usuarios:** crea los Supervisores y Cajeros (ver 4.2), con su **correo** para que puedan recuperar la contraseña.
 4. **Carné** para quienes lo necesiten (turno compartido o autorizaciones rápidas).

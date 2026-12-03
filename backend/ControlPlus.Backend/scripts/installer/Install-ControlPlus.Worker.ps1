@@ -14,7 +14,7 @@ try {
     try { $inputObject = $json | ConvertFrom-Json -ErrorAction Stop }
     catch { throw 'La solicitud de instalación no es válida.' }
     $allowed = @('EstablishmentName','Identification','AdminUserName','AdminDisplayName','AdminPassword','AdminPasswordConfirmation',
-        'PostgresPassword','BackupPassphrase','BackupPassphraseConfirmation','LocalBackupPath','ExternalBackupPath','ConfigureBackupsLater')
+        'PostgresPassword','PostgresPasswordConfirmation','BackupPassphrase','BackupPassphraseConfirmation','LocalBackupPath','ExternalBackupPath','ConfigureBackupsLater')
     if ($null -eq $inputObject -or $inputObject -is [array] -or $inputObject -is [string]) { throw 'La solicitud de instalación no es válida.' }
     $request = @{}
     foreach ($property in $inputObject.PSObject.Properties) {
@@ -34,6 +34,13 @@ catch {
     $message = 'No se pudo completar la instalación. Revise los requisitos y los datos. Si se inició la preparación, no borre bases ni roles y solicite revisión técnica.'
     $knownMessages = @(
         'El paquete requiere Windows y PowerShell de 64 bits. Abra Instalar.cmd.',
+        'No terminó la instalación automática de PostgreSQL. Se conservaron sus archivos para revisión.',
+        'PostgreSQL 18 ya existe, pero su servicio está detenido. Solicite revisión antes de instalar.',
+        'El puerto 5432 está ocupado. No se instalará ni modificará PostgreSQL en este equipo.',
+        'Este equipo tiene otra instalación de PostgreSQL. Solicite revisión antes de instalar ControlPlus.',
+        'Hay archivos o registro de PostgreSQL 18 de una preparación anterior. Se conservaron; solicite revisión.',
+        'La contraseña nueva de PostgreSQL debe coincidir, tener al menos 12 caracteres, mayúscula, minúscula y número. Puede usar ! @ % _ + . -',
+        'No se pudo validar la firma del instalador oficial de PostgreSQL.',
         'La base de datos ya existe. Este instalador no reemplaza ni modifica bases existentes.',
         'Ya existen roles de ControlPlus en PostgreSQL. No se cambiaron sus contraseñas ni permisos.',
         'Ya existe el servicio ControlPlus. Este instalador solo admite instalaciones nuevas.',

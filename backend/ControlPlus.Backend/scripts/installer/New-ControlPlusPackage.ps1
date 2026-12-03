@@ -5,10 +5,11 @@
 .DESCRIPTION
     Se ejecuta en el equipo de desarrollo, sobre una copia Git limpia. Compila Angular y publica la API con
     su runtime .NET. No lee User Secrets, no abre ninguna base ni instala servicios. El equipo destino solo
-    necesita Windows x64, PostgreSQL 18 y el ZIP; no necesita Git, Node ni el SDK de .NET.
+    necesita Windows x64, Edge y el ZIP; PostgreSQL 18 va incluido. No necesita Git, Node ni el SDK de .NET.
 #>
 [CmdletBinding()]
-param([string]$OutputDirectory = (Join-Path $env:TEMP 'ControlPlus-InstallerPackages'))
+param([string]$OutputDirectory = (Join-Path $env:TEMP 'ControlPlus-InstallerPackages'),
+    [string]$DependencyCacheDirectory = (Join-Path $env:TEMP 'ControlPlus-PostgreSQL-Dependency-18.7-2'))
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -43,7 +44,8 @@ try {
     }
     $runtimeVersion = [string]$runtimePackage[0].Version
     foreach ($name in @('Instalar.cmd', 'Show-ControlPlusInstaller.ps1', 'Install-ControlPlus.Core.ps1',
-        'Install-ControlPlus.Worker.ps1', 'Install-ControlPlus.PublishedService.ps1', 'README-package.txt')) {
+        'Install-ControlPlus.Worker.ps1', 'Install-ControlPlus.PublishedService.ps1', 'Install-ControlPlus.PostgreSql.ps1',
+        'Set-ControlPlusBrowser.ps1', 'PostgreSql.Dependency.json', 'README-package.txt')) {
         if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $name) -PathType Leaf)) {
             throw "Falta un archivo del instalador: $name."
         }
@@ -62,6 +64,18 @@ try {
     $packageRoot = Join-Path $stage 'package'
     $api = Join-Path $packageRoot 'api'
     New-Item -ItemType Directory -Path $packageRoot | Out-Null
+    $dependency = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'PostgreSql.Dependency.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
+    . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
+    New-Item -ItemType Directory -Path $DependencyCacheDirectory -Force | Out-Null
+    $cachedInstaller = Join-Path $DependencyCacheDirectory $dependency.fileName
+    if (-not (Test-Path -LiteralPath $cachedInstaller -PathType Leaf)) {
+        Invoke-WebRequest -Uri $dependency.url -UseBasicParsing -OutFile $cachedInstaller
+    }
+    $dependencyDirectory = Join-Path $packageRoot 'dependencies'
+    New-Item -ItemType Directory -Path $dependencyDirectory | Out-Null
+    Copy-Item -LiteralPath $cachedInstaller -Destination (Join-Path $dependencyDirectory $dependency.fileName)
+    $null = Assert-ControlPlusPostgreSqlPayload $packageRoot $dependency
 
     Push-Location $frontend
     try {
@@ -90,7 +104,8 @@ try {
         Copy-Item -LiteralPath $item.FullName -Destination $webRoot -Recurse
     }
     foreach ($name in @('Instalar.cmd', 'Show-ControlPlusInstaller.ps1', 'Install-ControlPlus.Core.ps1',
-        'Install-ControlPlus.Worker.ps1', 'Install-ControlPlus.PublishedService.ps1')) {
+        'Install-ControlPlus.Worker.ps1', 'Install-ControlPlus.PublishedService.ps1',
+        'Install-ControlPlus.PostgreSql.ps1', 'Set-ControlPlusBrowser.ps1')) {
         $sourceFile = Join-Path $PSScriptRoot $name
         $destinationFile = Join-Path $packageRoot $name
         if ([IO.Path]::GetExtension($name) -eq '.ps1') {
@@ -135,6 +150,7 @@ try {
         sourceCommit = $commit.ToLowerInvariant()
         runtimeIdentifier = 'win-x64'
         runtimeVersion = $runtimeVersion
+        postgreSql = $dependency
         lastMigration = $migrations[-1]
         expectedMigrations = $migrations
         files = $hashes

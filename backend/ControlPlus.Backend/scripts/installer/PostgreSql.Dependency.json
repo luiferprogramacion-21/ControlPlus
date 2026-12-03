@@ -1,0 +1,8 @@
+{
+  "version": "18.7-2",
+  "fileName": "postgresql-18.7-2-windows-x64.exe",
+  "url": "https://get.enterprisedb.com/postgresql/postgresql-18.7-2-windows-x64.exe",
+  "checksumUrl": "https://get.enterprisedb.com/postgresql/postgresql-18.7-2-windows-x64.exe.sha256",
+  "sha256": "6931c6d04e57c2440bc551365958db91e79b2b041f4f221adc300a8069bb52d2",
+  "packagePath": "dependencies/postgresql-18.7-2-windows-x64.exe"
+}
