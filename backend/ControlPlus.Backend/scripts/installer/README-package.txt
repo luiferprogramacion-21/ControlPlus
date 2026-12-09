@@ -1,4 +1,8 @@
-CONTROLPLUS - INSTALACION NUEVA EN WINDOWS X64
+CONTROLPLUS {{PRODUCT_VERSION}} - INSTALACION NUEVA EN WINDOWS X64
+
+Versión del producto: {{PRODUCT_VERSION}}
+Identificación técnica (commit): {{SOURCE_COMMIT}}
+VERSION.txt conserva esos mismos datos para identificar este paquete al solicitar soporte.
 
 1. El paquete incluye PostgreSQL 18 y .NET. No debe instalarlos por separado.
    Si no existe PostgreSQL, el asistente lo instalará con sus opciones automáticamente.

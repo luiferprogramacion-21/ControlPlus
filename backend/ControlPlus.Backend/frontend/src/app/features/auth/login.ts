@@ -10,6 +10,7 @@ import { errorText } from '../../core/api';
 import { PasswordRecoveryApi } from './password-recovery-api';
 import { HOME_ROUTE } from '../../core/landing';
 import { toastSignal } from '../../core/toast';
+import { SYSTEM_VERSION } from '../../core/system-version';
 
 /**
  * Inicio de sesión en dos paneles (aprobado por el usuario el 15 de noviembre de 2026, en lugar de la maqueta 02):
@@ -38,7 +39,7 @@ import { toastSignal } from '../../core/toast';
           <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Ingresando…' : 'Iniciar sesión' }}</button>
           @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
           <button class="cp-login__link" type="button" (click)="startRecovery()">¿Olvidaste tu contraseña?</button>
-          <p class="cp-login__footer">ControlPlus · sistema local</p>
+          <p class="cp-login__footer">ControlPlus {{ systemVersion }} · sistema local</p>
         </form>
         } @else {
         <form class="cp-login__form" [formGroup]="recovery" (ngSubmit)="view() === 'request' ? sendCode() : confirmCode()">
@@ -121,6 +122,7 @@ import { toastSignal } from '../../core/toast';
   `],
 })
 export class Login {
+  readonly systemVersion = SYSTEM_VERSION;
   private readonly fb = inject(FormBuilder);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);

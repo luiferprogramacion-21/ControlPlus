@@ -13,6 +13,7 @@ import { ListHelpers } from '../core/list-helpers';
 import { WindowSheet } from '../shared/window-sheet';
 import { Icon } from './icon';
 import { paginatorIntlProvider } from './paginator-intl';
+import { SYSTEM_VERSION } from '../core/system-version';
 
 type Section = 'inicio' | 'cambios' | 'caja' | 'ventas' | 'historial-ventas' | 'catalogo' | 'etiquetas' | 'inventario' | 'clientes' | 'creditos' | 'proveedores' | 'compras' | 'recepciones' | 'administracion' | 'configuracion' | 'apartados' | 'reportes' | 'dashboard';
 interface NavItem { section: Section; label: string; link: string; queryParams?: Record<string, string>; icon: string; visible: (session: SessionService) => boolean; }
@@ -92,6 +93,7 @@ function readCollapsed(): boolean { try { return localStorage.getItem(COLLAPSED_
                 }
               </div>
               <hr class="user-menu__separator">
+              <p class="user-menu__heading">ControlPlus {{ systemVersion }}</p>
               <button class="user-menu__option" type="button" role="menuitem" (click)="openShortcuts()"><span class="user-menu__check"><cp-icon name="keyboard" /></span><span>Atajos del teclado (F1)</span></button>
               <button class="user-menu__item" type="button" role="menuitem" (click)="logout()"><cp-icon name="logout" /><span>Cerrar sesión</span></button>
             </div>
@@ -120,6 +122,7 @@ function readCollapsed(): boolean { try { return localStorage.getItem(COLLAPSED_
     }`,
 })
 export class Shell implements OnInit {
+  readonly systemVersion = SYSTEM_VERSION;
   readonly session = inject(SessionService);
   readonly establishment = inject(EstablishmentService);
   readonly displayScale = inject(DisplayScaleService);

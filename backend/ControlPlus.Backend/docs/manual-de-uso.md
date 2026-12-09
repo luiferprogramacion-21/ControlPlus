@@ -13,7 +13,7 @@ Tiene cuatro partes. Lee la primera y la que corresponda a tu rol:
 
 Cada persona tiene **un solo rol**. Lo que ves en el menú depende de él: si una opción no aparece, tu rol no la tiene. El Administrador puede dar o quitar permisos sueltos a una persona, así que tu menú puede ser un poco distinto al de este manual.
 
-> Este manual describe la versión del 19 de noviembre de 2026. Si algo en pantalla no coincide, avisa al Administrador.
+> Este manual corresponde a ControlPlus 1.0.0, entrega del 9 de diciembre de 2026. Si algo en pantalla no coincide, avisa al Administrador.
 
 ---
 
@@ -52,6 +52,7 @@ Nadie cambia su propia contraseña desde dentro del sistema. Hay dos caminos:
   - **Compras:** Compras y Proveedores.
   - **Sistema:** Configuración y Administración.
 - Arriba aparece el nombre de la tienda y tu nombre.
+- **Versión del sistema.** Se muestra como **ControlPlus 1.0.0** al ingresar y al abrir el menú de tu nombre, abajo a la izquierda. Indica ese número cuando pidas ayuda. Cambiar de versión requiere instalar una entrega nueva; actualizar la ventana solo carga lo que ya está instalado.
 - **Tamaño de la pantalla.** Toca tu nombre abajo en el menú y elige **Normal (100 %)**, **Grande (125 %)** o **Muy grande (150 %)**, o ajústalo a tu gusto con los botones **−** y **+** (de 80 % a 200 %, de 5 en 5). También con el teclado: **Ctrl +** agranda, **Ctrl −** achica y **Ctrl 0** vuelve a 125 %. Agranda todo a la vez: letras, botones, campos y tablas. Viene en Grande y cada computador recuerda su tamaño.
 - **Ventanas.** Los formularios se abren en ventanas como las de Windows: la **X** de arriba a la derecha o **Esc** cierran sin guardar, y abajo a la derecha están primero el botón de la acción (Guardar, Aceptar…) y al final **Cancelar**.
 

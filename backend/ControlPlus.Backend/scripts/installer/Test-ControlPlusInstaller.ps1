@@ -19,7 +19,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$PackageDirectory,
-    [string]$PgBinDirectory = 'C:\Program Files\PostgreSQL\18\bin'
+    [string]$PgBinDirectory = 'C:\Program Files\PostgreSQL\18\bin',
+    [string]$ExpectedProductVersion = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -316,6 +317,12 @@ try {
         Assert-InstallerTest (@($parseErrors).Count -eq 0) ('Hay un error de sintaxis en ' + $scriptFile.Name + '.')
     }
     . (Join-Path $package 'Install-ControlPlus.Core.ps1')
+    Assert-InstallerTest ($manifest.productVersion -is [string] -and (Test-ControlPlusProductVersion $manifest.productVersion)) 'Versión del producto no válida.'
+    if ($ExpectedProductVersion) {
+        Assert-InstallerTest ((Test-ControlPlusProductVersion $ExpectedProductVersion) -and $manifest.productVersion -ceq $ExpectedProductVersion) 'La versión del producto no coincide con la solicitada.'
+    }
+    Assert-InstallerTest ((Get-Content -LiteralPath (Join-Path $package 'VERSION.txt') -Encoding UTF8) -join "`n" -ceq
+        ("ControlPlus " + $manifest.productVersion + "`nCommit: " + $manifest.sourceCommit)) 'VERSION.txt no identifica este producto y commit.'
 
     # 1. Instalación nueva y vacía, seguida de un rechazo conservador de un segundo intento.
     $fresh = New-IsolatedCluster 'fresh'
@@ -336,6 +343,8 @@ SELECT (SELECT count(*) FROM catalogo.producto),
 '@)
     Assert-InstallerTest ($empty.Count -eq 1 -and $empty[0] -ceq '0|0|0|0') 'Se agregaron datos comerciales o de muestra a la instalación.'
     $apiUrl = 'http://127.0.0.1:' + $freshContext.ApiPort
+    $health = Invoke-RestMethod -Method Get -Uri ($apiUrl + '/api/health') -TimeoutSec 20
+    Assert-InstallerTest ($health.status -ceq 'healthy' -and $health.version -ceq $manifest.productVersion) 'La API publicada no identifica la versión del paquete.'
     $loginBody = @{ userName = $request.AdminUserName; password = $request.AdminPassword } | ConvertTo-Json -Compress
     $login = Invoke-RestMethod -Method Post -Uri ($apiUrl + '/api/auth/login') -ContentType 'application/json' -Body $loginBody -TimeoutSec 20
     Assert-InstallerTest (-not [string]::IsNullOrWhiteSpace($login.accessToken)) 'El Administrador no puede iniciar sesión.'

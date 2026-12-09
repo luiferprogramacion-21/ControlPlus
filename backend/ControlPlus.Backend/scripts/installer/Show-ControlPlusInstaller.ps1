@@ -160,6 +160,7 @@ if (-not (Test-Path -LiteralPath $logoPath)) { $logoPath = Join-Path $PSScriptRo
 if (Test-Path -LiteralPath $logoPath) { $ui.Logo.Source = New-Object Windows.Media.Imaging.BitmapImage([Uri](Resolve-Path -LiteralPath $logoPath).Path) }
 $script:page = 0; $script:busy = $false; $script:worker = $null; $script:lineTask = $null; $script:workerCompleted = $false
 $script:canInstallHere = $true
+. (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
 . (Join-Path $PSScriptRoot 'Set-ControlPlusBrowser.ps1')
 $script:postgresPlan = 'Install'
@@ -183,7 +184,14 @@ if (-not $preview) {
     $manifestPath = Join-Path $PSScriptRoot 'manifest.json'
     if (-not (Test-Path -LiteralPath $manifestPath)) { $ui.ExistingNotice.Text = 'No se encontró el paquete completo. Extrae todo el ZIP y abre Instalar desde esa carpeta.'; $script:canInstallHere = $false }
     else {
-        try { $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json; if ($manifest.sourceCommit.Length -ge 7) { $ui.VersionText.Text = 'Versión ' + $manifest.sourceCommit.Substring(0,7) + ' · Windows 64 bits' } }
+        try {
+            $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($manifest.productVersion -isnot [string] -or -not (Test-ControlPlusProductVersion $manifest.productVersion)) {
+                throw 'Versión del producto no válida.'
+            }
+            $ui.VersionText.Text = 'ControlPlus ' + $manifest.productVersion + ' · Windows 64 bits'
+            $window.Title = 'Instalar ControlPlus ' + $manifest.productVersion
+        }
         catch { $ui.ExistingNotice.Text = 'No se pudo comprobar la versión del paquete.'; $script:canInstallHere = $false }
     }
 }
@@ -326,7 +334,14 @@ if ($preview) {
     $tempRoot=[IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')+'\'
     if (-not $previewPath.StartsWith($tempRoot,[StringComparison]::OrdinalIgnoreCase)) { throw 'Las vistas previas deben quedar en una carpeta temporal propia.' }
     New-Item -ItemType Directory -Path $previewPath -Force | Out-Null
-    $ui.VersionText.Text='Vista previa · sin instalación'
+    $previewManifest = Join-Path $PSScriptRoot 'manifest.json'
+    if (Test-Path -LiteralPath $previewManifest -PathType Leaf) {
+        $previewVersion = (Get-Content -LiteralPath $previewManifest -Raw -Encoding UTF8 | ConvertFrom-Json).productVersion
+        if (-not (Test-ControlPlusProductVersion $previewVersion)) { throw 'La vista previa requiere una versión del producto válida.' }
+    }
+    else { $previewVersion = Get-ControlPlusPackageProductVersion (Join-Path $PSScriptRoot '..\..\frontend') }
+    $ui.VersionText.Text='ControlPlus ' + $previewVersion + ' · Vista previa, sin instalación'
+    $window.Title='Instalar ControlPlus ' + $previewVersion
     $ui.Business.Text='Mi tienda'; $ui.AdminName.Text='Administrador de la tienda'
     $ui.AdminPassword.Password='8173'; $ui.AdminConfirm.Password='8173'
     $ui.PgPassword.Password='VistaPrevia2026'; $ui.PgConfirm.Password='VistaPrevia2026'; $ui.BackupPassword.Password='ClaveSoloDeVistaPrevia'; $ui.BackupConfirm.Password='ClaveSoloDeVistaPrevia'

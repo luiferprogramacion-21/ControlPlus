@@ -1266,3 +1266,25 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 - La preparación histórica `SALE-ZERO` de las pruebas de Ventas se adapta al nuevo mínimo: alta por
   API con 100 y precio cero mediante EF únicamente en la base temporal de la prueba. Se conserva la
   comprobación de venta inválida y no se relaja la regla del catálogo para nuevas escrituras.
+
+## Versionamiento y carpeta de entrega del 9 de diciembre de 2026
+
+- El usuario pidió reunir todos los archivos finales en una carpeta y poner versionamiento al sistema.
+  La primera entrega numerada es **ControlPlus 1.0.0**. La petición autoriza mostrar ese número en el pie
+  de ingreso, el menú de la cuenta y el instalador, conservando sus estilos y distribución existentes.
+- La fuente única es `frontend/package.json.version`, sincronizada con las dos versiones raíz del
+  archivo de bloqueo. Angular importa el valor y `Directory.Build.props` lo utiliza para los cuatro
+  ensamblados de la aplicación. Los metadatos binarios son `X.Y.Z.0`; el producto usa `X.Y.Z`.
+- El instalador conserva por separado el commit, incorpora `productVersion` en el manifiesto y
+  `VERSION.txt` en el inventario con hash, y nombra el ZIP con la versión y el commit. El contrato es
+  numérico `X.Y.Z`, sin sufijos ni ceros iniciales, en todos los componentes. No se agregan migraciones.
+- `/api/health` expone el número del producto sin consultar la base. La prueba de contrato prohíbe
+  abrir conexiones y comprueba los metadatos de API, Application, Domain e Infrastructure.
+- La entrega se reúne en `Documentos\ControlPlus_Entregas\v1.0.0`: instalador, ficha técnica,
+  guías ilustradas Word/PDF, manual y notas de cambios, con índice y huellas de verificación.
+  Las ediciones y fechas de elaboración de los documentos son independientes de la versión del sistema.
+  Las instrucciones de mantenimiento están en `docs/versionado-y-entregas.md`.
+- Validación local del corte: .NET compila sin advertencias ni errores y pasan 441 pruebas sin
+  integración. Angular conserva las 893 pruebas y la compilación aprobadas el 3 de diciembre, sin
+  cambios posteriores de su código. Parser de los 10 scripts y 45 pruebas ligeras de versión/dependencias
+  aprobados el 9 de diciembre. El paquete final se ensaya por separado; no se cambia el servicio instalado.

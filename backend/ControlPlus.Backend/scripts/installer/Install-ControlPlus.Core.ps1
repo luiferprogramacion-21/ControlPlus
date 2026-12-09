@@ -1,6 +1,38 @@
 ﻿#requires -Version 5.1
 # Funciones compartidas del instalador nuevo. Cargar este archivo no instala ni conecta a PostgreSQL.
 
+function Test-ControlPlusProductVersion {
+    param([AllowNull()][AllowEmptyString()][string]$Version)
+    # Misma versión de entrega X.Y.Z que Directory.Build.props: sin sufijos ni ceros iniciales.
+    return $Version -cmatch '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
+}
+
+function Get-ControlPlusPackageProductVersion {
+    param([Parameter(Mandatory = $true)][string]$FrontendDirectory)
+    # ConvertFrom-Json de PowerShell 5.1 rechaza la clave vacía packages[""] del lockfile.
+    # El lector de .NET conserva ese objeto para comprobar la versión raíz sin cambiar el archivo.
+    Add-Type -AssemblyName System.Web.Extensions
+    $reader = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+    $reader.MaxJsonLength = 16777216
+    try {
+        $package = $reader.DeserializeObject([IO.File]::ReadAllText((Join-Path $FrontendDirectory 'package.json'), [Text.Encoding]::UTF8))
+        $lock = $reader.DeserializeObject([IO.File]::ReadAllText((Join-Path $FrontendDirectory 'package-lock.json'), [Text.Encoding]::UTF8))
+    }
+    catch { throw 'No se pudo leer la versión del producto en package.json y package-lock.json.' }
+    if ($package -isnot [Collections.IDictionary] -or $package['version'] -isnot [string] -or
+        -not (Test-ControlPlusProductVersion $package['version'])) {
+        throw 'frontend/package.json debe definir una versión semántica válida del producto (por ejemplo, 1.0.0).'
+    }
+    $version = $package['version']
+    if ($lock -isnot [Collections.IDictionary] -or $lock['version'] -isnot [string] -or
+        $lock['version'] -cne $version -or $lock['packages'] -isnot [Collections.IDictionary] -or
+        $lock['packages'][''] -isnot [Collections.IDictionary] -or
+        $lock['packages']['']['version'] -isnot [string] -or $lock['packages']['']['version'] -cne $version) {
+        throw 'La versión de package-lock.json y la de su paquete raíz deben coincidir con frontend/package.json.'
+    }
+    return $version
+}
+
 function Write-ControlPlusInstallerProgress {
     param([string]$Stage, [string]$Message, [int]$Percent)
     $event = @{ type = 'progress'; stage = $Stage; message = $Message; percent = $Percent }
@@ -155,6 +187,9 @@ function Read-ControlPlusInstallerManifest {
     catch { throw 'El manifiesto del paquete no es válido.' }
     if ($manifest.schemaVersion -ne 1 -or $manifest.runtimeIdentifier -cne 'win-x64' -or
         [string]$manifest.sourceCommit -cnotmatch '^[a-fA-F0-9]{40}$') { throw 'El paquete no tiene un formato de instalación compatible.' }
+    if ($manifest.productVersion -isnot [string] -or -not (Test-ControlPlusProductVersion $manifest.productVersion)) {
+        throw 'El paquete no identifica una versión semántica válida de ControlPlus.'
+    }
     $migrations = @($manifest.expectedMigrations)
     if ($migrations.Count -eq 0 -or $migrations[-1] -cne $manifest.lastMigration) { throw 'El historial esperado del paquete no es válido.' }
     $previous = ''; $seenMigrations = @{}
@@ -177,8 +212,12 @@ function Read-ControlPlusInstallerManifest {
         $seen[$relative] = $true
     }
     foreach ($required in @('api/ControlPlus.Api.exe','Install-ControlPlus.Core.ps1','Install-ControlPlus.Worker.ps1','Install-ControlPlus.PublishedService.ps1',
-        'Install-ControlPlus.PostgreSql.ps1','Set-ControlPlusBrowser.ps1','dependencies/postgresql-18.7-2-windows-x64.exe')) {
+        'Install-ControlPlus.PostgreSql.ps1','Set-ControlPlusBrowser.ps1','dependencies/postgresql-18.7-2-windows-x64.exe','VERSION.txt')) {
         if (-not $seen.ContainsKey($required)) { throw 'El paquete está incompleto.' }
+    }
+    $versionLines = @(Get-Content -LiteralPath (Join-Path $package 'VERSION.txt') -Encoding UTF8)
+    if (($versionLines -join "`n") -cne ("ControlPlus " + $manifest.productVersion + "`nCommit: " + $manifest.sourceCommit)) {
+        throw 'La identificación del producto no coincide con el manifiesto del paquete.'
     }
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $package 'api') -Recurse -File -Force) {
         $relative = $file.FullName.Substring($package.Length + 1).Replace('\', '/')

@@ -18,6 +18,7 @@ public sealed class HealthController : ControllerBase
         {
             status = "healthy",
             service = "ControlPlus.Api",
+            version = typeof(HealthController).Assembly.GetName().Version!.ToString(3),
             timestampUtc = DateTimeOffset.UtcNow
         });
     }

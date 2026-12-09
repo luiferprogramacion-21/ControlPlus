@@ -35,7 +35,9 @@ function Assert-ControlPlusPackageCleanTree {
 try {
     Assert-ControlPlusPackageCleanTree
     $commit = (& git -C $repo rev-parse HEAD).Trim()
-    if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[a-fA-F0-9]{40}$') { throw 'No se pudo fijar la versión del paquete.' }
+    if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[a-fA-F0-9]{40}$') { throw 'No se pudo fijar la identificación técnica del paquete.' }
+    . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
+    $productVersion = Get-ControlPlusPackageProductVersion $frontend
     [xml]$projectMetadata = Get-Content -LiteralPath $project -Raw -Encoding UTF8
     $runtimePackage = @($projectMetadata.Project.ItemGroup.PackageReference |
         Where-Object { $_.Include -eq 'Microsoft.AspNetCore.Authentication.JwtBearer' })
@@ -65,7 +67,6 @@ try {
     $api = Join-Path $packageRoot 'api'
     New-Item -ItemType Directory -Path $packageRoot | Out-Null
     $dependency = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'PostgreSql.Dependency.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
     . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
     New-Item -ItemType Directory -Path $DependencyCacheDirectory -Force | Out-Null
     $cachedInstaller = Join-Path $DependencyCacheDirectory $dependency.fileName
@@ -115,7 +116,11 @@ try {
         }
         else { Copy-Item -LiteralPath $sourceFile -Destination $destinationFile }
     }
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README-package.txt') -Destination (Join-Path $packageRoot 'LEEME.txt')
+    $readme = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'README-package.txt'), [Text.Encoding]::UTF8)
+    $readme = $readme.Replace('{{PRODUCT_VERSION}}', $productVersion).Replace('{{SOURCE_COMMIT}}', $commit.ToLowerInvariant())
+    [IO.File]::WriteAllText((Join-Path $packageRoot 'LEEME.txt'), $readme, (New-Object Text.UTF8Encoding($true)))
+    [IO.File]::WriteAllText((Join-Path $packageRoot 'VERSION.txt'),
+        ("ControlPlus $productVersion`r`nCommit: " + $commit.ToLowerInvariant() + "`r`n"), (New-Object Text.UTF8Encoding($false)))
     foreach ($name in @('controlplus-logo.png', 'controlplus.ico')) {
         Copy-Item -LiteralPath (Join-Path $frontend ('public\' + $name)) -Destination (Join-Path $packageRoot $name)
     }
@@ -147,6 +152,7 @@ try {
     })
     $manifest = [ordered]@{
         schemaVersion = 1
+        productVersion = $productVersion
         sourceCommit = $commit.ToLowerInvariant()
         runtimeIdentifier = 'win-x64'
         runtimeVersion = $runtimeVersion
@@ -158,7 +164,8 @@ try {
     [IO.File]::WriteAllText((Join-Path $packageRoot 'manifest.json'),
         ($manifest | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
     Assert-ControlPlusPackageCleanTree
-    if ((& git -C $repo rev-parse HEAD).Trim() -cne $commit) { throw 'La versión cambió durante la publicación.' }
+    if ((& git -C $repo rev-parse HEAD).Trim() -cne $commit) { throw 'El commit cambió durante la publicación.' }
+    if ((Get-ControlPlusPackageProductVersion $frontend) -cne $productVersion) { throw 'La versión del producto cambió durante la publicación.' }
     $output = [IO.Path]::GetFullPath($OutputDirectory)
     # El ZIP se genera fuera de la copia de trabajo para que no se convierta en un archivo propio sin seguimiento.
     $gitRoot = [IO.Path]::GetFullPath((& git -C $repo rev-parse --show-toplevel).Trim()).TrimEnd('\', '/')
@@ -167,7 +174,7 @@ try {
         throw 'Elija una carpeta de salida fuera del repositorio.'
     }
     New-Item -ItemType Directory -Path $output -Force | Out-Null
-    $zipName = 'ControlPlus-Instalador-win-x64-' + $commit.Substring(0, 7).ToLowerInvariant() + '.zip'
+    $zipName = 'ControlPlus-Instalador-' + $productVersion + '-win-x64-' + $commit.Substring(0, 7).ToLowerInvariant() + '.zip'
     $zipPath = Join-Path $output $zipName
     $hashPath = $zipPath + '.sha256'
     if ((Test-Path -LiteralPath $zipPath) -or (Test-Path -LiteralPath $hashPath)) {
@@ -190,6 +197,7 @@ try {
     [IO.File]::Copy($archivePath, $zipPath, $false)
     [IO.File]::WriteAllText($hashPath, "$zipHash  $zipName`r`n", (New-Object Text.UTF8Encoding($false)))
     Write-Output 'CONTROLPLUS_INSTALLER_PACKAGE_OK'
+    Write-Output ('PRODUCT_VERSION=' + $productVersion)
     Write-Output $zipPath
     Write-Output ('SHA256=' + $zipHash)
 }
