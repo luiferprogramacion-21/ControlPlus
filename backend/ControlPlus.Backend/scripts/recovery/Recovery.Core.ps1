@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 # Motor local de recuperacion. Cargar este archivo no abre conexiones ni cambia servicios.
 $script:RecoveryScriptDirectory = $PSScriptRoot
 
@@ -94,8 +94,11 @@ function Assert-ControlPlusRecoveryServer([hashtable]$Context,[string]$Password)
 function Get-ControlPlusRecoveryConnection([string]$Connection) {
     Add-Type -AssemblyName System.Data
     $builder=New-Object Data.Common.DbConnectionStringBuilder
-    try {$builder.ConnectionString=$Connection} catch {throw 'RECOVERY_CONFIGURATION_INVALID'}
-    return $builder
+    try {$builder.set_ConnectionString($Connection)} catch {throw 'RECOVERY_CONFIGURATION_INVALID'}
+    # Usar accesores explicitos: PowerShell 5.1 adapta este objeto como un diccionario.
+    $values=@{}
+    foreach($key in $builder.get_Keys()){$values[[string]$key]=$builder.get_Item([string]$key)}
+    return $values
 }
 
 function Get-ControlPlusRecoverySummary([hashtable]$Context,[string]$Database,[string]$Password) {

@@ -527,7 +527,9 @@ $ui.Next.Add_Click({
     if ($script:page -eq 0 -and $ui.RecoverInstallation.IsChecked) {
         if ($preview -or -not $script:canRecoverHere) { return }
         try {
-            $recoveryFile=Join-Path $PSScriptRoot 'Show-ControlPlusRecovery.ps1'
+            $recoveryFile=Join-Path $PSScriptRoot 'recovery\Show-ControlPlusRecovery.ps1'
+            if(-not (Test-Path -LiteralPath $recoveryFile -PathType Leaf)){$recoveryFile=Join-Path $PSScriptRoot 'Show-ControlPlusRecovery.ps1'}
+            if(-not (Test-Path -LiteralPath $recoveryFile -PathType Leaf)){throw 'Falta la herramienta de recuperacion.'}
             $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
             Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "'+$recoveryFile+'"') -ErrorAction Stop | Out-Null
             $window.Close()

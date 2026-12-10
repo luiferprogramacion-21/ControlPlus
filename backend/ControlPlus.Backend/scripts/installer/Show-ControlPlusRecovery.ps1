@@ -130,7 +130,6 @@ function Get-RecoveryErrorMessage([string]$Code) {
         'RECOVERY_FULL_PACKAGE_REQUIRED' { return 'Para recuperar en otro equipo necesitas el ZIP completo de ControlPlus. Extrae todo el paquete y abre Recuperar.cmd desde esa carpeta.' }
         'RECOVERY_CONFIGURATION_INVALID' { return 'La configuración privada no es válida para esta recuperación. Comprueba que elegiste el archivo correcto y solicita soporte.' }
         'RECOVERY_FUTURE_BACKUP_KEY_REQUIRED' { return 'Para .dump en otro equipo, escribe en Contraseña de esta copia la clave de tus futuros respaldos y guárdala fuera del computador, o elige la configuración privada anterior.' }
-        'RECOVERY_FUTURE_BACKUP_KEY_REQUIRED' { return 'Para .dump en otro equipo, escribe en Contraseña de esta copia la clave de tus futuros respaldos y guárdala fuera del computador, o elige la configuración privada anterior.' }
         'RECOVERY_PREVIOUS_INSTALLATION' { return 'Hay archivos de una instalación anterior. Consérvalos y solicita revisión antes de recuperar en este equipo.' }
         'RECOVERY_POSTGRES_VERSION_UNSUPPORTED' { return 'El servidor debe ser PostgreSQL 18. Solicita la revisión de su versión antes de continuar.' }
         'RECOVERY_POSTGRES_ADMIN_REQUIRED' { return 'La cuenta postgres necesita permisos de administrador de PostgreSQL para recuperar la base. Solicita ayuda al responsable técnico.' }

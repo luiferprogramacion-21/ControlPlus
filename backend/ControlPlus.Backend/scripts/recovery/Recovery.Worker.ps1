@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 [CmdletBinding()]
 param([ValidateSet('prepare','apply','discard')][string]$Operation='prepare',[string]$PackageDirectory='')
 $ErrorActionPreference='Stop'

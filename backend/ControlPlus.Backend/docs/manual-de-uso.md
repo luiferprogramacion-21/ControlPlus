@@ -641,6 +641,8 @@ Nunca las escribas en el chat, en un archivo del computador ni en el repositorio
 
 En otro computador puedes seleccionar el archivo privado `api-secrets.json` del equipo anterior si lo conservas; es opcional y solo se entrega al soporte autorizado. Si no lo tienes, la herramienta genera una configuración nueva. Nunca envíes ese archivo por chat.
 
+Si recuperas un `.dump` sin protección en otro equipo y no tienes la configuración anterior, escribe en **Contraseña de esta copia** una clave de al menos 12 caracteres para tus futuros respaldos. Guárdala fuera del computador.
+
 ### Simulacro de recuperación (prueba real)
 
 Comprueba de verdad que las copias **sirven** si el computador se pierde: usa la copia de la nube y la contraseña anotada, no las que guarda el equipo. No toca tus datos reales ni detiene ControlPlus. Hazlo después de cambios grandes y al menos una vez al mes.

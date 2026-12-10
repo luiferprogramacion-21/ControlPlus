@@ -121,7 +121,7 @@ function Invoke-IsolatedProcess([string]$Executable, [string[]]$Arguments, [stri
         # stderr se conserva solo en memoria: una respuesta de PostgreSQL puede contener el SQL.
         return @{ ExitCode = $process.ExitCode; Output = $stdout.Result; Error = $stderr.Result }
     }
-    finally { $process.Dispose() }
+    finally { $process.Dispose(); [void]$Context.Remove('TestApiProcess'); [void]$Context.Remove('ApiProcess') }
 }
 
 function Assert-TestCluster([hashtable]$Cluster) {
@@ -364,6 +364,17 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     Assert-InstallerTest (@($backupStatus.destinations | Where-Object { $_.active }).Count -eq 0) 'Se activó un destino de respaldo que todavía no fue elegido.'
     # Detener solo esta API evita que un respaldo programado legítimo cambie el historial mientras
     # comparamos el rechazo. La segunda instalación debe fallar antes de iniciar otra API.
+    # La API aislada recibe secretos por entorno; materializar su equivalente privado solo en TEMP
+    # permite ensayar la recuperación con el mismo contrato de una instalación normal.
+    $testEnvironment=$freshContext.TestApiProcess.StartInfo.EnvironmentVariables
+    $testConfiguration=@{
+        ConnectionStrings=@{ControlPlusDb=$testEnvironment['ConnectionStrings__ControlPlusDb'];ControlPlusBackup=$testEnvironment['ConnectionStrings__ControlPlusBackup']}
+        Jwt=@{SigningKey=$testEnvironment['Jwt__SigningKey']};Installation=@{MasterKey=$testEnvironment['Installation__MasterKey']}
+        Backup=@{Enabled=$true;EncryptionPassphrase=$request.BackupPassphrase}
+    }
+    New-Item -ItemType Directory -Path $freshContext.DataDirectory -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $freshContext.DataDirectory 'api-secrets.json'),($testConfiguration|ConvertTo-Json -Depth 6),[Text.UTF8Encoding]::new($false))
+    $testConfiguration=$null;$testEnvironment=$null
     Stop-TestApi $freshContext
     [void]$freshContext.Remove('TestApiProcess')
 
@@ -377,7 +388,6 @@ SELECT (SELECT count(*) FROM catalogo.producto),
         DataDirectory = $freshContext.DataDirectory; RecoveryDirectory = $recoveryRoot
         ApiSourceDirectory = $freshContext.InstallDirectory; ExistingInstallation = $true; SkipWindowsService = $true
     }
-    $testContexts.Add($recoveryContext)
     $testContexts.Add($recoveryContext)
     $backupFile = Join-Path $fresh.Root 'before-change.dump'
     $null = Invoke-ControlPlusInstallerPgProcess -FilePath (Join-Path $script:PgBinDirectory 'pg_dump.exe') -Arguments @(
@@ -419,13 +429,6 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     try { $null = Read-ControlPlusRecoveryReceipt $rollbackPrepared.ReceiptId $package $recoveryContext }
     catch { $expiredRejected = $_.Exception.Message -ceq 'RECOVERY_PREPARATION_CHANGED' }
     Assert-InstallerTest $expiredRejected 'Una preparacion vencida no debe poder aplicarse.'
-    $expiredReceipt = Read-ControlPlusRecoveryReceipt $rollbackPrepared.ReceiptId $package $recoveryContext
-    $expiredReceipt.PreparedAtUtc = [DateTime]::UtcNow.AddDays(-2).ToString('o')
-    Save-ControlPlusRecoveryReceipt $expiredReceipt.Root $expiredReceipt
-    $expiredRejected = $false
-    try { $null = Read-ControlPlusRecoveryReceipt $rollbackPrepared.ReceiptId $package $recoveryContext }
-    catch { $expiredRejected = $_.Exception.Message -ceq 'RECOVERY_PREPARATION_CHANGED' }
-    Assert-InstallerTest $expiredRejected 'Una preparacion vencida no debe poder aplicarse.'
     $discarded = Discard-ControlPlusRecovery -Request @{ReceiptId=$rollbackPrepared.ReceiptId;PostgresPassword=$request.PostgresPassword} -PackageDirectory $package -TestContext $recoveryContext
     Assert-InstallerTest ($discarded.code -ceq 'RECOVERY_DISCARDED') 'La preparacion fallida no se pudo descartar de forma explicita.'
     $freshContext.TestApiProcess = $recoveryContext.TestApiProcess
@@ -448,23 +451,6 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     Assert-InstallerTest $newFilesRolledBack 'El fallo tras copiar archivos en equipo nuevo debe revertir la base.'
     Assert-InstallerTest (-not (Test-Path -LiteralPath $otherContext.InstallDirectory) -and -not (Test-Path -LiteralPath $otherContext.DataDirectory)) 'Los archivos fallidos deben conservarse en el recibo para permitir reintentar.'
     [void]$otherContext.Remove('FailAfterFiles')
-    $otherApplied = Complete-ControlPlusRecovery -Request @{ReceiptId=$otherPrepared.ReceiptId;Confirmation='RESTAURAR';PostgresPassword=$otherRequest.PostgresPassword} -PackageDirectory $package -TestContext $otherContext
-    Assert-InstallerTest ($otherApplied.code -ceq 'CONTROLPLUS_RECOVERY_OK' -and -not $otherApplied.PreviousDatabase) 'La recuperacion en otro equipo no termino.'
-    Assert-InstallerTest (@(Invoke-TestSql $other $otherContext.DatabaseName 'SELECT nombre_comercial FROM configuracion.establecimiento;')[0] -ceq $originalBusiness) 'El equipo nuevo no recupero el negocio de la copia.'
-    $otherConfiguration = Get-Content -LiteralPath (Join-Path $otherContext.DataDirectory 'api-secrets.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    Assert-InstallerTest ($otherConfiguration.Backup.EncryptionPassphrase -ceq $otherRequest.BackupPassphrase) 'La clave de futuras copias debe ser la elegida por el operador.'
-    $otherConfiguration=$null; $otherRequest=$null
-    Stop-TestApi $otherContext
-
-    # Recuperacion en otro equipo: cluster, roles, configuracion y API completamente nuevos.
-    $other = New-IsolatedCluster 'recovery-new-computer'
-    $otherContext = New-TestContext $other 'recovered'
-    $otherContext.RecoveryDirectory = Join-Path $other.Root 'recovery-state'
-    $otherContext.ApiSourceDirectory = Join-Path $package 'api'
-    $otherContext.ExistingInstallation = $false
-    $otherRequest = @{BackupFile=$backupFile;BackupPassphrase=(New-TestSecret);PostgresPassword=(New-TestSecret);OriginalConfigurationPath=''}
-    $otherPrepared = Prepare-ControlPlusRecovery -Request $otherRequest -PackageDirectory $package -TestContext $otherContext
-    Assert-InstallerTest (-not $otherPrepared.ReplacesExisting) 'El equipo nuevo no debe anunciar reemplazo de una instalacion.'
     $otherApplied = Complete-ControlPlusRecovery -Request @{ReceiptId=$otherPrepared.ReceiptId;Confirmation='RESTAURAR';PostgresPassword=$otherRequest.PostgresPassword} -PackageDirectory $package -TestContext $otherContext
     Assert-InstallerTest ($otherApplied.code -ceq 'CONTROLPLUS_RECOVERY_OK' -and -not $otherApplied.PreviousDatabase) 'La recuperacion en otro equipo no termino.'
     Assert-InstallerTest (@(Invoke-TestSql $other $otherContext.DatabaseName 'SELECT nombre_comercial FROM configuracion.establecimiento;')[0] -ceq $originalBusiness) 'El equipo nuevo no recupero el negocio de la copia.'
