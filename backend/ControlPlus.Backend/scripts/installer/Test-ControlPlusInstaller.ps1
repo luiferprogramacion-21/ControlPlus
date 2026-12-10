@@ -121,7 +121,7 @@ function Invoke-IsolatedProcess([string]$Executable, [string[]]$Arguments, [stri
         # stderr se conserva solo en memoria: una respuesta de PostgreSQL puede contener el SQL.
         return @{ ExitCode = $process.ExitCode; Output = $stdout.Result; Error = $stderr.Result }
     }
-    finally { $process.Dispose(); [void]$Context.Remove('TestApiProcess'); [void]$Context.Remove('ApiProcess') }
+    finally { $process.Dispose() }
 }
 
 function Assert-TestCluster([hashtable]$Cluster) {
@@ -290,7 +290,7 @@ function Stop-TestApi([hashtable]$Context) {
             Assert-InstallerTest $process.HasExited 'La API temporal no terminó.'
         }
     }
-    finally { $process.Dispose() }
+    finally { $process.Dispose(); [void]$Context.Remove('TestApiProcess'); [void]$Context.Remove('ApiProcess') }
 }
 
 try {
@@ -503,6 +503,11 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     Assert-InstallerTest ($invalidRoles.Count -eq 1 -and $invalidRoles[0] -ceq '0') 'La entrada inválida creó roles.'
     $invalidRequest = $null; $request = $null
     $completed = $true
+}
+catch {
+    # Solo ubicaciones de código para diagnóstico, sin SQL, configuración ni stderr de PostgreSQL.
+    Write-Output $_.ScriptStackTrace
+    throw
 }
 finally {
     $cleanupFailed = $false
