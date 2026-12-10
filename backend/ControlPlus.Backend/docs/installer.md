@@ -1,8 +1,9 @@
 # Instalar ControlPlus en un equipo nuevo
 
 El paquete `ControlPlus-Instalador-win-x64-<versión>.zip` contiene la aplicación compilada y su asistente gráfico.
-Es para comenzar **siempre vacío**, con el negocio, su primer Administrador y la caja principal. No incluye
-productos, clientes, ventas ni datos de Baratísimo. No sirve para actualizar una tienda ni para importar un respaldo.
+Permite comenzar **desde cero** o **recuperar una copia**. La instalación desde cero crea el negocio, su primer
+Administrador y la caja principal, sin productos, clientes, ventas ni datos de otra tienda. La recuperación usa
+una copia elegida por el responsable y puede hacerse sobre una instalación existente o en otro computador.
 
 ## Lo que necesitas
 
@@ -22,12 +23,14 @@ ControlPlus funciona sin Internet después de instalarlo. La subida de copias a 
 
 1. Extrae **todo** el ZIP en una carpeta del equipo nuevo. No ejecutes archivos desde la vista comprimida.
 2. Abre **Instalar** (`Instalar.cmd`) y acepta el permiso de Administrador de Windows.
-3. En **Preparar el equipo**, revisa el estado de PostgreSQL 18: disponible o incluido para instalar. Si el equipo ya tiene ControlPlus, el
-   asistente se detiene: no reemplaza sus datos.
+3. Elige **Crear un negocio nuevo y vacío**. En **Preparar el equipo**, revisa el estado de PostgreSQL 18: disponible o incluido
+   para instalar. Si el equipo ya tiene ControlPlus, esta opción se detiene y conserva sus datos; usa **Recuperar los datos desde una copia de respaldo** si esa es la decisión del responsable.
 4. En **Negocio y Administrador**, escribe el nombre del negocio y los datos del primer Administrador. El NIT
    es opcional. La contraseña de ingreso mantiene la regla actual de cuatro números.
 5. En **Acceso y respaldos**, si PostgreSQL es nuevo, elige y confirma su contraseña de al menos 12 caracteres,
-   con mayúscula, minúscula y número (puedes usar ! @ % _ + . -). Si ya existe, escribe su contraseña actual.
+   con mayúscula, minúscula y número (puedes usar ! @ % _ + . -). Si ya existe, escribe su contraseña actual y
+   pulsa **Comprobar conexión**. Una contraseña existente puede ser corta: el asistente no la cambia ni le aplica
+   la regla de una contraseña nueva.
    Elige también la clave de las copias.
    Puedes elegir las carpetas del USB y de OneDrive/Google Drive, o seleccionarlas después desde Soporte y continuidad.
 6. Revisa el resumen y pulsa **Instalar ControlPlus**. Mantén la ventana abierta hasta que termine.
@@ -44,6 +47,23 @@ guardado; su eliminación se hace desde la configuración del navegador si corre
 La instalación automática de PostgreSQL utiliza un archivo de opciones temporal restringido a SYSTEM y
 Administradores, y lo retira al terminar. No recibe las contraseñas por línea de comandos. La copia del instalador
 se valida con SHA-256 oficial y firma Authenticode de EnterpriseDB antes de ejecutarse.
+
+## Recuperar desde una copia
+
+1. Extrae el ZIP completo, abre **Recuperar** (`Recuperar.cmd`) como Administrador y elige la copia `.dump` o `.dump.cpbk`.
+2. Si la copia está cifrada, escribe su contraseña. Si PostgreSQL ya existe, escribe su contraseña actual; si es un
+   equipo nuevo, crea y confirma una nueva. Opcionalmente selecciona `api-secrets.json` del equipo anterior para
+   conservar ajustes privados compatibles.
+3. Pulsa **Preparar copia**. ControlPlus restaura y comprueba primero una base separada; todavía no reemplaza los datos activos.
+4. Revisa el nombre del negocio, los conteos y la última venta. Solo si es la copia correcta, escribe `RESTAURAR`,
+   marca la confirmación y pulsa **Recuperar datos**.
+5. Al terminar, inicia sesión y revisa ventas, caja y existencias. Las operaciones posteriores a la fecha de la copia
+   no están incluidas y deben volver a registrarse.
+
+En una instalación existente se crea antes un respaldo de seguridad y la base anterior se conserva con otro nombre.
+Si la comprobación final falla después del intercambio, la herramienta intenta devolver automáticamente la base anterior.
+En un equipo nuevo instala PostgreSQL 18 si hace falta, crea los roles privados, instala el servicio y conserva la misma
+comprobación final de salud. El kit no contiene datos, copias, contraseñas ni configuración privada.
 
 ## Antes de comenzar a vender
 

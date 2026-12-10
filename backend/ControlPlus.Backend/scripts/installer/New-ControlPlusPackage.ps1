@@ -9,7 +9,8 @@
 #>
 [CmdletBinding()]
 param([string]$OutputDirectory = (Join-Path $env:TEMP 'ControlPlus-InstallerPackages'),
-    [string]$DependencyCacheDirectory = (Join-Path $env:TEMP 'ControlPlus-PostgreSQL-Dependency-18.7-2'))
+    [string]$DependencyCacheDirectory = (Join-Path $env:TEMP 'ControlPlus-PostgreSQL-Dependency-18.7-2'),
+    [string]$DocumentsDirectory = '')
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -38,6 +39,17 @@ try {
     if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[a-fA-F0-9]{40}$') { throw 'No se pudo fijar la identificación técnica del paquete.' }
     . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
     $productVersion = Get-ControlPlusPackageProductVersion $frontend
+    if ([string]::IsNullOrWhiteSpace($DocumentsDirectory)) { throw 'Indique la carpeta de documentos finales para incluirlos en el mismo ZIP.' }
+    $documentsSource = Assert-ControlPlusInstallerPlainPath $DocumentsDirectory
+    $documentNames = @('Ficha_Tecnica_ControlPlus.docx','Ficha_Tecnica_ControlPlus.pdf',
+        'Guia_Instalacion_ControlPlus_Paso_a_Paso.docx','Guia_Instalacion_ControlPlus_Paso_a_Paso.pdf',
+        'Guia_Respaldos_y_Recuperacion_ControlPlus.docx','Guia_Respaldos_y_Recuperacion_ControlPlus.pdf')
+    $documentHashes = @{}
+    foreach ($name in $documentNames) {
+        $document = Assert-ControlPlusInstallerPlainPath (Join-Path $documentsSource $name)
+        if (-not (Test-Path -LiteralPath $document -PathType Leaf)) { throw ('Falta un documento final: ' + $name) }
+        $documentHashes[$name] = (Get-FileHash -LiteralPath $document -Algorithm SHA256).Hash
+    }
     [xml]$projectMetadata = Get-Content -LiteralPath $project -Raw -Encoding UTF8
     $runtimePackage = @($projectMetadata.Project.ItemGroup.PackageReference |
         Where-Object { $_.Include -eq 'Microsoft.AspNetCore.Authentication.JwtBearer' })
@@ -129,6 +141,22 @@ try {
             throw 'La publicación no produjo la aplicación autocontenida completa.'
         }
     }
+    $recoverySource = Join-Path $api 'recovery'
+    foreach ($name in @('Recuperar.cmd','Show-ControlPlusRecovery.ps1','Recovery.Worker.ps1','Recovery.Core.ps1')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $recoverySource $name) -PathType Leaf)) { throw 'La publicación no contiene la herramienta de recuperación completa.' }
+    }
+    Copy-Item -LiteralPath $recoverySource -Destination (Join-Path $packageRoot 'recovery') -Recurse
+    $recoveryLauncher = "@echo off`r`nsetlocal`r`ncall `"%~dp0recovery\Recuperar.cmd`"`r`n"
+    [IO.File]::WriteAllText((Join-Path $packageRoot 'Recuperar.cmd'), $recoveryLauncher, [Text.Encoding]::ASCII)
+    $documentsTarget = Join-Path $packageRoot 'Documentos'
+    New-Item -ItemType Directory -Path $documentsTarget | Out-Null
+    foreach ($name in $documentNames) {
+        $source = Join-Path $documentsSource $name
+        if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -cne $documentHashes[$name]) { throw 'Un documento cambió durante el empaquetado.' }
+        Copy-Item -LiteralPath $source -Destination (Join-Path $documentsTarget $name)
+    }
+    Copy-Item -LiteralPath (Join-Path $repo 'docs\manual-de-uso.md') -Destination (Join-Path $documentsTarget 'Manual_de_uso.md')
+    Copy-Item -LiteralPath (Join-Path $repo 'CAMBIOS.md') -Destination (Join-Path $documentsTarget 'Cambios_de_la_version.md')
     # Solo se empaquetan archivos de la publicación y las rutas explícitas anteriores.
     # Nunca se transporta la configuración privada ni una copia de la base del equipo desarrollador.
     $files = @(Get-ChildItem -LiteralPath $packageRoot -File -Recurse -Force | Sort-Object FullName)

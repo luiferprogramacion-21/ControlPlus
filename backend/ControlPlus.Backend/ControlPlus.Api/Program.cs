@@ -48,6 +48,13 @@ using Microsoft.AspNetCore.RateLimiting;
 var executableArguments = System.Reflection.Assembly.GetEntryAssembly() == typeof(Program).Assembly
     ? args
     : [];
+if (ControlPlus.Api.Recovery.RecoveryCommandRunner.IsRecoveryCommand(executableArguments))
+{
+    Environment.ExitCode = await ControlPlus.Api.Recovery.RecoveryCommandRunner.RunAsync(executableArguments,
+        Environment.GetEnvironmentVariable(ControlPlus.Api.Recovery.RecoveryCommandRunner.EnabledEnvironmentVariable),
+        Console.In, Console.Out);
+    return;
+}
 var controlledCommand = ControlledExecutionCommand.Parse(
     executableArguments,
     Environment.GetEnvironmentVariable(ControlledExecutionCommand.EnabledEnvironmentVariable));

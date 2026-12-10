@@ -1288,3 +1288,21 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   integración. Angular conserva las 893 pruebas y la compilación aprobadas el 3 de diciembre, sin
   cambios posteriores de su código. Parser de los 10 scripts y 45 pruebas ligeras de versión/dependencias
   aprobados el 9 de diciembre. El paquete final se ensaya por separado; no se cambia el servicio instalado.
+
+## Instalador y recuperación guiada 1.1.0 del 9 de diciembre de 2026
+
+- El usuario pidió que una instalación con PostgreSQL 18 existente acepte y compruebe la contraseña actual de
+  `postgres`, sin exigir inventar otra ni aplicarle la regla de 12 caracteres de una contraseña nueva. La comprobación
+  solo consulta `postgres` con `SHOW server_version_num` y `SHOW is_superuser`; no abre `controlplus`.
+- El usuario pidió recuperar una copia tanto en la instalación existente como en otro computador. `Recuperar.cmd`
+  prepara primero una base separada, exige el historial exacto de 39 migraciones, permisos y un Administrador activo,
+  muestra un resumen y solo intercambia las bases después de escribir `RESTAURAR` y aceptar la responsabilidad.
+  Conserva un respaldo y la base anterior; ante una falla posterior al intercambio intenta rollback y verifica salud.
+- Cambio visual aprobado por esa solicitud: el asistente nativo incorpora elección «Instalar desde cero»/«Recuperar
+  desde una copia», comprobación explícita de PostgreSQL y cuatro pasos de recuperación, conservando logo, Segoe UI,
+  azul, naranja y superficies claras. El cambio de uso está en `docs/manual-de-uso.md` y `docs/installer.md`.
+- Soporte y continuidad ofrece al Administrador con `BACKUPS.MANAGE` un ZIP de la herramienta. La lista es cerrada y
+  no incluye copias, datos, contraseñas ni `api-secrets.json`. El paquete de entrega incluye la misma herramienta y
+  documentos de 1.1.0. No hay migración nueva y el agente no accede a la base real.
+- Las pruebas aisladas del instalador se amplían para confirmar recuperación, conservación de la base anterior,
+  rollback posterior al intercambio y descarte en un clúster temporal `controlplus_test_*`, fuera de 5432/5000.

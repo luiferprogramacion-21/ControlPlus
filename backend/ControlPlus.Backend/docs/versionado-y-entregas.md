@@ -1,6 +1,6 @@
 # Versionado y entregas de ControlPlus
 
-La primera entrega numerada es **1.0.0**. El número corresponde al sistema completo: pantalla,
+La primera entrega numerada fue **1.0.0** y la recuperación guiada se entrega como **1.1.0**. El número corresponde al sistema completo: pantalla,
 API e instalador. Las ediciones de los documentos se conservan por separado.
 
 ## Una fuente para el número
@@ -13,7 +13,7 @@ El commit Git se conserva como identificación exacta de la compilación.
 Para preparar la próxima entrega, desde `frontend`:
 
 ```powershell
-npm.cmd version 1.0.1 --no-git-tag-version --ignore-scripts
+npm.cmd version 1.1.1 --no-git-tag-version --ignore-scripts
 ```
 
 Usar tres números sin ceros iniciales: `mayor.menor.corrección`. Por ejemplo, `1.0.1` para

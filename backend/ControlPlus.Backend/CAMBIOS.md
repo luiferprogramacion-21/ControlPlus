@@ -1,5 +1,16 @@
 # Cambios de ControlPlus
 
+## 1.1.0 — 9 de diciembre de 2026
+
+- El instalador distingue **Instalar desde cero** y **Recuperar desde una copia**.
+- Si PostgreSQL 18 ya existe, se escribe y comprueba su contraseña actual; no se exige inventar una nueva ni se le aplica la regla de 12 caracteres.
+- La recuperación guiada acepta copias `.dump` y `.dump.cpbk`, las prepara primero en una base separada y muestra el negocio, productos, ventas y última venta antes de confirmar.
+- La recuperación funciona tanto sobre una instalación existente como en otro computador. En una instalación existente conserva una copia de seguridad y la base anterior; ante una falla posterior al intercambio intenta volver automáticamente al estado anterior.
+- El Administrador puede descargar desde Soporte y continuidad un kit de recuperación sin datos, contraseñas ni configuración privada.
+- La entrega reúne el instalador y los documentos actualizados en un solo ZIP.
+
+Esta versión no agrega migraciones. Recuperar datos reemplaza la operación solo después de escribir `RESTAURAR`; lo registrado después de la copia elegida debe volver a registrarse.
+
 ## 1.0.0 — 9 de diciembre de 2026
 
 Primera entrega numerada del sistema. Reúne las funciones existentes y los cambios aprobados:

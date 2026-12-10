@@ -1,8 +1,10 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory = $true)][string]$PackageDirectory)
+param([Parameter(Mandatory = $true)][string]$PackageDirectory,
+    [ValidateSet('install','check-postgres')][string]$Operation = 'install')
 
 $ErrorActionPreference = 'Stop'
+$Operation = $Operation.ToLowerInvariant()
 [Console]::InputEncoding = New-Object Text.UTF8Encoding($false)
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $request = $null; $json = $null
@@ -15,6 +17,7 @@ try {
     catch { throw 'La solicitud de instalación no es válida.' }
     $allowed = @('EstablishmentName','Identification','AdminUserName','AdminDisplayName','AdminPassword','AdminPasswordConfirmation',
         'PostgresPassword','PostgresPasswordConfirmation','BackupPassphrase','BackupPassphraseConfirmation','LocalBackupPath','ExternalBackupPath','ConfigureBackupsLater')
+    if ($Operation -ceq 'check-postgres') { $allowed = @('PostgresPassword') }
     if ($null -eq $inputObject -or $inputObject -is [array] -or $inputObject -is [string]) { throw 'La solicitud de instalación no es válida.' }
     $request = @{}
     foreach ($property in $inputObject.PSObject.Properties) {
@@ -25,12 +28,33 @@ try {
         $request[$property.Name] = $property.Value
     }
     $json = $null; $inputObject = $null
+    if ($Operation -ceq 'check-postgres') {
+        if (-not $request.ContainsKey('PostgresPassword')) { throw 'POSTGRES_PASSWORD_REQUIRED' }
+        Assert-ControlPlusExistingPostgreSqlPassword ([string]$request.PostgresPassword)
+        try { $null = Read-ControlPlusInstallerManifest $PackageDirectory }
+        catch { throw 'POSTGRES_PACKAGE_INVALID' }
+        . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
+        $result = Test-ControlPlusPostgreSqlConnection -Password ([string]$request.PostgresPassword)
+        [Console]::Out.WriteLine((@{ type = 'postgres-checked'; code = $result.Code; message = $result.Message;
+            serverMajorVersion = $result.ServerMajorVersion } | ConvertTo-Json -Compress))
+        exit 0
+    }
     $result = Invoke-ControlPlusInstallation -Request $request -PackageDirectory $PackageDirectory
     [Console]::Out.WriteLine((@{ type = 'completed'; message = 'CONTROLPLUS_INSTALLATION_OK'; url = $result.Url } | ConvertTo-Json -Compress))
     exit 0
 }
 catch {
     # No devolver Exception.Message: un error de PowerShell o una herramienta puede contener datos del formulario.
+    $postgresFailure = Get-ControlPlusPostgreSqlCheckFailure ([string]$_.Exception.Message)
+    if ($postgresFailure) {
+        [Console]::Out.WriteLine((@{ type = 'error'; code = $postgresFailure.code; message = $postgresFailure.message } | ConvertTo-Json -Compress))
+        exit 1
+    }
+    if ($Operation -ceq 'check-postgres') {
+        $postgresFailure = Get-ControlPlusPostgreSqlCheckFailure 'POSTGRES_CHECK_REQUEST_INVALID'
+        [Console]::Out.WriteLine((@{ type = 'error'; code = $postgresFailure.code; message = $postgresFailure.message } | ConvertTo-Json -Compress))
+        exit 1
+    }
     $message = 'No se pudo completar la instalación. Revise los requisitos y los datos. Si se inició la preparación, no borre bases ni roles y solicite revisión técnica.'
     $knownMessages = @(
         'El paquete requiere Windows y PowerShell de 64 bits. Abra Instalar.cmd.',

@@ -7,7 +7,11 @@
   PreviewOutputDirectory dibuja pantallas con datos ficticios y NO ejecuta el trabajador ni consulta PostgreSQL.
 #>
 [CmdletBinding()]
-param([string]$PreviewOutputDirectory = '')
+param(
+    [string]$PreviewOutputDirectory = '',
+    [ValidateSet('Install','Existing')][string]$PreviewPostgresMode = 'Install',
+    [ValidateSet('NotChecked','Success','Failure')][string]$PreviewConnectionState = 'Success'
+)
 
 $ErrorActionPreference = 'Stop'
 $preview = -not [string]::IsNullOrWhiteSpace($PreviewOutputDirectory)
@@ -59,32 +63,36 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
   </Border>
   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="212"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Background="#2A3B4F"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="25,29">
-    <TextBlock Text="Todo listo, paso a paso" Foreground="White" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,28"/>
-    <TextBlock x:Name="Step0" Text="1   Preparar el equipo" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,24"/>
-    <TextBlock x:Name="Step1" Text="2   Negocio y Administrador" Foreground="#B9CADB" Margin="0,0,0,24"/>
-    <TextBlock x:Name="Step2" Text="3   Acceso y respaldos" Foreground="#B9CADB" Margin="0,0,0,24"/>
+    <TextBlock Text="Instala ControlPlus paso a paso" Foreground="White" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,28"/>
+    <TextBlock x:Name="Step0" Text="1   Requisitos del equipo" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,24"/>
+    <TextBlock x:Name="Step1" Text="2   Negocio y usuario" Foreground="#B9CADB" Margin="0,0,0,24"/>
+    <TextBlock x:Name="Step2" Text="3   Base de datos y copias" Foreground="#B9CADB" Margin="0,0,0,24"/>
     <TextBlock x:Name="Step3" Text="4   Revisar e instalar" Foreground="#B9CADB" Margin="0,0,0,40"/>
-    <Border BorderBrush="#52677F" BorderThickness="0,1,0,0" Padding="0,18,0,0"><TextBlock Text="Se crea un negocio vacío. Tus datos de otro equipo no se importan ni se reemplazan." Foreground="#D7E0EA" FontSize="13"/></Border>
+    <Border BorderBrush="#52677F" BorderThickness="0,1,0,0" Padding="0,18,0,0"><TextBlock Text="Crearás un negocio sin productos, clientes ni ventas. Para recuperar un historial, consulta la guía de recuperación." Foreground="#D7E0EA" FontSize="13"/></Border>
    </StackPanel></ScrollViewer></Border>
    <ScrollViewer x:Name="BodyScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <Grid Margin="34,28,34,20">
      <StackPanel x:Name="Page0">
       <TextBlock Text="Bienvenido a ControlPlus" Style="{StaticResource Heading}"/>
-      <TextBlock Text="Este asistente prepara el programa, crea tu primer Administrador y deja lista la caja. No necesitas escribir comandos." FontSize="16" Foreground="#526172" Margin="0,0,0,22"/>
+      <TextBlock Text="Este asistente instala el programa y configura tu negocio, la cuenta Administrador y la caja principal." FontSize="16" Foreground="#526172" Margin="0,0,0,22"/>
+      <Border Background="White" BorderBrush="#C7D0DA" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16"><StackPanel>
+       <TextBlock Text="¿Qué necesitas hacer?" FontWeight="SemiBold" Margin="0,0,0,10"/>
+       <RadioButton x:Name="NewInstallation" Content="Crear un negocio nuevo y vacío" IsChecked="True" GroupName="InstallerTask" Margin="0,0,0,10"/>
+       <RadioButton x:Name="RecoverInstallation" Content="Recuperar los datos desde una copia de respaldo" GroupName="InstallerTask"/>
+      </StackPanel></Border>
       <Border Background="White" BorderBrush="#C7D0DA" BorderThickness="1" CornerRadius="8" Padding="20"><StackPanel>
        <TextBlock Text="Antes de comenzar" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,16"/>
        <TextBlock x:Name="PgCheck" Text="Comprobando PostgreSQL 18…" Margin="0,0,0,12"/>
-       <TextBlock Text="•   Windows de 64 bits y permiso de Administrador." Margin="0,0,0,12"/>
-       <TextBlock Text="•   La carpeta del ZIP debe estar extraída por completo." Margin="0,0,0,12"/>
-       <TextBlock Text="•   PostgreSQL 18 se instala con sus opciones automáticamente si hace falta."/>
+       <TextBlock x:Name="EdgeCheck" Text="Comprobando Microsoft Edge…" Margin="0,0,0,12"/>
+       <TextBlock Text="•   Windows de 64 bits y permiso de Administrador de Windows." Margin="0,0,0,12"/>
+       <TextBlock Text="•   La carpeta del ZIP debe estar extraída por completo."/>
       </StackPanel></Border>
-      <TextBlock Text="El paquete incluye PostgreSQL 18 y sus herramientas. No necesitas instalarlo por separado ni seleccionar componentes." Foreground="#607285" Margin="0,18,0,0"/>
       <TextBlock x:Name="ExistingNotice" Foreground="#A83232" FontWeight="SemiBold" Margin="0,20,0,0"/>
-      <TextBlock Text="ControlPlus y su pantalla ya vienen compilados. La operación del negocio funciona localmente, incluso sin Internet." Foreground="#607285" Margin="0,22,0,0"/>
+      <TextBlock Text="El programa viene listo para instalar. El negocio funciona en este equipo, incluso sin Internet." Foreground="#607285" Margin="0,22,0,0"/>
      </StackPanel>
      <StackPanel x:Name="Page1" Visibility="Collapsed">
       <TextBlock Text="Tu negocio y tu primer acceso" Style="{StaticResource Heading}"/>
-      <TextBlock Text="Con esta cuenta administrarás ControlPlus. Después podrás crear los demás usuarios." Foreground="#526172" Margin="0,0,0,4"/>
+      <TextBlock Text="Con esta cuenta administrarás los usuarios y permisos de ControlPlus. Después podrás crear las demás cuentas." Foreground="#526172" Margin="0,0,0,4"/>
       <TextBlock Text="Nombre del negocio" Style="{StaticResource Label}"/><TextBox x:Name="Business" MaxLength="150"/>
       <TextBlock Text="NIT o documento  ·  opcional" Style="{StaticResource Label}"/><TextBox x:Name="Identification" MaxLength="30"/>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -92,23 +100,27 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
        <StackPanel Grid.Column="2"><TextBlock Text="Usuario para ingresar" Style="{StaticResource Label}"/><TextBox x:Name="AdminUser" Text="admin" MaxLength="50"/></StackPanel>
       </Grid>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <StackPanel><TextBlock Text="Contraseña  ·  4 números" Style="{StaticResource Label}"/><PasswordBox x:Name="AdminPassword" MaxLength="4"/></StackPanel>
-       <StackPanel Grid.Column="2"><TextBlock Text="Repite la contraseña" Style="{StaticResource Label}"/><PasswordBox x:Name="AdminConfirm" MaxLength="4"/></StackPanel>
+       <StackPanel><TextBlock Text="Contraseña de ingreso  ·  4 números" Style="{StaticResource Label}"/><PasswordBox x:Name="AdminPassword" MaxLength="4"/></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock Text="Confirma la contraseña de ingreso" Style="{StaticResource Label}"/><PasswordBox x:Name="AdminConfirm" MaxLength="4"/></StackPanel>
       </Grid>
       <TextBlock Text="Esta contraseña es para entrar a ControlPlus. No es la de PostgreSQL ni la de las copias de respaldo." Foreground="#607285" Margin="0,15,0,0"/>
      </StackPanel>
      <StackPanel x:Name="Page2" Visibility="Collapsed">
-      <TextBlock Text="Protege tu instalación" Style="{StaticResource Heading}"/>
-      <TextBlock Text="La base se creará en este equipo. Si ya existe una base de ControlPlus, el instalador se detendrá." Foreground="#526172"/>
-      <TextBlock x:Name="PgPasswordLabel" Text="Contraseña nueva de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgPassword" MaxLength="128"/>
-      <TextBlock x:Name="PgPasswordHelp" Text="Elige al menos 12 caracteres con mayúscula, minúscula y número. Puedes usar ! @ % _ + . -" Foreground="#607285" FontSize="12" Margin="0,6,0,0"/>
-      <StackPanel x:Name="PgConfirmationPanel"><TextBlock Text="Repite la contraseña de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgConfirm" MaxLength="128"/></StackPanel>
+      <TextBlock Text="Base de datos y copias de respaldo" Style="{StaticResource Heading}"/>
+      <TextBlock Text="Configura el acceso a PostgreSQL, que guarda los datos, y la contraseña que protege tus copias." Foreground="#526172"/>
+      <TextBlock x:Name="PgPasswordLabel" Text="Crea la contraseña de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgPassword" MaxLength="128"/>
+      <TextBlock x:Name="PgPasswordHelp" Text="Usa entre 12 y 128 caracteres, con mayúscula, minúscula y número. Puedes usar letras, números y ! @ % _ + . -" Foreground="#607285" FontSize="12" Margin="0,6,0,0"/>
+      <StackPanel x:Name="PgConfirmationPanel"><TextBlock Text="Confirma la contraseña de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PgConfirm" MaxLength="128"/></StackPanel>
+      <StackPanel x:Name="PgConnectionPanel" Visibility="Collapsed" Margin="0,12,0,0">
+       <Button x:Name="CheckPostgres" Content="Comprobar conexión" HorizontalAlignment="Left" Padding="14,9"/>
+       <TextBlock x:Name="PgConnectionStatus" Text="Escribe la contraseña actual y pulsa Comprobar conexión." Foreground="#607285" FontSize="12" Margin="0,7,0,0"/>
+      </StackPanel>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <StackPanel><TextBlock Text="Clave de los respaldos" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupPassword" MaxLength="128"/></StackPanel>
-       <StackPanel Grid.Column="2"><TextBlock Text="Repite la clave" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupConfirm" MaxLength="128"/></StackPanel>
+       <StackPanel><TextBlock Text="Contraseña de las copias" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupPassword" MaxLength="128"/></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock Text="Confirma la contraseña de las copias" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupConfirm" MaxLength="128"/></StackPanel>
       </Grid>
-      <TextBlock Text="Usa al menos 12 caracteres. Guárdala fuera del computador: permite recuperar tus copias cifradas." Foreground="#607285" FontSize="12" Margin="0,8,0,18"/>
-      <CheckBox x:Name="BackupsLater" Content="Elegir las carpetas de respaldo al terminar" IsChecked="True" Foreground="#243142" FontWeight="SemiBold"/>
+      <TextBlock Text="Usa al menos 12 caracteres y guarda esta contraseña fuera del computador. La necesitarás para recuperar las copias protegidas." Foreground="#607285" FontSize="12" Margin="0,8,0,18"/>
+      <CheckBox x:Name="BackupsLater" Content="Configurar las carpetas de respaldo después de instalar" IsChecked="True" Foreground="#243142" FontWeight="SemiBold"/>
       <StackPanel x:Name="BackupFolders" Visibility="Collapsed">
        <TextBlock Text="Copia local  ·  USB u otro disco" Style="{StaticResource Label}"/>
        <DockPanel><Button x:Name="BrowseLocal" DockPanel.Dock="Right" Content="Elegir" Padding="10,9" MinWidth="72" Margin="8,0,0,0"/><TextBox x:Name="LocalFolder" MaxLength="400"/></DockPanel>
@@ -125,7 +137,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
        <TextBlock Text="DATOS INICIALES" Foreground="#607285" FontWeight="Bold" FontSize="12"/><TextBlock Text="Sin productos, clientes ni ventas. Caja principal lista para abrir tu primer turno." FontSize="16" Margin="0,5,0,20"/>
        <TextBlock Text="RESPALDOS" Foreground="#607285" FontWeight="Bold" FontSize="12"/><TextBlock x:Name="SummaryBackups" FontSize="16" Margin="0,5,0,0"/>
       </StackPanel></Border>
-      <TextBlock Text="El proceso puede tardar unos minutos. Mantén esta ventana abierta. Las contraseñas no se muestran en el resumen ni se guardan en el ZIP." Foreground="#607285" Margin="0,20,0,0"/>
+      <TextBlock Text="La instalación puede tardar varios minutos. Mantén esta ventana abierta hasta que aparezca la confirmación." Foreground="#607285" Margin="0,20,0,0"/>
      </StackPanel>
      <StackPanel x:Name="Page4" Visibility="Collapsed">
       <TextBlock x:Name="ProgressHeading" Text="Estamos preparando ControlPlus" Style="{StaticResource Heading}"/>
@@ -149,8 +161,8 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
 $reader = New-Object Xml.XmlNodeReader($xaml)
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Close() }
 $names = @('Root','Logo','VersionText','BodyScroll','Page0','Page1','Page2','Page3','Page4','Step0','Step1','Step2','Step3',
-    'PgCheck','ExistingNotice','Business','Identification','AdminName','AdminUser','AdminPassword','AdminConfirm',
-    'PgPassword','PgPasswordLabel','PgPasswordHelp','PgConfirm','PgConfirmationPanel','BackupPassword','BackupConfirm','BackupsLater','BackupFolders','BrowseLocal','BrowseExternal','LocalFolder',
+    'PgCheck','EdgeCheck','ExistingNotice','NewInstallation','RecoverInstallation','Business','Identification','AdminName','AdminUser','AdminPassword','AdminConfirm',
+    'PgPassword','PgPasswordLabel','PgPasswordHelp','PgConfirm','PgConfirmationPanel','PgConnectionPanel','CheckPostgres','PgConnectionStatus','BackupPassword','BackupConfirm','BackupsLater','BackupFolders','BrowseLocal','BrowseExternal','LocalFolder',
     'ExternalFolder','SummaryBusiness','SummaryAdmin','SummaryBackups','ProgressHeading','ProgressMessage','Progress','ProgressSteps',
     'FinishMessage','OpenApplication','FormError','Back','Next')
 $ui = @{}
@@ -159,27 +171,65 @@ $logoPath = Join-Path $PSScriptRoot 'controlplus-logo.png'
 if (-not (Test-Path -LiteralPath $logoPath)) { $logoPath = Join-Path $PSScriptRoot '..\..\frontend\public\controlplus-logo.png' }
 if (Test-Path -LiteralPath $logoPath) { $ui.Logo.Source = New-Object Windows.Media.Imaging.BitmapImage([Uri](Resolve-Path -LiteralPath $logoPath).Path) }
 $script:page = 0; $script:busy = $false; $script:worker = $null; $script:lineTask = $null; $script:workerCompleted = $false
+$script:postgresCheckBusy = $false; $script:postgresAccessChecked = $false; $script:postgresCheckRevision = 0
+$script:postgresCheckAttemptRevision = -1; $script:postgresCheckWorker = $null; $script:postgresCheckLineTask = $null
+$script:postgresCheckErrorTask = $null; $script:postgresCheckResponseValid = $false; $script:postgresCheckProtocolInvalid = $false
+$script:postgresCheckErrorCode = ''; $script:postgresCheckDeadline = $null
 $script:canInstallHere = $true
+$script:canRecoverHere = Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Show-ControlPlusRecovery.ps1') -PathType Leaf
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
 . (Join-Path $PSScriptRoot 'Set-ControlPlusBrowser.ps1')
-$script:postgresPlan = 'Install'
-try {
-    if (-not $preview) { $script:postgresPlan = Get-ControlPlusPostgreSqlPlan; $null=Get-ControlPlusEdgePath }
+function Get-PostgresPreparationMessage([string]$Message) {
+    switch -Exact ($Message) {
+        'PostgreSQL 18 ya existe, pero su servicio está detenido. Solicite revisión antes de instalar.' { return 'PostgreSQL 18 está instalado, pero detenido. Inicia el servicio postgresql-x64-18 en Servicios de Windows y vuelve a abrir el asistente.' }
+        'PostgreSQL 18 ya existe, pero está incompleto. Solicite revisión antes de instalar.' { return 'La instalación de PostgreSQL 18 está incompleta. Pide al responsable técnico que repare sus herramientas antes de continuar.' }
+        'El servicio PostgreSQL 18 utiliza otra ubicación. Solicite revisión antes de instalar.' { return 'PostgreSQL 18 usa una carpeta diferente de la esperada. Solicita la revisión de su ubicación antes de instalar ControlPlus.' }
+        'Hay archivos o registro de PostgreSQL 18 de una preparación anterior. Se conservaron; solicite revisión.' { return 'Se encontró una preparación anterior de PostgreSQL 18. Conserva sus archivos y solicita revisión para completarla.' }
+        'El puerto 5432 está ocupado. No se instalará ni modificará PostgreSQL en este equipo.' { return 'El puerto 5432 ya está en uso. Pide al responsable técnico que identifique el servicio antes de continuar.' }
+        'Este equipo tiene otra instalación de PostgreSQL. Solicite revisión antes de instalar ControlPlus.' { return 'Se encontró otra instalación de PostgreSQL. Solicita la revisión de su versión y ubicación para usar PostgreSQL 18.' }
+        default { return 'No fue posible revisar PostgreSQL. Solicita la revisión de su instalación y vuelve a abrir el asistente.' }
+    }
+}
+function Set-InstallerPostgresMode {
     if ($script:postgresPlan -eq 'Existing') {
-        $ui.PgCheck.Text='✓   PostgreSQL 18 disponible. Se conserva su instalación.'
-        $ui.PgPasswordLabel.Text='Contraseña actual de PostgreSQL'
-        $ui.PgPasswordHelp.Text='La que elegiste al instalar PostgreSQL 18 en este equipo. No se cambiará.'
+        $ui.PgCheck.Text='✓   PostgreSQL 18 detectado. Se utilizará con su contraseña actual.'
+        $ui.PgPasswordLabel.Text='Contraseña actual del usuario postgres'
+        $ui.PgPasswordHelp.Text='Se usará para crear la base de ControlPlus. La contraseña de PostgreSQL conservará su valor actual.'
+        $ui.PgPassword.MaxLength=0
         $ui.PgConfirmationPanel.Visibility='Collapsed'
-    } else { $ui.PgCheck.Text='✓   PostgreSQL 18 incluido. Se instalará automáticamente.' }
+        $ui.PgConnectionPanel.Visibility='Visible'
+    }
+    else {
+        $ui.PgCheck.Text='✓   PostgreSQL 18 viene incluido y se configurará automáticamente.'
+        $ui.PgPasswordLabel.Text='Crea la contraseña de PostgreSQL'
+        $ui.PgPasswordHelp.Text='Usa entre 12 y 128 caracteres, con mayúscula, minúscula y número. Puedes usar letras, números y ! @ % _ + . -'
+        $ui.PgPassword.MaxLength=128
+        $ui.PgConfirmationPanel.Visibility='Visible'
+        $ui.PgConnectionPanel.Visibility='Collapsed'
+    }
     $ui.PgCheck.Foreground='#246B45'
-} catch { $ui.PgCheck.Text='Revisa PostgreSQL o Microsoft Edge antes de continuar. No se reemplazará una instalación anterior.'; $ui.PgCheck.Foreground='#A83232'; $script:canInstallHere=$false }
+}
+$script:postgresPlan = $(if ($preview) { $PreviewPostgresMode } else { 'Install' })
+try {
+    if (-not $preview) { $script:postgresPlan = Get-ControlPlusPostgreSqlPlan }
+    Set-InstallerPostgresMode
+}
+catch { $ui.PgCheck.Text=Get-PostgresPreparationMessage $_.Exception.Message; $ui.PgCheck.Foreground='#A83232'; $script:canInstallHere=$false }
+try {
+    if (-not $preview) { $null=Get-ControlPlusEdgePath }
+    $ui.EdgeCheck.Text='✓   Microsoft Edge disponible para abrir ControlPlus.'
+    $ui.EdgeCheck.Foreground='#246B45'
+}
+catch { $ui.EdgeCheck.Text='Microsoft Edge es necesario para abrir ControlPlus. Instálalo y vuelve a abrir el asistente.'; $ui.EdgeCheck.Foreground='#A83232'; $script:canInstallHere=$false }
 if (-not $preview) {
     if ((Get-Service -Name ControlPlus -ErrorAction SilentlyContinue) -or
         (Test-Path -LiteralPath (Join-Path $env:ProgramData 'ControlPlus\api-secrets.json')) -or
         (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'ControlPlus\api\ControlPlus.Api.exe'))) {
-        $ui.ExistingNotice.Text = 'Este equipo ya tiene ControlPlus. Para protegerlo, aquí no se realizará una instalación nueva.'
+        $ui.ExistingNotice.Text = 'ControlPlus ya está instalado en este equipo. Usa el procedimiento de actualización o recuperación correspondiente.'
         $script:canInstallHere = $false
+        $ui.NewInstallation.IsEnabled=$false
+        if ($script:canRecoverHere) { $ui.RecoverInstallation.IsChecked=$true; $ui.ExistingNotice.Text='ControlPlus ya está instalado. Puedes recuperar una copia desde este asistente; para actualizar, usa el procedimiento de actualización.' }
     }
     $manifestPath = Join-Path $PSScriptRoot 'manifest.json'
     if (-not (Test-Path -LiteralPath $manifestPath)) { $ui.ExistingNotice.Text = 'No se encontró el paquete completo. Extrae todo el ZIP y abre Instalar desde esa carpeta.'; $script:canInstallHere = $false }
@@ -192,10 +242,167 @@ if (-not $preview) {
             $ui.VersionText.Text = 'ControlPlus ' + $manifest.productVersion + ' · Windows 64 bits'
             $window.Title = 'Instalar ControlPlus ' + $manifest.productVersion
         }
-        catch { $ui.ExistingNotice.Text = 'No se pudo comprobar la versión del paquete.'; $script:canInstallHere = $false }
+        catch { $ui.ExistingNotice.Text = 'No fue posible verificar el paquete. Extrae nuevamente el ZIP completo de la entrega y abre Instalar.cmd.'; $script:canInstallHere = $false }
     }
 }
 $ui.Next.IsEnabled = $script:canInstallHere
+
+function Update-InstallerButtons {
+    $ui.Back.IsEnabled = -not ($script:busy -or $script:postgresCheckBusy)
+    $ui.CheckPostgres.IsEnabled = $script:canInstallHere -and -not ($script:busy -or $script:postgresCheckBusy)
+    $canContinue = $script:canInstallHere -and -not ($script:busy -or $script:postgresCheckBusy)
+    if ($script:page -eq 0 -and $ui.RecoverInstallation.IsChecked) { $canContinue=$script:canRecoverHere }
+    if ($script:page -eq 2 -and $script:postgresPlan -eq 'Existing') { $canContinue = $canContinue -and $script:postgresAccessChecked }
+    if ($script:page -eq 4) { $canContinue = -not $script:busy }
+    $ui.Next.IsEnabled = $canContinue
+    if ($script:page -eq 0) { $ui.Next.Content=$(if ($ui.RecoverInstallation.IsChecked) { 'Abrir recuperación' } else { 'Comenzar' }) }
+}
+
+function Reset-PostgresAccessCheck {
+    $script:postgresCheckRevision++
+    $script:postgresAccessChecked = $false
+    if ($script:postgresPlan -eq 'Existing') {
+        $ui.PgConnectionStatus.Foreground='#607285'
+        $ui.PgConnectionStatus.Text=$(if ($script:postgresCheckBusy) { 'La contraseña cambió. Al terminar, comprueba de nuevo la conexión.' } else { 'Escribe la contraseña actual y pulsa Comprobar conexión.' })
+    }
+    Update-InstallerButtons
+}
+
+function Get-PostgresConnectionMessage([string]$Code) {
+    switch -Exact ($Code) {
+        'POSTGRES_PASSWORD_REQUIRED' { return 'Escribe la contraseña actual del usuario postgres.' }
+        'POSTGRES_CHECK_REQUEST_INVALID' { return 'No se pudo enviar la comprobación. Vuelve a abrir Instalar.cmd desde el ZIP extraído.' }
+        'POSTGRES_CONNECTION_FAILED' { return 'No se pudo conectar. Comprueba la contraseña actual del usuario postgres y que PostgreSQL esté en ejecución.' }
+        'POSTGRES_VERSION_UNSUPPORTED' { return 'La conexión corresponde a otra versión. ControlPlus necesita PostgreSQL 18; solicita revisión antes de continuar.' }
+        'POSTGRES_ADMIN_REQUIRED' { return 'La cuenta postgres necesita permisos de administrador de PostgreSQL para preparar la base. Solicita ayuda al responsable técnico.' }
+        'POSTGRES_NOT_READY' { return 'PostgreSQL 18 no está disponible. Revisa su servicio y sus herramientas; después vuelve a abrir el instalador.' }
+        'POSTGRES_CHECK_TIMEOUT' { return 'La comprobación tardó demasiado. Revisa que PostgreSQL esté en ejecución y vuelve a comprobar la conexión.' }
+        default { return 'No se pudo confirmar el acceso. Repite Comprobar conexión y, si el problema continúa, solicita soporte.' }
+    }
+}
+
+function Receive-PostgresCheckEvent($Event) {
+    # Este canal solo admite el resultado de comprobar PostgreSQL. Nunca acepta un completed de instalación.
+    if ($Event.type -ceq 'postgres-checked' -and $Event.code -ceq 'POSTGRES_CONNECTION_OK' -and $Event.serverMajorVersion -eq 18) {
+        $script:postgresCheckResponseValid = $true
+    }
+    elseif ($Event.type -ceq 'error') {
+        $script:postgresCheckResponseValid = $false
+        $script:postgresCheckErrorCode = [string]$Event.code
+    }
+    else { $script:postgresCheckProtocolInvalid = $true }
+}
+
+function Complete-PostgresAccessCheck([int]$ExitCode) {
+    $currentAttempt = $script:postgresCheckAttemptRevision -eq $script:postgresCheckRevision
+    $script:postgresAccessChecked = $ExitCode -eq 0 -and $script:postgresCheckResponseValid -and
+        -not $script:postgresCheckProtocolInvalid -and $currentAttempt
+    $script:postgresCheckBusy = $false
+    $ui.CheckPostgres.Content='Comprobar conexión'
+    if (-not $currentAttempt) {
+        $ui.PgConnectionStatus.Text='Cambiaste la contraseña. Pulsa Comprobar conexión para verificarla.'
+        $ui.PgConnectionStatus.Foreground='#607285'
+    }
+    elseif ($script:postgresAccessChecked) {
+        $ui.PgConnectionStatus.Text='Acceso confirmado. Puedes continuar; la contraseña actual se conserva.'
+        $ui.PgConnectionStatus.Foreground='#246B45'
+        $ui.FormError.Text=''
+    }
+    else {
+        $ui.PgConnectionStatus.Text=Get-PostgresConnectionMessage $script:postgresCheckErrorCode
+        $ui.PgConnectionStatus.Foreground='#A83232'
+    }
+    Update-InstallerButtons
+}
+
+function Close-PostgresCheckProcess {
+    if ($script:postgresCheckWorker) {
+        try { if (-not $script:postgresCheckWorker.HasExited) { $script:postgresCheckWorker.Kill() } } catch { }
+        $script:postgresCheckWorker.Dispose()
+    }
+    # Solo se cierra el proceso de comprobación de lectura. El proceso de instalación es independiente.
+    $script:postgresCheckWorker=$null; $script:postgresCheckLineTask=$null; $script:postgresCheckErrorTask=$null
+    $script:postgresCheckTimer.Stop()
+}
+
+function Start-PostgresAccessCheck {
+    if ($preview -or $script:postgresPlan -ne 'Existing' -or $script:busy -or $script:postgresCheckBusy -or -not $script:canInstallHere) { return }
+    if ([string]::IsNullOrEmpty($ui.PgPassword.Password) -or $ui.PgPassword.Password.Contains([char]0)) {
+        $ui.PgConnectionStatus.Text=Get-PostgresConnectionMessage 'POSTGRES_PASSWORD_REQUIRED'
+        $ui.PgConnectionStatus.Foreground='#A83232'
+        $ui.PgPassword.Focus() | Out-Null
+        return
+    }
+    $checkRequest=$null; $requestBytes=$null
+    $script:postgresCheckAttemptRevision=$script:postgresCheckRevision
+    $script:postgresCheckResponseValid=$false; $script:postgresCheckProtocolInvalid=$false; $script:postgresCheckErrorCode=''
+    $script:postgresAccessChecked=$false
+    try {
+        $workerFile=Join-Path $PSScriptRoot 'Install-ControlPlus.Worker.ps1'
+        if (-not (Test-Path -LiteralPath $workerFile -PathType Leaf)) { throw 'Missing worker' }
+        $info=New-Object Diagnostics.ProcessStartInfo
+        $info.FileName=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $info.Arguments='-NoProfile -ExecutionPolicy Bypass -File "'+$workerFile+'" -PackageDirectory "'+$PSScriptRoot+'" -Operation check-postgres'
+        $info.WorkingDirectory=$PSScriptRoot; $info.UseShellExecute=$false; $info.CreateNoWindow=$true
+        $info.RedirectStandardInput=$true; $info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
+        $info.StandardOutputEncoding=New-Object Text.UTF8Encoding($false)
+        $script:postgresCheckWorker=New-Object Diagnostics.Process
+        $script:postgresCheckWorker.StartInfo=$info
+        if (-not $script:postgresCheckWorker.Start()) { throw 'Check process unavailable' }
+        $script:postgresCheckErrorTask=$script:postgresCheckWorker.StandardError.ReadToEndAsync()
+        $script:postgresCheckLineTask=$script:postgresCheckWorker.StandardOutput.ReadLineAsync()
+        $script:postgresCheckBusy=$true
+        $script:postgresCheckDeadline=(Get-Date).AddSeconds(45)
+        $checkRequest=@{ PostgresPassword=$ui.PgPassword.Password }
+        $requestBytes=[Text.Encoding]::UTF8.GetBytes(($checkRequest | ConvertTo-Json -Compress))
+        $script:postgresCheckWorker.StandardInput.BaseStream.Write($requestBytes,0,$requestBytes.Length)
+        $script:postgresCheckWorker.StandardInput.BaseStream.Flush()
+        $script:postgresCheckWorker.StandardInput.Close()
+        $ui.PgConnectionStatus.Text='Comprobando el acceso a PostgreSQL…'
+        $ui.PgConnectionStatus.Foreground='#607285'; $ui.CheckPostgres.Content='Comprobando…'; $ui.FormError.Text=''
+        Update-InstallerButtons
+        $script:postgresCheckTimer.Start()
+    }
+    catch {
+        $script:postgresCheckErrorCode='POSTGRES_CHECK_REQUEST_INVALID'
+        Complete-PostgresAccessCheck 1
+        Close-PostgresCheckProcess
+    }
+    finally {
+        if ($requestBytes) { [Array]::Clear($requestBytes,0,$requestBytes.Length) }
+        if ($checkRequest) { $checkRequest.Clear() }
+        $requestBytes=$null; $checkRequest=$null
+    }
+}
+
+$script:postgresCheckTimer=New-Object Windows.Threading.DispatcherTimer
+$script:postgresCheckTimer.Interval=[TimeSpan]::FromMilliseconds(150)
+$script:postgresCheckTimer.Add_Tick({
+    try {
+        $readCount=0
+        while ($script:postgresCheckLineTask -and $script:postgresCheckLineTask.IsCompleted -and $readCount -lt 50) {
+            $line=$script:postgresCheckLineTask.Result; $readCount++
+            if ($null -eq $line) { $script:postgresCheckLineTask=$null; break }
+            try { Receive-PostgresCheckEvent ($line | ConvertFrom-Json -ErrorAction Stop) }
+            catch { $script:postgresCheckProtocolInvalid=$true }
+            $script:postgresCheckLineTask=$script:postgresCheckWorker.StandardOutput.ReadLineAsync()
+        }
+        if ($script:postgresCheckWorker -and $script:postgresCheckWorker.HasExited -and -not $script:postgresCheckLineTask) {
+            Complete-PostgresAccessCheck $script:postgresCheckWorker.ExitCode
+            Close-PostgresCheckProcess
+        }
+        elseif ($script:postgresCheckDeadline -and (Get-Date) -gt $script:postgresCheckDeadline) {
+            $script:postgresCheckErrorCode='POSTGRES_CHECK_TIMEOUT'
+            Complete-PostgresAccessCheck 1
+            Close-PostgresCheckProcess
+        }
+    }
+    catch {
+        $script:postgresCheckErrorCode='POSTGRES_CHECK_REQUEST_INVALID'
+        Complete-PostgresAccessCheck 1
+        Close-PostgresCheckProcess
+    }
+})
 
 function Show-InstallerPage([int]$Page) {
     $script:page = $Page
@@ -207,8 +414,9 @@ function Show-InstallerPage([int]$Page) {
     if ($Page -eq 3) {
         $ui.SummaryBusiness.Text = $ui.Business.Text.Trim()
         $ui.SummaryAdmin.Text = $ui.AdminName.Text.Trim() + '  ·  usuario ' + $ui.AdminUser.Text.Trim()
-        $ui.SummaryBackups.Text = $(if ($ui.BackupsLater.IsChecked) { 'La clave queda lista. Elegirás las carpetas en Soporte y continuidad antes de comenzar a vender.' } else { 'Copia local y externa en las carpetas que elegiste.' })
+        $ui.SummaryBackups.Text = $(if ($ui.BackupsLater.IsChecked) { 'Elegirás y activarás las carpetas en Soporte y continuidad antes de comenzar a vender.' } else { 'Las copias local y externa usarán las carpetas que elegiste.' })
     }
+    Update-InstallerButtons
 }
 
 function Clear-InstallerSecrets {
@@ -221,23 +429,29 @@ function Test-InstallerForm([int]$Page) {
         if ([string]::IsNullOrWhiteSpace($ui.AdminName.Text)) { $ui.FormError.Text='Escribe el nombre del Administrador.'; $ui.AdminName.Focus() | Out-Null; return $false }
         if ($ui.AdminUser.Text.Trim() -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$') { $ui.FormError.Text='El usuario debe tener de 3 a 50 letras, números, punto, guion o guion bajo.'; $ui.AdminUser.Focus() | Out-Null; return $false }
         if ($ui.AdminPassword.Password -notmatch '^[0-9]{4}$') { $ui.FormError.Text='La contraseña de ControlPlus debe tener 4 números.'; $ui.AdminPassword.Focus() | Out-Null; return $false }
-        if ($ui.AdminPassword.Password -cne $ui.AdminConfirm.Password) { $ui.FormError.Text='Las contraseñas del Administrador no coinciden.'; $ui.AdminConfirm.Focus() | Out-Null; return $false }
+        if ($ui.AdminPassword.Password -cne $ui.AdminConfirm.Password) { $ui.FormError.Text='La confirmación de la contraseña de ingreso no coincide. Escríbela de nuevo.'; $ui.AdminConfirm.Focus() | Out-Null; return $false }
     }
     if ($Page -eq 2) {
-        if ([string]::IsNullOrWhiteSpace($ui.PgPassword.Password)) { $ui.FormError.Text='Escribe la contraseña de PostgreSQL de este equipo.'; $ui.PgPassword.Focus() | Out-Null; return $false }
+        if ([string]::IsNullOrEmpty($ui.PgPassword.Password)) { $ui.FormError.Text=$(if ($script:postgresPlan -eq 'Existing') { 'Escribe la contraseña actual del usuario postgres.' } else { 'Crea y confirma la contraseña de PostgreSQL.' }); $ui.PgPassword.Focus() | Out-Null; return $false }
         if ($script:postgresPlan -eq 'Install') {
             try { Assert-ControlPlusPostgreSqlPassword $ui.PgPassword.Password $ui.PgConfirm.Password }
-            catch { $ui.FormError.Text='Revisa la contraseña de PostgreSQL: al menos 12 caracteres, mayúscula, minúscula, número y ambas iguales.'; $ui.PgPassword.Focus() | Out-Null; return $false }
+            catch { $ui.FormError.Text='La contraseña nueva de PostgreSQL requiere 12 a 128 caracteres permitidos, mayúscula, minúscula, número y confirmación igual.'; $ui.PgPassword.Focus() | Out-Null; return $false }
         }
-        if ($ui.BackupPassword.Password.Length -lt 12) { $ui.FormError.Text='La clave de respaldos debe tener al menos 12 caracteres.'; $ui.BackupPassword.Focus() | Out-Null; return $false }
-        if ($ui.BackupPassword.Password -cne $ui.BackupConfirm.Password) { $ui.FormError.Text='Las claves de respaldos no coinciden.'; $ui.BackupConfirm.Focus() | Out-Null; return $false }
-        if (-not $ui.BackupsLater.IsChecked -and ([string]::IsNullOrWhiteSpace($ui.LocalFolder.Text) -or [string]::IsNullOrWhiteSpace($ui.ExternalFolder.Text))) { $ui.FormError.Text='Elige ambas carpetas o deja su configuración para después.'; return $false }
+        if ($script:postgresPlan -eq 'Existing' -and (-not $script:postgresAccessChecked -or $script:postgresCheckBusy)) { $ui.FormError.Text='Pulsa Comprobar conexión y espera la confirmación de acceso para continuar.'; $ui.CheckPostgres.Focus() | Out-Null; return $false }
+        if ($ui.BackupPassword.Password.Length -lt 12) { $ui.FormError.Text='La contraseña de las copias debe tener al menos 12 caracteres.'; $ui.BackupPassword.Focus() | Out-Null; return $false }
+        if ($ui.BackupPassword.Password -cne $ui.BackupConfirm.Password) { $ui.FormError.Text='La confirmación de la contraseña de las copias no coincide. Escríbela de nuevo.'; $ui.BackupConfirm.Focus() | Out-Null; return $false }
+        if (-not $ui.BackupsLater.IsChecked -and ([string]::IsNullOrWhiteSpace($ui.LocalFolder.Text) -or [string]::IsNullOrWhiteSpace($ui.ExternalFolder.Text))) { $ui.FormError.Text='Elige las dos carpetas o marca Configurar las carpetas de respaldo después de instalar.'; return $false }
     }
     return $true
 }
 
 function Start-InstallerWorker {
-    if ($preview -or -not $script:canInstallHere) { return }
+    if ($preview -or -not $script:canInstallHere -or $script:busy -or $script:postgresCheckBusy) { return }
+    if ($script:postgresPlan -eq 'Existing' -and -not $script:postgresAccessChecked) {
+        Show-InstallerPage 2
+        $ui.FormError.Text='Comprueba la conexión a PostgreSQL con la contraseña actual antes de instalar.'
+        return
+    }
     $request = @{
         EstablishmentName=$ui.Business.Text.Trim(); Identification=$ui.Identification.Text.Trim()
         AdminUserName=$ui.AdminUser.Text.Trim(); AdminDisplayName=$ui.AdminName.Text.Trim()
@@ -288,12 +502,12 @@ $script:timer.Add_Tick({
                 }
                 elseif ($event.type -eq 'completed') {
                     $script:workerCompleted=$true; $ui.Progress.Value=100
-                    $ui.ProgressHeading.Text='ControlPlus está instalado'; $ui.ProgressMessage.Text='El programa, el Administrador y la caja están listos.'
+                    $ui.ProgressHeading.Text='ControlPlus está instalado'; $ui.ProgressMessage.Text='El negocio, la cuenta Administrador y la caja principal están listos.'
                     $ui.FinishMessage.Foreground='#246B45'
-                    $ui.FinishMessage.Text=$(if ($ui.BackupsLater.IsChecked) { 'Antes de vender, elige tus carpetas y activa las copias en Soporte y continuidad.' } else { 'Revisa la impresora y comprueba tu primera copia de respaldo.' })
+                    $ui.FinishMessage.Text=$(if ($ui.BackupsLater.IsChecked) { 'Antes de vender, abre Soporte y continuidad, elige las carpetas y activa las copias de respaldo.' } else { 'Antes de vender, configura la impresora y comprueba tu primera copia de respaldo.' })
                     $ui.OpenApplication.Visibility='Visible'
                 }
-                elseif ($event.type -eq 'error') { $ui.FinishMessage.Foreground='#A83232'; $ui.FinishMessage.Text=[string]$event.message }
+                elseif ($event.type -eq 'error') { $ui.FinishMessage.Foreground='#A83232'; $ui.FinishMessage.Text=$(if ([string]$event.code -like 'POSTGRES_*') { Get-PostgresConnectionMessage ([string]$event.code) } else { [string]$event.message }) }
             } catch { }
             $script:lineTask=$script:worker.StandardOutput.ReadLineAsync()
         }
@@ -301,20 +515,36 @@ $script:timer.Add_Tick({
             $script:timer.Stop(); $script:busy=$false; $ui.Next.IsEnabled=$true
             if (-not $script:workerCompleted) {
                 $ui.ProgressHeading.Text='La instalación no terminó'
-                $ui.ProgressMessage.Text='Se detuvo la preparación. No se reemplazó una instalación existente.'
-                if ([string]::IsNullOrWhiteSpace($ui.FinishMessage.Text)) { $ui.FinishMessage.Text='Revisa los requisitos y solicita soporte con el paso indicado. Conserva los archivos de una instalación incompleta.'; $ui.FinishMessage.Foreground='#A83232' }
+                $ui.ProgressMessage.Text='Revisa el mensaje del paso que no se pudo completar.'
+                if ([string]::IsNullOrWhiteSpace($ui.FinishMessage.Text)) { $ui.FinishMessage.Text='Conserva los archivos y solicita soporte antes de volver a instalar.'; $ui.FinishMessage.Foreground='#A83232' }
             }
         }
     }
-    catch { $script:timer.Stop(); $script:busy=$false; $ui.Next.IsEnabled=$true; $ui.FinishMessage.Text='No se pudo leer el resultado del instalador. Conserva esta instalación y solicita soporte.'; $ui.FinishMessage.Foreground='#A83232' }
+    catch { $script:timer.Stop(); $script:busy=$false; $ui.Next.IsEnabled=$true; $ui.FinishMessage.Text='No pudimos confirmar el resultado. Conserva esta ventana y solicita soporte para revisar la instalación.'; $ui.FinishMessage.Foreground='#A83232' }
 })
 $ui.Next.Add_Click({
+    if ($script:postgresCheckBusy) { return }
+    if ($script:page -eq 0 -and $ui.RecoverInstallation.IsChecked) {
+        if ($preview -or -not $script:canRecoverHere) { return }
+        try {
+            $recoveryFile=Join-Path $PSScriptRoot 'Show-ControlPlusRecovery.ps1'
+            $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+            Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "'+$recoveryFile+'"') -ErrorAction Stop | Out-Null
+            $window.Close()
+        }
+        catch { $ui.FormError.Text='No fue posible abrir la recuperación. Extrae de nuevo el paquete completo y abre Recuperar.cmd.' }
+        return
+    }
     if ($script:page -eq 4) { if (-not $script:busy) { $window.Close() }; return }
     if (-not (Test-InstallerForm $script:page)) { return }
     if ($script:page -eq 3) { Start-InstallerWorker; return }
     Show-InstallerPage ($script:page+1)
 })
-$ui.Back.Add_Click({ if (-not $script:busy -and $script:page -gt 0) { Show-InstallerPage ($script:page-1) } })
+$ui.Back.Add_Click({ if (-not $script:busy -and -not $script:postgresCheckBusy -and $script:page -gt 0) { Show-InstallerPage ($script:page-1) } })
+$ui.CheckPostgres.Add_Click({ Start-PostgresAccessCheck })
+$ui.PgPassword.Add_PasswordChanged({ Reset-PostgresAccessCheck })
+$ui.NewInstallation.Add_Checked({ Update-InstallerButtons })
+$ui.RecoverInstallation.Add_Checked({ Update-InstallerButtons })
 $ui.BackupsLater.Add_Click({ $ui.BackupFolders.Visibility=$(if ($ui.BackupsLater.IsChecked) { 'Collapsed' } else { 'Visible' }) })
 function Select-InstallerFolder($Field) {
     $dialog=New-Object Windows.Forms.FolderBrowserDialog
@@ -326,7 +556,8 @@ $ui.BrowseExternal.Add_Click({ Select-InstallerFolder $ui.ExternalFolder })
 $ui.OpenApplication.Add_Click({ Open-ControlPlusBrowser })
 $window.Add_Closing({ param($sender,$eventArgs)
     if ($script:busy) { $eventArgs.Cancel=$true; [Windows.MessageBox]::Show('Espera a que termine la preparación. No cierres el instalador mientras está trabajando.', 'ControlPlus') | Out-Null }
-    else { Clear-InstallerSecrets; $script:timer.Stop(); if ($script:worker) { $script:worker.Dispose() } }
+    elseif ($script:postgresCheckBusy) { $eventArgs.Cancel=$true; [Windows.MessageBox]::Show('Espera a que termine la comprobación de PostgreSQL antes de cerrar.', 'ControlPlus') | Out-Null }
+    else { Clear-InstallerSecrets; $script:timer.Stop(); Close-PostgresCheckProcess; if ($script:worker) { $script:worker.Dispose() } }
 })
 
 if ($preview) {
@@ -345,6 +576,17 @@ if ($preview) {
     $ui.Business.Text='Mi tienda'; $ui.AdminName.Text='Administrador de la tienda'
     $ui.AdminPassword.Password='8173'; $ui.AdminConfirm.Password='8173'
     $ui.PgPassword.Password='VistaPrevia2026'; $ui.PgConfirm.Password='VistaPrevia2026'; $ui.BackupPassword.Password='ClaveSoloDeVistaPrevia'; $ui.BackupConfirm.Password='ClaveSoloDeVistaPrevia'
+    if ($script:postgresPlan -eq 'Existing') {
+        $script:postgresCheckAttemptRevision=$script:postgresCheckRevision
+        if ($PreviewConnectionState -eq 'Success') {
+            $script:postgresCheckResponseValid=$true
+            Complete-PostgresAccessCheck 0
+        }
+        elseif ($PreviewConnectionState -eq 'Failure') {
+            $script:postgresCheckErrorCode='POSTGRES_CONNECTION_FAILED'
+            Complete-PostgresAccessCheck 1
+        }
+    }
     for ($previewPage=0; $previewPage -lt 4; $previewPage++) {
         Show-InstallerPage $previewPage
         $ui.Root.Width=980; $ui.Root.Height=740
@@ -365,4 +607,5 @@ $window.MinWidth = [Math]::Min(680,$workArea.Width)
 $window.MinHeight = [Math]::Min(500,$workArea.Height)
 $window.Width = [Math]::Min(980,$workArea.Width)
 $window.Height = [Math]::Min(780,$workArea.Height)
+Update-InstallerButtons
 [void]$window.ShowDialog()

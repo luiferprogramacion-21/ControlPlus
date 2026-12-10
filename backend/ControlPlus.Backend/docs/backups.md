@@ -2,6 +2,8 @@
 
 > **Estado vigente (21 de noviembre de 2026):** todo está en marcha. Los respaldos automáticos, la copia externa cifrada en OneDrive, la prueba de restauración y la restauración de emergencia real (16 de noviembre) funcionan. La **copia local en USB** quedó configurada y verificada el 20 de noviembre de 2026. Las notas de «pendiente» de abajo son históricas.
 
+> **Ampliación 1.1.0 (9 de diciembre de 2026):** el paquete y Soporte y continuidad incluyen una herramienta gráfica de recuperación real. Funciona en la instalación existente y en otro computador, prepara la copia en una base separada, exige confirmación explícita y conserva la base anterior. No sustituye «Probar restauración», que sigue siendo una prueba sin reemplazo.
+
 
 ## Decisiones (15 de noviembre de 2026)
 
@@ -63,7 +65,28 @@ Verificación sin base de datos: frontend 565/565 y `ngc` con salida 0; API sin 
 
 Prueba real en el equipo de la tienda (15 de noviembre de 2026): tras repetir la preparación con `-KeepPassphrase` y reiniciar la API, el Administrador probó la copia externa cifrada de las 20:47 desde la pantalla: «Prueba correcta», RTO observado 1 minuto y próxima prueba el 14/02/2027. Queda acreditado que la copia de OneDrive se descifra con la contraseña guardada y se restaura completa. Una copia de las 20:17 figura «No disponible» porque su archivo ya no está en la carpeta; la pantalla lo informa y no permite probarla.
 
-## Restauración de emergencia (base real)
+## Recuperación guiada 1.1.0 (base real)
+
+El Administrador descarga **Herramienta de recuperación** desde Soporte y continuidad o usa `Recuperar.cmd` del
+paquete completo. El ZIP descargado usa una lista cerrada de scripts, SQL, logo y auxiliares; no incluye copias,
+datos, contraseñas ni `api-secrets.json`.
+
+1. Comprueba PostgreSQL 18 y privilegio de superusuario usando solo la base `postgres`. Una contraseña existente
+   se conserva exactamente y no tiene que cumplir la regla de una contraseña nueva.
+2. Descifra la copia `.dump.cpbk` por entrada estándar cuando corresponde, valida `pg_restore --list` y restaura
+   en `controlplus_recuperando_<id>`. La base activa todavía no cambia.
+3. Exige exactamente las 39 migraciones publicadas, repone privilegios, invalida sesiones recuperadas, verifica un
+   Administrador activo y muestra establecimiento, productos, ventas y última venta.
+4. Solo después de escribir `RESTAURAR` y marcar la responsabilidad detiene ControlPlus, crea un `pg_dump` de
+   seguridad, conserva la base actual como `controlplus_anterior_<fecha>` e intercambia nombres en una transacción.
+5. Inicia el servicio y comprueba `/api/health` y `/api/health/database`, además de la versión. Si falla después del
+   intercambio intenta el rollback; una falla del rollback se informa de forma distinta y requiere soporte.
+
+En otro computador, si PostgreSQL 18 falta se instala desde el paquete verificado; se crean roles y configuración
+privada nuevos. `api-secrets.json` del equipo anterior es opcional para conservar ajustes compatibles y nunca se
+incluye en la entrega. La preparación vence después de 24 horas y se puede descartar antes de aplicarla.
+
+## Restauración de emergencia anterior (base real)
 
 Solo cuando la base `controlplus` se dañó o se perdieron datos y el responsable decidió volver a una copia. **Todo lo registrado después de esa copia se pierde** (con respaldos cada 30 minutos, a lo sumo lo ocurrido desde el último). Antes de empezar, pruebe la copia elegida con «Probar restauración».
 
@@ -106,7 +129,9 @@ Primer simulacro real (27/11/2026), ejecutado por el operador: `RECOVERY_DRILL_O
 
 ### Equipo nuevo
 
-En un PostgreSQL recién instalado faltan los roles, que no viajan en las copias. Antes de restaurar, cree `controlplus_app` como `postgres` con la contraseña que tiene la conexión de la API (`CREATE ROLE controlplus_app LOGIN PASSWORD '...';`). Después de restaurar, repita la preparación de respaldos (`Initialize-Backups.ps1 -KeepPassphrase` si conserva la contraseña de cifrado) y la instalación del servicio.
+Use la recuperación guiada 1.1.0 desde el paquete completo: instala PostgreSQL 18 si falta, crea los roles con
+contraseñas locales nuevas, restaura la copia y deja el servicio instalado. El procedimiento manual siguiente se
+conserva solo para soporte técnico de versiones anteriores; no hace falta crear roles a mano con la herramienta 1.1.0.
 
 ### Verificación
 

@@ -78,6 +78,7 @@ export class SupportApi {
   status(): Promise<BackupStatus> { return firstValueFrom(this.http.get<BackupStatus>('/api/backups/status')); }
   run(): Promise<unknown> { return firstValueFrom(this.http.post('/api/backups/run', null)); }
   restoreOverview(): Promise<RestoreOverview> { return firstValueFrom(this.http.get<RestoreOverview>('/api/backups/restore')); }
+  recoveryTool(): Promise<Blob> { return firstValueFrom(this.http.get('/api/backups/recovery-tool', { responseType: 'blob' })); }
   /** Restores the copy into a temporary database that is dropped afterwards; the real database is never touched. */
   /** Metas de respaldo y recuperación (decisión del usuario del 27/11/2026); devuelve la vista actualizada. */
   updateRestoreGoals(goals: { rpoMinutes: number; rtoMinutes: number; restoreTestDays: number; expectedVersion: number }): Promise<RestoreOverview> {

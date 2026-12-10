@@ -1,8 +1,8 @@
 <section class="support-page" aria-labelledby="restore-title">
   <div class="support-heading">
     <div>
-      <h2 id="restore-title">Comprobar que los respaldos sirven</h2>
-      <p>Solo administrador · La prueba no toca tus datos reales. <a routerLink="/operacion/soporte">Volver a Soporte</a></p>
+      <h2 id="restore-title">Respaldos y recuperación</h2>
+      <p>Solo Administrador · Prueba una copia o prepara la recuperación real. <a routerLink="/operacion/soporte">Volver a Soporte</a></p>
     </div>
     @if (overview()) { <button class="button button--secondary" type="button" (click)="startGoals()">Cambiar metas</button> }
   </div>
@@ -70,9 +70,13 @@
     </div>
 
     <section class="support-panel restore-real" aria-labelledby="restore-real-title">
-      <h3 id="restore-real-title">¿Y si de verdad se perdió la información?</h3>
-      <p>Recuperar los datos reales reemplaza lo que hay en el equipo, por eso no se hace con un botón: hay que detener ControlPlus y seguir el procedimiento de emergencia con ayuda de soporte. Antes de empezar, el sistema guarda una copia de lo que había.</p>
-      <button class="button button--secondary restore-choice" type="button" disabled title="Se hace con el procedimiento de emergencia, con ayuda de soporte.">Restaurar operación</button>
+      <h3 id="restore-real-title">Recuperar los datos de la tienda</h3>
+      <p>La herramienta de recuperación comprueba el archivo y muestra un resumen antes de sustituir los datos. Las operaciones posteriores a la copia elegida no estarán en ella. Finaliza el trabajo de todos los usuarios antes de confirmar.</p>
+      <button class="button button--secondary restore-choice" type="button" (click)="downloadRecovery()" [disabled]="downloadingRecovery()">{{ downloadingRecovery() ? 'Preparando herramienta…' : 'Restaurar operación' }}</button>
+      @if (recoveryInstructions()) {
+        <div class="notice notice--info" role="status"><strong>Herramienta descargada.</strong><span>Extrae todo el ZIP, abre Recuperar.cmd y acepta el permiso de Administrador de Windows. Selecciona tu copia, comprueba el resumen y escribe RESTAURAR solo cuando decidas continuar.</span></div>
+      }
+      <p class="restore-note">Necesitas la contraseña actual de PostgreSQL y, si la copia está protegida, la contraseña de respaldo. También puedes usar Recuperar.cmd del paquete de instalación si ControlPlus no abre.</p>
       <p class="restore-note" role="note">Restaurar la operación exige confirmación, verificación y registro de auditoría.</p>
       <p class="restore-note" role="note">Para comprobar que las copias sirven si el computador se pierde, haz el <strong>simulacro de recuperación</strong> con la copia de la nube y la contraseña anotada (manual de uso, 4.11).</p>
     </section>

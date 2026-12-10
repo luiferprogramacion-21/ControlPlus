@@ -6,8 +6,9 @@ import { toastSignal } from '../../core/toast';
 import { groupedNumber, NumberInput } from '../../shared/number-input';
 import { FormsModule } from '@angular/forms';
 import { WindowSheet } from '../../shared/window-sheet';
+import { SYSTEM_VERSION } from '../../core/system-version';
 
-/** Restauración y continuidad (maqueta 22c). Only the restore test is available; the real restore is a separate procedure. */
+/** La prueba usa una base temporal; la recuperación real abre la herramienta local de Windows. */
 @Component({
   selector: 'cp-restore',
   imports: [RouterLink, FormsModule, NumberInput, WindowSheet],
@@ -21,6 +22,8 @@ export class Restore implements OnInit {
   readonly selectedId = signal<string | null>(null);
   readonly loading = signal(false);
   readonly testing = signal(false);
+  readonly downloadingRecovery = signal(false);
+  readonly recoveryInstructions = signal(false);
   readonly error = toastSignal('error');
   readonly result = signal<RestoreTest | null>(null);
   readonly selected = computed(() => this.overview()?.copies.find(x => x.copyId === this.selectedId()) ?? null);
@@ -51,6 +54,22 @@ export class Restore implements OnInit {
     finally { this.savingGoals.set(false); }
   }
   readonly notice = toastSignal('success');
+
+  async downloadRecovery(): Promise<void> {
+    if (this.downloadingRecovery()) return;
+    this.downloadingRecovery.set(true); this.error.set('');
+    try {
+      const tool = await this.api.recoveryTool();
+      const url = URL.createObjectURL(tool);
+      try {
+        const link = document.createElement('a');
+        link.href = url; link.download = `ControlPlus-Recuperacion-${SYSTEM_VERSION}.zip`;
+        document.body.appendChild(link); link.click(); link.remove();
+        this.recoveryInstructions.set(true);
+      } finally { URL.revokeObjectURL(url); }
+    } catch (e) { this.error.set(errorText(e)); }
+    finally { this.downloadingRecovery.set(false); }
+  }
 
   async load(): Promise<void> {
     this.loading.set(true); this.error.set('');

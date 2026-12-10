@@ -136,6 +136,71 @@ function Assert-ControlPlusInstallerTempPath {
     return $full
 }
 
+function Assert-ControlPlusExistingPostgreSqlPassword {
+    param([AllowNull()][AllowEmptyString()][string]$Password)
+    # La clave ya pertenece a otro servidor: no recortarla ni imponerle la regla de una clave nueva.
+    if ([string]::IsNullOrEmpty($Password) -or $Password -match '\x00') { throw 'POSTGRES_PASSWORD_REQUIRED' }
+}
+
+function Get-ControlPlusPostgreSqlCheckFailure {
+    param([string]$Code)
+    $messages = @{
+        POSTGRES_PASSWORD_REQUIRED = 'Escribe la contraseña actual del usuario postgres. No crees una contraseña nueva.'
+        POSTGRES_CHECK_REQUEST_INVALID = 'Los datos de la comprobación no son válidos. Cierra y vuelve a abrir el instalador.'
+        POSTGRES_CONNECTION_FAILED = 'No se pudo comprobar el acceso a PostgreSQL. Revisa la contraseña actual del usuario postgres y que el servicio esté iniciado.'
+        POSTGRES_VERSION_UNSUPPORTED = 'Se necesita PostgreSQL 18. Revisa la versión del servidor antes de continuar.'
+        POSTGRES_ADMIN_REQUIRED = 'La cuenta postgres necesita permisos de administrador de PostgreSQL (superusuario) para preparar ControlPlus.'
+        POSTGRES_NOT_READY = 'PostgreSQL 18 no está listo. Revisa que su servicio esté iniciado y que sus herramientas estén completas.'
+        POSTGRES_TEST_CONTEXT_INVALID = 'La comprobación de prueba necesita una carpeta temporal y un puerto aislado.'
+        POSTGRES_PACKAGE_INVALID = 'No se pudo comprobar el paquete. Extrae de nuevo el ZIP completo de ControlPlus y vuelve a abrir Instalar.'
+    }
+    if ($messages.ContainsKey($Code)) { return @{ code = $Code; message = $messages[$Code] } }
+    return $null
+}
+
+function Test-ControlPlusPostgreSqlConnection {
+    [CmdletBinding()]
+    param([AllowNull()][AllowEmptyString()][string]$Password, [hashtable]$TestContext)
+    Assert-ControlPlusExistingPostgreSqlPassword $Password
+    $testMode = $null -ne $TestContext
+    $context = @{ PgBinDirectory = 'C:\Program Files\PostgreSQL\18\bin'; PgPort = 5432 }
+    $expectedData = $null
+    if ($testMode) {
+        foreach ($key in @('PgBinDirectory','PgPort','PgDataDirectory')) {
+            if (-not $TestContext.ContainsKey($key)) { throw 'POSTGRES_TEST_CONTEXT_INVALID' }
+        }
+        $port = 0
+        if (-not [int]::TryParse([string]$TestContext.PgPort, [ref]$port) -or $port -lt 1024 -or
+            $port -gt 65535 -or $port -in @(5432,5000)) { throw 'POSTGRES_TEST_CONTEXT_INVALID' }
+        try {
+            $context.PgBinDirectory = Assert-ControlPlusInstallerPlainPath ([string]$TestContext.PgBinDirectory)
+            $expectedData = Assert-ControlPlusInstallerTempPath ([string]$TestContext.PgDataDirectory)
+        }
+        catch { throw 'POSTGRES_TEST_CONTEXT_INVALID' }
+        $context.PgPort = $port
+    }
+    else {
+        # El trabajador carga el helper de dependencias; cargar Core por sí solo no descubre servicios.
+        try { if ((Get-ControlPlusPostgreSqlPlan) -cne 'Existing') { throw 'POSTGRES_NOT_READY' } }
+        catch { throw 'POSTGRES_NOT_READY' }
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $context.PgBinDirectory 'psql.exe') -PathType Leaf)) { throw 'POSTGRES_NOT_READY' }
+    # Solo GUC de la conexión a postgres. No se consulta la base ni los roles de ControlPlus y no hay DDL.
+    $sql = "SHOW server_version_num;`nSHOW is_superuser;"
+    if ($testMode) { $sql += "`nSHOW data_directory;" }
+    $output = Invoke-ControlPlusInstallerSql $context 'postgres' $sql $Password 'POSTGRES_CONNECTION_FAILED' -TimeoutSeconds 15
+    $rows = @($output -split '\r?\n' | Where-Object { $_.Trim() -ne '' })
+    $expectedRows = if ($testMode) { 3 } else { 2 }
+    if ($rows.Count -ne $expectedRows -or $rows[0] -notmatch '^18[0-9]{4}$') { throw 'POSTGRES_VERSION_UNSUPPORTED' }
+    if ($rows[1] -cne 'on') { throw 'POSTGRES_ADMIN_REQUIRED' }
+    if ($testMode) {
+        try { $actualData = Assert-ControlPlusInstallerTempPath $rows[2] }
+        catch { throw 'POSTGRES_TEST_CONTEXT_INVALID' }
+        if ($actualData -ine $expectedData) { throw 'POSTGRES_TEST_CONTEXT_INVALID' }
+    }
+    return @{ Code = 'POSTGRES_CONNECTION_OK'; Message = 'Acceso a PostgreSQL confirmado. Se conservará la contraseña actual.'; ServerMajorVersion = 18 }
+}
+
 function Assert-ControlPlusInstallerRequest {
     param([hashtable]$Request)
     $required = @('EstablishmentName', 'AdminUserName', 'AdminDisplayName', 'AdminPassword',
@@ -156,9 +221,7 @@ function Assert-ControlPlusInstallerRequest {
         [string]$Request.AdminPassword -cne [string]$Request.AdminPasswordConfirmation) {
         throw 'La contraseña del Administrador debe tener cuatro números y coincidir con su confirmación.'
     }
-    if ([string]::IsNullOrWhiteSpace([string]$Request.PostgresPassword) -or [string]$Request.PostgresPassword -match '\x00') {
-        throw 'Escriba la contraseña de PostgreSQL.'
-    }
+    Assert-ControlPlusExistingPostgreSqlPassword ([string]$Request.PostgresPassword)
     if ($Request.ConfigureBackupsLater -isnot [bool]) { throw 'La opción de configurar respaldos después no es válida.' }
     if (([string]$Request.BackupPassphrase).Length -lt 12 -or [string]$Request.BackupPassphrase -match '[\x00-\x1f]' -or
         [string]$Request.BackupPassphrase -cne [string]$Request.BackupPassphraseConfirmation) {
@@ -227,13 +290,50 @@ function Read-ControlPlusInstallerManifest {
     return $manifest
 }
 
+function Invoke-ControlPlusInstallerPgProcess {
+    param([string]$FilePath, [string[]]$Arguments, [string]$Password,
+        [AllowEmptyString()][string]$InputText = '', [int]$TimeoutSeconds = 180,
+        [string]$FailureMessage = 'No se pudo completar la operación con PostgreSQL.')
+    # libpq en Windows puede convertir PGPASSWORD a la página de códigos local. El archivo UTF-8
+    # conserva claves existentes con tildes y símbolos; nunca se transportan como argumentos.
+    $privateRoot = Join-Path ([IO.Path]::GetTempPath()) ('ControlPlus-PgPass-' + [guid]::NewGuid().ToString('N'))
+    $passFile = Join-Path $privateRoot 'pgpass.conf'
+    try {
+        $acl = New-Object Security.AccessControl.DirectorySecurity
+        $acl.SetAccessRuleProtection($true,$false)
+        $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+        foreach ($sidText in @('S-1-5-18','S-1-5-32-544',$currentSid) | Select-Object -Unique) {
+            $sid = New-Object Security.Principal.SecurityIdentifier($sidText)
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')))
+        }
+        [void][IO.Directory]::CreateDirectory($privateRoot,$acl)
+        $environment = @{ PGCLIENTENCODING='UTF8'; PGCONNECT_TIMEOUT='5' }
+        if ($Password -match '[\r\n]') { $environment.PGPASSWORD = $Password }
+        else {
+            $escaped = $Password.Replace('\','\\').Replace(':','\:')
+            [IO.File]::WriteAllText($passFile, ('*:*:*:*:' + $escaped + "`n"), [Text.UTF8Encoding]::new($false))
+            $environment.PGPASSFILE = $passFile
+        }
+        return Invoke-ControlPlusInstallerProcess -FilePath $FilePath -Arguments $Arguments -Environment $environment `
+            -InputText $InputText -TimeoutSeconds $TimeoutSeconds -FailureMessage $FailureMessage
+    }
+    finally {
+        $Password = $null; $escaped = $null; $environment = $null
+        if (Test-Path -LiteralPath $passFile) { Remove-Item -LiteralPath $passFile -Force }
+        if ((Test-Path -LiteralPath $privateRoot) -and (Split-Path -Leaf $privateRoot) -cmatch '^ControlPlus-PgPass-[a-f0-9]{32}$' -and
+            (Split-Path -Parent $privateRoot).TrimEnd('\') -ieq ([IO.Path]::GetTempPath().TrimEnd('\'))) {
+            Remove-Item -LiteralPath $privateRoot -Force
+        }
+    }
+}
+
 function Invoke-ControlPlusInstallerSql {
     param([hashtable]$Context, [string]$Database, [string]$Sql, [string]$Password,
-        [string]$FailureMessage = 'No se pudo completar la preparación de PostgreSQL.')
+        [string]$FailureMessage = 'No se pudo completar la preparación de PostgreSQL.', [int]$TimeoutSeconds = 180)
     $arguments = @('-X','-w','-h','127.0.0.1','-p',[string]$Context.PgPort,'-U','postgres','-d',$Database,
         '-v','ON_ERROR_STOP=1','-A','-t','-q','-f','-')
-    return Invoke-ControlPlusInstallerProcess -FilePath (Join-Path $Context.PgBinDirectory 'psql.exe') -Arguments $arguments `
-        -Environment @{ PGPASSWORD = $Password; PGCLIENTENCODING = 'UTF8' } -InputText $Sql -FailureMessage $FailureMessage
+    return Invoke-ControlPlusInstallerPgProcess -FilePath (Join-Path $Context.PgBinDirectory 'psql.exe') -Arguments $arguments `
+        -Password $Password -InputText $Sql -FailureMessage $FailureMessage -TimeoutSeconds $TimeoutSeconds
 }
 
 function Invoke-ControlPlusInstallerApi {
@@ -331,14 +431,16 @@ function Invoke-ControlPlusInstallation {
         $preflight = Invoke-ControlPlusInstallerSql $context 'postgres' @"
 SELECT current_setting('server_version_num');
 SHOW data_directory;
+SHOW is_superuser;
 SELECT count(*) FROM pg_database WHERE datname = '$($context.DatabaseName)';
 SELECT count(*) FROM pg_roles WHERE rolname IN ('controlplus_app', 'controlplus_backup');
 "@ ([string]$Request.PostgresPassword) 'No se pudo comprobar PostgreSQL. Revise su contraseña y el servicio local.'
         $rows = @($preflight -split '\r?\n' | Where-Object { $_.Trim() -ne '' })
-        if ($rows.Count -ne 4 -or [int]$rows[0] -lt 180000 -or [int]$rows[0] -ge 190000) { throw 'El servidor conectado debe ser PostgreSQL 18.' }
+        if ($rows.Count -ne 5 -or [int]$rows[0] -lt 180000 -or [int]$rows[0] -ge 190000) { throw 'El servidor conectado debe ser PostgreSQL 18.' }
         if ($testMode) { $null = Assert-ControlPlusInstallerTempPath $rows[1].Trim() }
-        if ([int]$rows[2] -ne 0) { throw 'La base de datos ya existe. Este instalador no reemplaza ni modifica bases existentes.' }
-        if ([int]$rows[3] -ne 0) { throw 'Ya existen roles de ControlPlus en PostgreSQL. No se cambiaron sus contraseñas ni permisos.' }
+        if ($rows[2] -cne 'on') { throw 'POSTGRES_ADMIN_REQUIRED' }
+        if ([int]$rows[3] -ne 0) { throw 'La base de datos ya existe. Este instalador no reemplaza ni modifica bases existentes.' }
+        if ([int]$rows[4] -ne 0) { throw 'Ya existen roles de ControlPlus en PostgreSQL. No se cambiaron sus contraseñas ni permisos.' }
         $databaseDrive = [IO.Path]::GetPathRoot($rows[1].Trim())
         if (-not $Request.ConfigureBackupsLater -and [IO.Path]::GetPathRoot([string]$Request.LocalBackupPath).TrimEnd('\') -ieq $databaseDrive.TrimEnd('\')) {
             throw 'Seleccione para la copia local un disco distinto al de PostgreSQL o configure los respaldos después.'

@@ -13,7 +13,7 @@ Tiene cuatro partes. Lee la primera y la que corresponda a tu rol:
 
 Cada persona tiene **un solo rol**. Lo que ves en el menú depende de él: si una opción no aparece, tu rol no la tiene. El Administrador puede dar o quitar permisos sueltos a una persona, así que tu menú puede ser un poco distinto al de este manual.
 
-> Este manual corresponde a ControlPlus 1.0.0, entrega del 9 de diciembre de 2026. Si algo en pantalla no coincide, avisa al Administrador.
+> Este manual corresponde a ControlPlus 1.1.0, entrega del 9 de diciembre de 2026. Si algo en pantalla no coincide, avisa al Administrador.
 
 ---
 
@@ -52,7 +52,7 @@ Nadie cambia su propia contraseña desde dentro del sistema. Hay dos caminos:
   - **Compras:** Compras y Proveedores.
   - **Sistema:** Configuración y Administración.
 - Arriba aparece el nombre de la tienda y tu nombre.
-- **Versión del sistema.** Se muestra como **ControlPlus 1.0.0** al ingresar y al abrir el menú de tu nombre, abajo a la izquierda. Indica ese número cuando pidas ayuda. Cambiar de versión requiere instalar una entrega nueva; actualizar la ventana solo carga lo que ya está instalado.
+- **Versión del sistema.** Se muestra como **ControlPlus 1.1.0** al ingresar y al abrir el menú de tu nombre, abajo a la izquierda. Indica ese número cuando pidas ayuda. Cambiar de versión requiere instalar una entrega nueva; actualizar la ventana solo carga lo que ya está instalado.
 - **Tamaño de la pantalla.** Toca tu nombre abajo en el menú y elige **Normal (100 %)**, **Grande (125 %)** o **Muy grande (150 %)**, o ajústalo a tu gusto con los botones **−** y **+** (de 80 % a 200 %, de 5 en 5). También con el teclado: **Ctrl +** agranda, **Ctrl −** achica y **Ctrl 0** vuelve a 125 %. Agranda todo a la vez: letras, botones, campos y tablas. Viene en Grande y cada computador recuerda su tamaño.
 - **Ventanas.** Los formularios se abren en ventanas como las de Windows: la **X** de arriba a la derecha o **Esc** cierran sin guardar, y abajo a la derecha están primero el botón de la acción (Guardar, Aceptar…) y al final **Cancelar**.
 
@@ -486,7 +486,7 @@ El Administrador es responsable de que el sistema sea confiable: configura el ne
 
 ## 4.1 Primer día: lista de verificación
 
-1. **Instalación inicial** (una sola vez y siempre vacía): extrae el ZIP del instalador, abre **Instalar** y sigue las pantallas para crear el negocio, el primer Administrador y la caja. El paquete incluye PostgreSQL 18 y lo instala con sus opciones automáticamente si hace falta; no necesita las herramientas de desarrollo. Si PostgreSQL ya está instalado, conserva su configuración. Si ya hay una instalación o una base de ControlPlus, se detiene y conserva sus datos. El acceso usa Edge con el guardado de nuevas contraseñas desactivado. Guía: `docs/installer.md`.
+1. **Instalación inicial** (una sola vez y vacía): extrae el ZIP, abre **Instalar** y elige **Crear un negocio nuevo y vacío** para crear el negocio, el primer Administrador y la caja. El paquete incluye PostgreSQL 18 y lo instala automáticamente si hace falta. Si PostgreSQL ya existe, escribe su contraseña actual y pulsa **Comprobar conexión**; no tienes que inventar otra. Si ya hay datos de ControlPlus, la instalación vacía se detiene y los conserva. Para traer una copia usa **Recuperar los datos desde una copia de respaldo**, no la instalación vacía. Guía: `docs/installer.md`.
 2. **Configuración → Establecimiento:** nombre comercial, NIT opcional, teléfono, dirección y los textos de encabezado y pie del ticket.
 3. **Administración → Usuarios:** crea los Supervisores y Cajeros (ver 4.2), con su **correo** para que puedan recuperar la contraseña.
 4. **Carné** para quienes lo necesiten (turno compartido o autorizaciones rápidas).
@@ -612,7 +612,8 @@ Menú **Soporte y continuidad**.
 - Cada copia va a **dos destinos**: una copia **local** en un disco distinto al de la base y una copia **externa cifrada** en la carpeta de OneDrive o Google Drive.
 - Se conservan 7 copias diarias, 4 semanales y 12 mensuales.
 - **Probar restauración** (botón en Soporte) comprueba que una copia sirve, en tres pasos: **1.** elige la copia (la más reciente ya viene elegida); **2.** pulsa **Probar restauración**; **3.** si dice **Prueba correcta**, esa copia sirve. El sistema la recupera en una base de prueba aparte y la borra al terminar: **no toca** tus datos reales. Esta prueba usa la contraseña guardada en el equipo; para comprobar que la copia sirve si el computador se pierde, haz el **simulacro** de más abajo.
-- **Restaurar la operación real** no está en pantalla, a propósito: se hace con un script de emergencia (`scripts/backups/emergency/Restore-ControlPlusDatabase.ps1`), que conserva la base anterior. Detalle en `docs/backups.md`.
+- **Restaurar operación** descarga un ZIP pequeño con el asistente de recuperación. No contiene datos, contraseñas ni ajustes privados. Guárdalo con el instalador fuera del computador.
+- **Recuperar datos** sí reemplaza la operación real. Abre `Recuperar.cmd` desde el paquete o desde la herramienta descargada, elige una copia, prepárala y revisa su resumen. Solo se aplica después de escribir `RESTAURAR` y confirmar la responsabilidad. La base anterior se conserva y, si la comprobación final falla, se intenta volver automáticamente a ella. Detalle en `docs/backups.md`.
 
 > Un respaldo en el mismo disco que la base no protege contra la falla de ese disco. Conecta un **USB o segundo disco** y configúralo como destino local.
 
@@ -626,8 +627,19 @@ Si el computador se daña o se lo roban, las copias de OneDrive **solo se abren 
 2. La **contraseña de `postgres`** (la de PostgreSQL).
 3. El **usuario y la contraseña de OneDrive** donde llegan las copias.
 4. Esta página impresa.
+5. El ZIP del instalador 1.1.0 o la **herramienta de recuperación** descargada desde Soporte y continuidad.
 
 Nunca las escribas en el chat, en un archivo del computador ni en el repositorio.
+
+### Recuperación real en este equipo o en otro
+
+1. Descarga la copia más reciente del USB o de OneDrive y termina el trabajo en ControlPlus. Lo registrado después de esa copia no estará en la recuperación.
+2. Extrae el ZIP completo y abre **Recuperar** como Administrador. Elige la copia y escribe su contraseña si termina en `.cpbk`.
+3. Escribe la contraseña actual de `postgres`. En un computador nuevo, crea y confirma una contraseña nueva; PostgreSQL 18 se instala automáticamente si falta.
+4. Pulsa **Preparar copia**. Todavía no se cambian los datos activos. Revisa el negocio, productos, ventas y última venta que muestra el resumen.
+5. Si la copia es correcta, escribe `RESTAURAR`, marca la confirmación y pulsa **Recuperar datos**. Al finalizar, entra y revisa ventas, caja y existencias antes de volver a operar.
+
+En otro computador puedes seleccionar el archivo privado `api-secrets.json` del equipo anterior si lo conservas; es opcional y solo se entrega al soporte autorizado. Si no lo tienes, la herramienta genera una configuración nueva. Nunca envíes ese archivo por chat.
 
 ### Simulacro de recuperación (prueba real)
 

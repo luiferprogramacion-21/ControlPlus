@@ -2,6 +2,8 @@ using ControlPlus.Api.Authorization;
 using ControlPlus.Api.Security;
 using ControlPlus.Application.Backups;
 using ControlPlus.Application.Security.Contracts;
+using ControlPlus.Api.Recovery;
+using ControlPlus.Domain.Security.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ControlPlus.Api.Controllers;
@@ -11,6 +13,35 @@ namespace ControlPlus.Api.Controllers;
 public sealed class BackupsController(CurrentActorContextResolver actorContextResolver, IBackupService backups)
     : ApiControllerBase(actorContextResolver)
 {
+    /// <summary>Descarga la herramienta local de recuperación; no ejecuta cambios ni incluye datos o claves.</summary>
+    [HttpGet("recovery-tool")]
+    [PermissionAuthorize(PermissionCodes.BackupsManage)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> GetRecoveryTool(CancellationToken cancellationToken)
+    {
+        var actor = await GetActorAsync(cancellationToken);
+        if (actor is null) return MissingActor();
+        if (actor.HighestRoleLevel != RoleLevel.Administrador) return Forbid();
+        try
+        {
+            var bytes = RecoveryKitBuilder.Create(Path.Combine(AppContext.BaseDirectory, "recovery"));
+            var version = typeof(BackupsController).Assembly.GetName().Version!.ToString(3);
+            return File(bytes, "application/zip", $"ControlPlus-Recuperacion-{version}.zip");
+        }
+        catch (IOException)
+        {
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "La herramienta de recuperación no está completa. Usa Recuperar.cmd del paquete de instalación o solicita soporte.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "No se pudo leer la herramienta de recuperación. Usa el paquete de instalación o solicita soporte.");
+        }
+    }
+
     /// <summary>Último respaldo, copias por destino, espacio libre y eventos recientes.</summary>
     [HttpGet("status")]
     [PermissionAuthorize(PermissionCodes.BackupsManage)]

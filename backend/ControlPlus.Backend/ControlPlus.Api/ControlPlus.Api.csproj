@@ -22,4 +22,14 @@
     <ProjectReference Include="..\ControlPlus.Infrastructure\ControlPlus.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\scripts\recovery\**\*" Exclude="..\scripts\recovery\*.Tests.ps1;..\scripts\recovery\Test-*.ps1"
+             Link="recovery\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\scripts\installer\Recuperar.cmd;..\scripts\installer\Show-ControlPlusRecovery.ps1"
+             Link="recovery\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\scripts\installer\Install-ControlPlus.Core.ps1;..\scripts\installer\Install-ControlPlus.PostgreSql.ps1;..\scripts\installer\Install-ControlPlus.PublishedService.ps1;..\scripts\installer\Set-ControlPlusBrowser.ps1"
+             Link="recovery\helpers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\frontend\public\controlplus-logo.png" Link="recovery\controlplus-logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
