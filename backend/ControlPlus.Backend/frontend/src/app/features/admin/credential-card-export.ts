@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { code128Widths } from '../../core/code128';
 import { CredentialCard } from './credential-card';
-import { CARD_ICON_CHECK, CARD_ICON_OUTLINE } from './credential-card-icon';
 
 const NAVY = '#0F2C4D';
-const ORANGE = '#FD6D32';
 
 export const CARD_WIDTH_MM = 85.6;
 export const CARD_HEIGHT_MM = 54;
@@ -12,27 +10,24 @@ export const CARD_HEIGHT_MM = 54;
 const PX_PER_MM = 12;
 
 /** Draws the card on a canvas exactly as it is printed (same layout in millimetres). */
-export function drawCredentialCard(canvas: HTMLCanvasElement, card: CredentialCard): boolean {
+export function drawCredentialCard(canvas: HTMLCanvasElement, card: CredentialCard, wave: HTMLImageElement, logo: HTMLImageElement): boolean {
   canvas.width = Math.round(CARD_WIDTH_MM * PX_PER_MM); canvas.height = Math.round(CARD_HEIGHT_MM * PX_PER_MM);
   const ctx = canvas.getContext('2d');
   if (!ctx) return false;
   const s = PX_PER_MM;
-  // Color design (20 November 2026, at the user's request): navy band with the icon and the business name in white, an
-  // orange line, the name in navy, the role in an orange label, and the barcode on white (the reader needs white around it).
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, canvas.width, Math.round(15 * s));
-  ctx.fillStyle = ORANGE; ctx.fillRect(0, Math.round(15 * s), canvas.width, Math.round(1.2 * s));
-  drawIcon(ctx, 4.5 * s, 2.5 * s, 10 * s);
-  ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  ctx.font = `bold ${5 * s}px Arial, Helvetica, sans-serif`; ctx.fillText(card.businessName, 17.5 * s, 8.6 * s, (CARD_WIDTH_MM - 22) * s);
-  ctx.font = `${2.4 * s}px Arial, Helvetica, sans-serif`; ctx.fillText('CARNÉ DE OPERADOR', 17.5 * s, 12.6 * s);
-  ctx.fillStyle = NAVY; ctx.font = `bold ${4.4 * s}px Arial, Helvetica, sans-serif`; ctx.fillText(card.displayName, 5 * s, 22 * s, (CARD_WIDTH_MM - 10) * s);
-  const role = card.roleName.toUpperCase();
-  ctx.font = `bold ${2.4 * s}px Arial, Helvetica, sans-serif`;
-  const roleWidth = ctx.measureText(role).width + 3 * s;
-  ctx.fillStyle = ORANGE; roundRect(ctx, 5 * s, 23.6 * s, roleWidth, 3.6 * s, 0.9 * s); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText(role, 6.5 * s, 26.3 * s);
-  ctx.fillStyle = '#4A5568'; ctx.font = `${2.6 * s}px Arial, Helvetica, sans-serif`; ctx.fillText(card.userName, 5 * s + roleWidth + 2 * s, 26.3 * s, (CARD_WIDTH_MM - 15) * s - roleWidth);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(wave, 0, 0, canvas.width, 21 * s);
+  ctx.drawImage(logo, 3.5 * s, 2 * s, 30 * s, 30 * s * logo.naturalHeight / logo.naturalWidth);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  ctx.font = `bold ${3.4 * s}px Arial`;
+  ctx.fillText(card.businessName, 3.5 * s, 13 * s, (CARD_WIDTH_MM - 7) * s);
+  ctx.fillStyle = NAVY; ctx.font = `${2.3 * s}px Arial`;
+  ctx.fillText('Carné de operador', 3.5 * s, 23 * s);
+  ctx.font = `bold ${4.8 * s}px Arial`;
+  ctx.fillText(card.displayName, 3.5 * s, 28.5 * s, (CARD_WIDTH_MM - 7) * s);
+  ctx.font = `${2.8 * s}px Arial`;
+  ctx.fillText(`${card.roleName} · ${card.userName}`, 3.5 * s, 32.5 * s, (CARD_WIDTH_MM - 7) * s);
   // Barcode (20 November 2026): the scanner read the printed PDF only sometimes. The quiet zone was 2.5 mm, half of the
   // 10 modules Code 128 needs, and fractional bar widths came out with gray edges. Now each bar is a whole number of pixels
   // (6 px = 0.5 mm, like the thermal card), with 10 blank modules each side, centred; narrower only if a code does not fit.
@@ -41,26 +36,11 @@ export function drawCredentialCard(canvas: HTMLCanvasElement, card: CredentialCa
   const modulePx = Math.max(1, Math.min(Math.round(0.5 * s), Math.floor((CARD_WIDTH_MM - 6) * s / total)));
   let x = Math.round((canvas.width - total * modulePx) / 2) + 10 * modulePx;
   ctx.fillStyle = '#000';
-  widths.forEach((width, index) => { if (index % 2 === 0) ctx.fillRect(x, Math.round(29.5 * s), width * modulePx, Math.round(15 * s)); x += width * modulePx; });
-  ctx.fillStyle = NAVY; ctx.textAlign = 'center'; ctx.font = `${2.4 * s}px Arial, Helvetica, sans-serif`; ctx.fillText(`…${card.fragment}`, (CARD_WIDTH_MM / 2) * s, 48.8 * s);
+  widths.forEach((width, index) => { if (index % 2 === 0) ctx.fillRect(x, Math.round(35 * s), width * modulePx, Math.round(15 * s)); x += width * modulePx; });
+  ctx.fillStyle = NAVY; ctx.textAlign = 'center'; ctx.font = `${2.4 * s}px Arial, Helvetica, sans-serif`; ctx.fillText(`…${card.fragment}`, (CARD_WIDTH_MM / 2) * s, 52.8 * s);
   // Thin frame so the card is easy to cut out.
   ctx.strokeStyle = '#B7C2D0'; ctx.lineWidth = 0.3 * s; ctx.strokeRect(0.15 * s, 0.15 * s, canvas.width - 0.3 * s, canvas.height - 0.3 * s);
   return true;
-}
-
-/** The ControlPlus icon in white with the orange check, drawn from the shared vector paths. */
-function drawIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
-  const k = size / 10;
-  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.7;
-  for (const d of CARD_ICON_OUTLINE) ctx.stroke(new Path2D(d));
-  ctx.strokeStyle = ORANGE; ctx.lineWidth = 0.8; ctx.stroke(new Path2D(CARD_ICON_CHECK));
-  ctx.restore();
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
 /** A one-page PDF (page = the card) that holds the JPEG image. */
@@ -95,7 +75,13 @@ export function buildPdfFromJpeg(jpeg: Uint8Array, widthPx: number, heightPx: nu
 export class CredentialCardExporter {
   async jpeg(card: CredentialCard): Promise<Blob> {
     const canvas = document.createElement('canvas');
-    if (!drawCredentialCard(canvas, card)) throw new Error('El navegador no puede dibujar la imagen.');
+    const [wave, logo] = await Promise.all(['credential-wave.svg', 'controlplus-logo-white.png'].map(async url => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image;
+    }));
+    if (!drawCredentialCard(canvas, card, wave, logo)) throw new Error('El navegador no puede dibujar la imagen.');
     return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo generar la imagen.')), 'image/jpeg', 1));
   }
   async pdf(card: CredentialCard): Promise<Blob> {

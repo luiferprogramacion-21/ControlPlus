@@ -1,5 +1,13 @@
 # Cambios de ControlPlus
 
+## 1.1.2 — 10 de diciembre de 2026
+
+- El carné de operador lleva el logo completo de ControlPlus a la izquierda, el nombre del establecimiento debajo y una ola suave sobre los datos del operador. El diseño se usa en pantalla, JPG, PDF e impresión térmica.
+
+## 1.1.2 — 10 de diciembre de 2026
+
+- El carné de operador lleva el logo completo de ControlPlus a la izquierda, el nombre del establecimiento debajo y una ola suave sobre los datos del operador. El diseño se usa en pantalla, JPG, PDF e impresión térmica.
+
 ## 1.1.1 — 10 de diciembre de 2026
 
 - Al continuar la instalación nueva, un aviso indica el campo que requiere atención y explica cómo corregirlo. Las contraseñas de PostgreSQL tienen avisos específicos para longitud, caracteres, mayúsculas, minúsculas, números y confirmación.

@@ -1308,3 +1308,5 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   rollback posterior al intercambio y descarte en un clúster temporal `controlplus_test_*`, fuera de 5432/5000.
 
 - Decisión del 10 de diciembre de 2026. Al continuar con un campo inválido, el asistente de instalación nueva muestra un aviso emergente con la causa y enfoca el campo.
+- El 10 de diciembre el usuario eligió la propuesta A para el carné de operador en 1.1.2. Incluye el logo completo a la izquierda, el nombre del negocio debajo y una ola suave azul con borde naranja. La impresión térmica adapta la cabecera a blanco y negro.
+- El 10 de diciembre el usuario eligió la propuesta A para el carné de operador en 1.1.2. Incluye el logo completo a la izquierda, el nombre del negocio debajo y una ola suave azul con borde naranja. La impresión térmica adapta la cabecera a blanco y negro.

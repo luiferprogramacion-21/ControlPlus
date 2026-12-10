@@ -729,3 +729,5 @@ Estas reglas no se pueden cambiar con permisos:
 «Con autorización» significa que otra persona de rol superior debe aprobarlo en la ventana de autorización. El Administrador puede dar o quitar permisos sueltos, así que la tabla es la plantilla por defecto.
 
 Al pulsar **Continuar** en la instalación nueva, si aparece un aviso, pulsa **Aceptar**, corrige el campo indicado y vuelve a continuar. El aviso explica la causa sin mostrar la contraseña.
+
+En **Usuarios → Abrir ficha → Carné** puedes volver a imprimir o descargar un carné vigente con el logo de ControlPlus y la franja curva. Usa **Imprimir carné** para el rollo térmico o **Descargar PDF** para obtener el carné en color a tamaño de tarjeta.

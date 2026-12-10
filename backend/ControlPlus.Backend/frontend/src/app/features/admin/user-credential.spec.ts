@@ -201,6 +201,7 @@ describe('Carné de operador', () => {
     expect(html).toContain('Negocio de prueba');
     expect(html).toContain('<span class="role">Cajero</span>');
     expect(html).toContain('<span class="user">luis</span>');
-    expect(html).toContain('<svg'); // ícono de ControlPlus en la franja
+    expect(html).toContain('src="/controlplus-logo-white.png"');
+    expect(html).toContain('src="/credential-wave.svg"');
   });
 });

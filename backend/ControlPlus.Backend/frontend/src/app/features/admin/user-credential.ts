@@ -39,9 +39,9 @@ import { WindowSheet } from '../../shared/window-sheet';
             <button class="button button--secondary" type="button" (click)="close()">Cerrar</button></div>
           @if (!user().isActive) { <p class="field-error">El usuario está inactivo y no puede recibir carné.</p> }
         } @else {
-          <div class="credential-preview" aria-label="Vista previa del carné">
-            <div class="credential-preview__head"><strong>{{ establishment.name() }}</strong><span>Carné de operador</span></div>
-            <p><b>{{ user().displayName }}</b><br><small>{{ roleName() }} · {{ user().userName }}</small></p>
+          <div class="credential-preview credential-preview--issued" aria-label="Vista previa del carné">
+            <div class="credential-preview__head"><img src="controlplus-logo-white.png" alt="ControlPlus"><strong>{{ establishment.name() }}</strong></div>
+            <p><small>Carné de operador</small><br><b>{{ user().displayName }}</b><br><small>{{ roleName() }} · {{ user().userName }}</small></p>
             <div class="credential-preview__barcode"><img [src]="barcode()" alt="Código de barras del carné"></div>
             <small>…{{ issued()!.visibleFragment }}</small>
           </div>

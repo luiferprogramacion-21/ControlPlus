@@ -1,6 +1,5 @@
 import { printStyleTag } from '../../core/print-style';
 import { code128Widths } from '../../core/code128';
-import { cardIconSvg } from './credential-card-icon';
 
 export interface CredentialCard { businessName: string; displayName: string; userName: string; roleName: string; token: string; fragment: string; }
 
@@ -64,22 +63,20 @@ ${printStyleTag()}
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; width: ${PRINTED_CARD_WIDTH_MM}mm; font-family: Arial, Helvetica, sans-serif; color: #000; }
   .card { width: ${PRINTED_CARD_WIDTH_MM}mm; ${across ? `height: ${PRINTED_CARD_HEIGHT_MM}mm;` : ''} display: flex; flex-direction: column; border: 0.4mm solid #000; border-radius: 3mm; overflow: hidden; }
-  .band { display: flex; align-items: center; gap: 2.5mm; padding: 2mm 3mm; background: #000; color: #fff; }
-  .band svg { flex: none; }
-  .band strong { display: block; font-size: 13pt; line-height: 1.1; }
-  .band span { display: block; font-size: 6.5pt; letter-spacing: 1.2px; text-transform: uppercase; }
-  .rule { height: 0.8mm; margin: 0.8mm 0 0; background: #000; }
-  .person { margin: 0; padding: 2mm 3mm 0; }
-  .person b { display: block; font-size: 14pt; line-height: 1.15; }
-  .person .role { display: inline-block; margin-top: 0.8mm; padding: 0.3mm 1.6mm; border: 0.35mm solid #000; border-radius: 1.2mm; font-size: 8pt; font-weight: bold; text-transform: uppercase; }
-  .person .user { font-size: 8.5pt; margin-left: 1.5mm; }
+  .band { position: relative; flex: 0 0 17mm; padding: 1mm 2.5mm; color: #fff; overflow: hidden; }
+  .wave { position: absolute; inset: 0; width: 100%; height: 100%; filter: grayscale(1) contrast(3); }
+  .logo, .band strong { position: relative; display: block; }
+  .logo { width: 25mm; height: auto; filter: grayscale(1) brightness(2); }
+  .band strong { margin-top: 0.6mm; font-size: 10pt; line-height: 1.05; overflow-wrap: anywhere; }
+  .person { margin: 0; padding: 0 2.5mm; font-size: 7pt; line-height: 1.1; }
+  .person b { display: block; font-size: 12pt; }
+  .role, .user { font-size: 8pt; }
   .barcode { display: flex; flex-direction: column; align-items: center; gap: 0.6mm; margin-top: auto; padding: 1.5mm 0 2mm; }
   .barcode svg { display: block; }
   .barcode small { display: block; font-size: 7.5pt; letter-spacing: 1px; }
 </style></head><body><div class="card">
-  <header class="band">${cardIconSvg(9, '#fff')}<div><strong>${escape(card.businessName)}</strong><span>Carné de operador</span></div></header>
-  <div class="rule"></div>
-  <p class="person"><b>${escape(card.displayName)}</b><span class="role">${escape(card.roleName)}</span><span class="user">${escape(card.userName)}</span></p>
+  <header class="band"><img class="wave" src="/credential-wave.svg" alt=""><img class="logo" src="/controlplus-logo-white.png" alt="ControlPlus"><strong>${escape(card.businessName)}</strong></header>
+  <p class="person">Carné de operador<b>${escape(card.displayName)}</b><span class="role">${escape(card.roleName)}</span> · <span class="user">${escape(card.userName)}</span></p>
   <div class="barcode">${printedBarcodeSvg(card.token, across ? 14 : 18)}<small>…${escape(card.fragment)}${across ? '' : ' · gire el carné para leerlo'}</small></div>
 </div></body></html>`;
 }
