@@ -180,7 +180,7 @@ function Prepare-ControlPlusRecovery {
             $configuration.Backup.StagingDirectory=Join-Path $context.DataDirectory 'respaldos-trabajo'
             $configuration.Backup.DatabaseDriveRoot=[IO.Path]::GetPathRoot($context.DataDirectory)
             if($Request.BackupPassphrase){$configuration.Backup.EncryptionPassphrase=[string]$Request.BackupPassphrase}
-            elseif(-not $configuration.Backup.EncryptionPassphrase){throw 'RECOVERY_FUTURE_BACKUP_KEY_REQUIRED'}
+            if(([string]$configuration.Backup.EncryptionPassphrase).Length -lt 12){throw 'RECOVERY_FUTURE_BACKUP_KEY_REQUIRED'}
             $configuration.Urls="http://localhost:$($context.ApiPort)"
         }
         Write-ControlPlusRecoveryProgress 'restoring' 'Preparando la copia en una base separada. Los datos actuales siguen disponibles.' 25
@@ -269,7 +269,7 @@ function Complete-ControlPlusRecovery {
     $context=$receipt.Context;$root=$receipt.Root;$candidate=$receipt.Candidate;$password=[string]$Request.PostgresPassword
     Assert-ControlPlusRecoveryServer $context $password
     $mutex=New-Object Threading.Mutex($false,('Global\ControlPlusRecovery-'+$context.PgPort));$locked=$false
-    $swapped=$false;$stopped=$false;$newServiceInstalled=$false;$previous=$null;$failed=$null
+    $swapped=$false;$stopped=$false;$newServiceInstalled=$false;$newFilesCreated=$false;$previous=$null;$failed=$null
     $configuration=ConvertTo-ControlPlusRecoveryMap (Get-Content -LiteralPath (Join-Path $root 'recovered-configuration.json') -Raw -Encoding UTF8|ConvertFrom-Json)
     try {
         try{$locked=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$locked=$true}
@@ -303,6 +303,8 @@ function Complete-ControlPlusRecovery {
         $swapped=$true
         if($TestContext -and $TestContext.ContainsKey('FailAfterSwap') -and $TestContext.FailAfterSwap){throw 'RECOVERY_TEST_HEALTH_FAILURE'}
         if(-not $context.ExistingInstallation) {
+            if((Test-Path -LiteralPath $context.DataDirectory) -or (Test-Path -LiteralPath $context.InstallDirectory)){throw 'RECOVERY_PREPARATION_CHANGED'}
+            $newFilesCreated=$true
             $null=New-ControlPlusRecoveryPrivateDirectory $context.DataDirectory $context.TestMode
             [IO.File]::WriteAllText($context.ConfigurationPath,($configuration|ConvertTo-Json -Depth 12),[Text.UTF8Encoding]::new($false))
             if($context.TestMode) {
@@ -317,6 +319,7 @@ function Complete-ControlPlusRecovery {
                 $null=Install-ControlPlusPublishedService -SourceDirectory $context.ApiSourceDirectory -InstallDirectory $context.InstallDirectory -ConfigurationPath $context.ConfigurationPath
             }
         }
+        if($TestContext -and $TestContext.ContainsKey('FailAfterFiles') -and $TestContext.FailAfterFiles){throw 'RECOVERY_TEST_FILES_FAILURE'}
         if($context.TestMode){Start-ControlPlusRecoveryTestApi $context $configuration $TestContext}
         elseif($context.ExistingInstallation){Start-Service ControlPlus}
         $url="http://127.0.0.1:$($context.ApiPort)"
@@ -345,6 +348,20 @@ function Complete-ControlPlusRecovery {
                 }
                 elseif($newServiceInstalled -and -not $context.TestMode) {
                     & (Join-Path $env:SystemRoot 'System32\sc.exe') delete ControlPlus | Out-Null
+                    if($LASTEXITCODE -ne 0){throw 'RECOVERY_SERVICE_REMOVE_FAILED'}
+                }
+                if(-not $context.ExistingInstallation -and $newFilesCreated) {
+                    # Solo las dos carpetas creadas por este intento; conservarlas bajo el recibo privado.
+                    foreach($key in @('InstallDirectory','DataDirectory')) {
+                        $owned=Assert-ControlPlusInstallerPlainPath ([string]$context[$key])
+                        if($context.TestMode){$null=Assert-ControlPlusInstallerTempPath $owned}
+                        else {
+                            $expected=if($key -eq 'InstallDirectory'){Join-Path $env:ProgramFiles 'ControlPlus\api'}else{Join-Path $env:ProgramData 'ControlPlus'}
+                            if($owned -ine [IO.Path]::GetFullPath($expected)){throw 'RECOVERY_PREPARATION_CHANGED'}
+                        }
+                        $saved=Join-Path $root ('failed-'+$key+'-'+[guid]::NewGuid().ToString('N'))
+                        if(Test-Path -LiteralPath $owned){Move-Item -LiteralPath $owned -Destination $saved -ErrorAction Stop}
+                    }
                 }
             }
             catch { $receipt.Status='rollback-failed';Save-ControlPlusRecoveryReceipt $root $receipt;throw 'RECOVERY_ROLLBACK_FAILED' }

@@ -55,7 +55,7 @@ if (-not $preview) {
      <TextBlock Text="Archivo de respaldo" Style="{StaticResource Label}"/><DockPanel><Button x:Name="BrowseBackup" Content="Elegir archivo" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,9"/><TextBox x:Name="BackupFile" IsReadOnly="True"/></DockPanel>
      <TextBlock Text="Selecciona el archivo .dump o .dump.cpbk guardado en el USB, otro disco o la carpeta de la nube." Foreground="#607285" FontSize="12" Margin="0,5,0,0"/>
      <TextBlock Text="Contraseña de esta copia" Style="{StaticResource Label}"/><PasswordBox x:Name="BackupPassphrase"/>
-     <TextBlock Text="Para .cpbk, usa su contraseña. Con .dump en un equipo nuevo, escribe la clave de tus futuros respaldos y guárdala fuera del computador." TextWrapping="Wrap" Foreground="#607285" FontSize="12" Margin="0,5,0,0"/>
+     <TextBlock Text="Para .cpbk, usa su contraseña. Con .dump en otro equipo, elige al menos 12 caracteres para tus futuros respaldos y guarda la clave fuera del computador." TextWrapping="Wrap" Foreground="#607285" FontSize="12" Margin="0,5,0,0"/>
      <TextBlock x:Name="PostgresPasswordLabel" Text="Contraseña actual del usuario postgres" Style="{StaticResource Label}"/><PasswordBox x:Name="PostgresPassword"/>
      <TextBlock x:Name="PostgresPasswordHelp" Text="Se usa para preparar y recuperar la base de datos de este equipo. La contraseña de PostgreSQL se conserva." Foreground="#607285" FontSize="12" Margin="0,5,0,0"/>
      <StackPanel x:Name="PostgresConfirmationPanel" Visibility="Collapsed"><TextBlock Text="Confirma la contraseña nueva de PostgreSQL" Style="{StaticResource Label}"/><PasswordBox x:Name="PostgresPasswordConfirmation" MaxLength="128"/></StackPanel>

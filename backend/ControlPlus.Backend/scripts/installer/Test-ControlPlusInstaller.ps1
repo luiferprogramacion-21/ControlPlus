@@ -441,6 +441,13 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     $otherRequest = @{BackupFile=$backupFile;BackupPassphrase=(New-TestSecret);PostgresPassword=(New-TestSecret);OriginalConfigurationPath=''}
     $otherPrepared = Prepare-ControlPlusRecovery -Request $otherRequest -PackageDirectory $package -TestContext $otherContext
     Assert-InstallerTest (-not $otherPrepared.ReplacesExisting) 'El equipo nuevo no debe anunciar reemplazo de una instalacion.'
+    $otherContext.FailAfterFiles=$true
+    $newFilesRolledBack=$false
+    try { $null=Complete-ControlPlusRecovery -Request @{ReceiptId=$otherPrepared.ReceiptId;Confirmation='RESTAURAR';PostgresPassword=$otherRequest.PostgresPassword} -PackageDirectory $package -TestContext $otherContext }
+    catch { $newFilesRolledBack=$_.Exception.Message -ceq 'RECOVERY_APPLY_FAILED_ROLLED_BACK' }
+    Assert-InstallerTest $newFilesRolledBack 'El fallo tras copiar archivos en equipo nuevo debe revertir la base.'
+    Assert-InstallerTest (-not (Test-Path -LiteralPath $otherContext.InstallDirectory) -and -not (Test-Path -LiteralPath $otherContext.DataDirectory)) 'Los archivos fallidos deben conservarse en el recibo para permitir reintentar.'
+    [void]$otherContext.Remove('FailAfterFiles')
     $otherApplied = Complete-ControlPlusRecovery -Request @{ReceiptId=$otherPrepared.ReceiptId;Confirmation='RESTAURAR';PostgresPassword=$otherRequest.PostgresPassword} -PackageDirectory $package -TestContext $otherContext
     Assert-InstallerTest ($otherApplied.code -ceq 'CONTROLPLUS_RECOVERY_OK' -and -not $otherApplied.PreviousDatabase) 'La recuperacion en otro equipo no termino.'
     Assert-InstallerTest (@(Invoke-TestSql $other $otherContext.DatabaseName 'SELECT nombre_comercial FROM configuracion.establecimiento;')[0] -ceq $originalBusiness) 'El equipo nuevo no recupero el negocio de la copia.'
