@@ -242,7 +242,7 @@ function Start-ControlPlusRecoveryTestApi {
         ASPNETCORE_URLS="http://127.0.0.1:$($Context.ApiPort)";ConnectionStrings__ControlPlusDb=[string]$Configuration.ConnectionStrings.ControlPlusDb;
         ConnectionStrings__ControlPlusBackup=[string]$Configuration.ConnectionStrings.ControlPlusBackup;Jwt__SigningKey=[string]$Configuration.Jwt.SigningKey;
         Installation__MasterKey=[string]$Configuration.Installation.MasterKey;Security__CredentialFormat='PIN4'}
-    $process=New-ControlPlusInstallerProcess -FilePath (Join-Path $Context.InstallDirectory 'ControlPlus.Api.exe') -Environment $environment -WorkingDirectory $Context.InstallDirectory
+    $process=New-ControlPlusInstallerProcess -FilePath (Join-Path $Context.InstallDirectory 'ControlPlus.Api.exe') -Arguments @() -Environment $environment -WorkingDirectory $Context.InstallDirectory
     if(-not $process.Start()){throw 'RECOVERY_SERVICE_START_FAILED'}
     $process.StandardInput.Close()
     $TestContext.TestApiProcess=$process;$TestContext.TestApiOutput=$process.StandardOutput.ReadToEndAsync();$TestContext.TestApiError=$process.StandardError.ReadToEndAsync()
