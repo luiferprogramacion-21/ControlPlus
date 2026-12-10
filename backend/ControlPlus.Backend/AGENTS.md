@@ -1311,3 +1311,5 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 - El 10 de diciembre el usuario eligió la propuesta A para el carné de operador en 1.1.2. Incluye el logo completo a la izquierda, el nombre del negocio debajo y una ola suave azul con borde naranja. La impresión térmica adapta la cabecera a blanco y negro.
 
 - Desde la entrega del carné, el formato visible aprobado es XX.YY.ZZ. Mayor, menor y parche tienen dos dígitos cada uno (00–99). Por ejemplo, 01.04.02. La fuente npm conserva la forma numérica 1.4.2. Etiquetas y carpetas usan v01.04.02.
+
+- Corrección 01.01.03. El asistente comprueba y abre la misma herramienta de recuperación dentro del paquete. Cuando falta, deshabilita la opción y muestra el motivo junto a ella.

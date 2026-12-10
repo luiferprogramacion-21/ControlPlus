@@ -79,6 +79,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
        <TextBlock Text="¿Qué necesitas hacer?" FontWeight="SemiBold" Margin="0,0,0,10"/>
        <RadioButton x:Name="NewInstallation" Content="Crear un negocio nuevo y vacío" IsChecked="True" GroupName="InstallerTask" Margin="0,0,0,10"/>
        <RadioButton x:Name="RecoverInstallation" Content="Recuperar los datos desde una copia de respaldo" GroupName="InstallerTask"/>
+       <TextBlock x:Name="RecoveryUnavailable" Visibility="Collapsed" Foreground="#A83232" Margin="0,5,0,0" Text="Falta la herramienta de recuperación. Extrae el ZIP completo y vuelve a abrir Instalar.cmd."/>
       </StackPanel></Border>
       <Border Background="White" BorderBrush="#C7D0DA" BorderThickness="1" CornerRadius="8" Padding="20"><StackPanel>
        <TextBlock Text="Antes de comenzar" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,16"/>
@@ -176,7 +177,16 @@ $script:postgresCheckAttemptRevision = -1; $script:postgresCheckWorker = $null; 
 $script:postgresCheckErrorTask = $null; $script:postgresCheckResponseValid = $false; $script:postgresCheckProtocolInvalid = $false
 $script:postgresCheckErrorCode = ''; $script:postgresCheckDeadline = $null
 $script:canInstallHere = $true
-$script:canRecoverHere = Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Show-ControlPlusRecovery.ps1') -PathType Leaf
+function Get-InstallerRecoveryPath([string]$Directory) {
+    foreach ($relative in @('recovery\Show-ControlPlusRecovery.ps1','Show-ControlPlusRecovery.ps1')) {
+        $path = Join-Path $Directory $relative
+        if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
+    }
+}
+$script:recoveryFile = Get-InstallerRecoveryPath $PSScriptRoot
+$script:canRecoverHere = [bool]$script:recoveryFile
+$ui.RecoverInstallation.IsEnabled = $script:canRecoverHere
+if (-not $script:canRecoverHere) { $window.FindName('RecoveryUnavailable').Visibility = 'Visible' }
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
 . (Join-Path $PSScriptRoot 'Set-ControlPlusBrowser.ps1')
@@ -531,11 +541,9 @@ $ui.Next.Add_Click({
     if ($script:page -eq 0 -and $ui.RecoverInstallation.IsChecked) {
         if ($preview -or -not $script:canRecoverHere) { return }
         try {
-            $recoveryFile=Join-Path $PSScriptRoot 'recovery\Show-ControlPlusRecovery.ps1'
-            if(-not (Test-Path -LiteralPath $recoveryFile -PathType Leaf)){$recoveryFile=Join-Path $PSScriptRoot 'Show-ControlPlusRecovery.ps1'}
-            if(-not (Test-Path -LiteralPath $recoveryFile -PathType Leaf)){throw 'Falta la herramienta de recuperacion.'}
+            if(-not (Test-Path -LiteralPath $script:recoveryFile -PathType Leaf)){throw 'Falta la herramienta de recuperacion.'}
             $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-            Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "'+$recoveryFile+'"') -ErrorAction Stop | Out-Null
+            Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "'+$script:recoveryFile+'"') -ErrorAction Stop | Out-Null
             $window.Close()
         }
         catch { $ui.FormError.Text='No fue posible abrir la recuperación. Extrae de nuevo el paquete completo y abre Recuperar.cmd.' }

@@ -1,5 +1,9 @@
 # Cambios de ControlPlus
 
+## 01.01.03 — 10 de diciembre de 2026
+
+- El instalador abre la herramienta de recuperación incluida en la subcarpeta del ZIP. Si falta, deshabilita la opción y explica cómo recuperar los archivos necesarios.
+
 ## 01.01.02 — 10 de diciembre de 2026
 
 - El sistema, el instalador y la carpeta de entrega muestran la versión con dos dígitos por bloque.

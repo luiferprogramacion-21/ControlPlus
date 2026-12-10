@@ -4,7 +4,7 @@ $guiPath = Join-Path $PSScriptRoot 'Show-ControlPlusInstaller.ps1'
 $tokens = $null; $parseErrors = $null
 $guiAst = [Management.Automation.Language.Parser]::ParseFile($guiPath, [ref]$tokens, [ref]$parseErrors)
 if (@($parseErrors).Count -ne 0) { throw 'La pantalla de instalación tiene errores de sintaxis.' }
-$functionNames = @('Update-InstallerButtons','Reset-PostgresAccessCheck','Get-PostgresConnectionMessage',
+$functionNames = @('Get-InstallerRecoveryPath','Update-InstallerButtons','Reset-PostgresAccessCheck','Get-PostgresConnectionMessage',
     'Receive-PostgresCheckEvent','Complete-PostgresAccessCheck')
 foreach ($definition in $guiAst.FindAll({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] }, $false)) {
     if ($functionNames -contains $definition.Name) { . ([scriptblock]::Create($definition.Extent.Text)) }
@@ -27,6 +27,19 @@ Describe 'Comprobación de PostgreSQL existente en la pantalla' {
         Update-InstallerButtons
         $script:ui.Next.IsEnabled | Should Be $false
         $script:ui.CheckPostgres.IsEnabled | Should Be $true
+    }
+
+    It 'Activa Abrir recuperación con la estructura del ZIP incluso si la instalación nueva está bloqueada' {
+        $root = (New-Item -ItemType Directory -Path (Join-Path $TestDrive 'paquete')).FullName
+        Get-InstallerRecoveryPath $root | Should BeNullOrEmpty
+        New-Item -ItemType Directory -Path (Join-Path $root 'recovery') | Out-Null
+        $file = (New-Item -ItemType File -Path (Join-Path $root 'recovery\Show-ControlPlusRecovery.ps1')).FullName
+        (Get-InstallerRecoveryPath $root) | Should Be $file
+        $script:page=0; $script:canInstallHere=$false; $script:canRecoverHere=[bool](Get-InstallerRecoveryPath $root)
+        $script:ui.RecoverInstallation=[pscustomobject]@{IsChecked=$true}
+        Update-InstallerButtons
+        $script:ui.Next.IsEnabled | Should Be $true
+        $script:ui.Next.Content | Should Be 'Abrir recuperación'
     }
 
     It 'Permite continuar solo con respuesta de PostgreSQL 18 y salida correcta' {

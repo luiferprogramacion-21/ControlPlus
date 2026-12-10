@@ -733,3 +733,5 @@ Al pulsar **Continuar** en la instalación nueva, si aparece un aviso, pulsa **A
 En **Usuarios → Abrir ficha → Carné** puedes volver a imprimir o descargar un carné vigente con el logo de ControlPlus y la franja curva. Usa **Imprimir carné** para el rollo térmico o **Descargar PDF** para obtener el carné en color a tamaño de tarjeta.
 
 Desde la entrega del carné, la pantalla de ingreso y el menú de cuenta muestran la versión como **01.01.02**, con dos dígitos para mayor, menor y parche.
+
+Para abrir la recuperación, extrae el ZIP completo y elige **Recuperar los datos desde una copia de respaldo → Abrir recuperación**. También puedes abrir **Recuperar.cmd** en la carpeta principal. El asistente presenta el resumen de la copia antes de confirmar la restauración.
