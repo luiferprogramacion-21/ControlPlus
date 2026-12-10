@@ -32,11 +32,12 @@ function Get-ControlPlusPostgreSqlPlan {
 function Assert-ControlPlusPostgreSqlPassword {
     param([string]$Password,[string]$Confirmation)
     # Evitar ambigüedad en el formato key=value del optionfile de InstallBuilder.
-    if ($Password -cnotmatch '^[A-Za-z0-9!@%_+.-]{12,128}$' -or
-        $Password -cnotmatch '[A-Z]' -or $Password -cnotmatch '[a-z]' -or $Password -notmatch '[0-9]' -or
-        $Password -cne $Confirmation) {
-        throw 'La contraseña nueva de PostgreSQL debe coincidir, tener al menos 12 caracteres, mayúscula, minúscula y número. Puede usar ! @ % _ + . -'
-    }
+    if ($Password.Length -lt 12 -or $Password.Length -gt 128) { throw 'La contraseña de PostgreSQL debe tener entre 12 y 128 caracteres.' }
+    if ($Password -cmatch '[^A-Za-z0-9!@%_+.-]') { throw 'La contraseña de PostgreSQL contiene un carácter no permitido. Usa letras de A a Z, números o los símbolos ! @ % _ + . - sin espacios.' }
+    if ($Password -cnotmatch '[A-Z]') { throw 'Añade una mayúscula a la contraseña de PostgreSQL.' }
+    if ($Password -cnotmatch '[a-z]') { throw 'Añade una minúscula a la contraseña de PostgreSQL.' }
+    if ($Password -notmatch '[0-9]') { throw 'Añade un número a la contraseña de PostgreSQL.' }
+    if ($Password -cne $Confirmation) { throw 'La confirmación de PostgreSQL no coincide. Vuelve a escribirla.' }
 }
 
 function Assert-ControlPlusPostgreSqlPayload {

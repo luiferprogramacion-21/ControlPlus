@@ -427,20 +427,24 @@ function Test-InstallerForm([int]$Page) {
     if ($Page -eq 1) {
         if ([string]::IsNullOrWhiteSpace($ui.Business.Text)) { $ui.FormError.Text='Escribe el nombre del negocio.'; $ui.Business.Focus() | Out-Null; return $false }
         if ([string]::IsNullOrWhiteSpace($ui.AdminName.Text)) { $ui.FormError.Text='Escribe el nombre del Administrador.'; $ui.AdminName.Focus() | Out-Null; return $false }
-        if ($ui.AdminUser.Text.Trim() -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$') { $ui.FormError.Text='El usuario debe tener de 3 a 50 letras, números, punto, guion o guion bajo.'; $ui.AdminUser.Focus() | Out-Null; return $false }
+        if ($ui.AdminUser.Text.Trim() -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$') { $ui.FormError.Text='El usuario debe comenzar con letra o número y tener de 3 a 50 caracteres. También admite punto, guion y guion bajo.'; $ui.AdminUser.Focus() | Out-Null; return $false }
         if ($ui.AdminPassword.Password -notmatch '^[0-9]{4}$') { $ui.FormError.Text='La contraseña de ControlPlus debe tener 4 números.'; $ui.AdminPassword.Focus() | Out-Null; return $false }
         if ($ui.AdminPassword.Password -cne $ui.AdminConfirm.Password) { $ui.FormError.Text='La confirmación de la contraseña de ingreso no coincide. Escríbela de nuevo.'; $ui.AdminConfirm.Focus() | Out-Null; return $false }
     }
     if ($Page -eq 2) {
         if ([string]::IsNullOrEmpty($ui.PgPassword.Password)) { $ui.FormError.Text=$(if ($script:postgresPlan -eq 'Existing') { 'Escribe la contraseña actual del usuario postgres.' } else { 'Crea y confirma la contraseña de PostgreSQL.' }); $ui.PgPassword.Focus() | Out-Null; return $false }
         if ($script:postgresPlan -eq 'Install') {
-            try { Assert-ControlPlusPostgreSqlPassword $ui.PgPassword.Password $ui.PgConfirm.Password }
-            catch { $ui.FormError.Text='La contraseña nueva de PostgreSQL requiere 12 a 128 caracteres permitidos, mayúscula, minúscula, número y confirmación igual.'; $ui.PgPassword.Focus() | Out-Null; return $false }
+            try { Assert-ControlPlusPostgreSqlPassword $ui.PgPassword.Password $ui.PgPassword.Password }
+            catch { $ui.FormError.Text=$_.Exception.Message; $ui.PgPassword.Focus() | Out-Null; return $false }
         }
+        if ($script:postgresPlan -eq 'Install' -and $ui.PgPassword.Password -cne $ui.PgConfirm.Password) { $ui.FormError.Text='La confirmación de PostgreSQL no coincide. Vuelve a escribirla.'; $ui.PgConfirm.Focus() | Out-Null; return $false }
         if ($script:postgresPlan -eq 'Existing' -and (-not $script:postgresAccessChecked -or $script:postgresCheckBusy)) { $ui.FormError.Text='Pulsa Comprobar conexión y espera la confirmación de acceso para continuar.'; $ui.CheckPostgres.Focus() | Out-Null; return $false }
         if ($ui.BackupPassword.Password.Length -lt 12) { $ui.FormError.Text='La contraseña de las copias debe tener al menos 12 caracteres.'; $ui.BackupPassword.Focus() | Out-Null; return $false }
         if ($ui.BackupPassword.Password -cne $ui.BackupConfirm.Password) { $ui.FormError.Text='La confirmación de la contraseña de las copias no coincide. Escríbela de nuevo.'; $ui.BackupConfirm.Focus() | Out-Null; return $false }
-        if (-not $ui.BackupsLater.IsChecked -and ([string]::IsNullOrWhiteSpace($ui.LocalFolder.Text) -or [string]::IsNullOrWhiteSpace($ui.ExternalFolder.Text))) { $ui.FormError.Text='Elige las dos carpetas o marca Configurar las carpetas de respaldo después de instalar.'; return $false }
+        if (-not $ui.BackupsLater.IsChecked) {
+            if ([string]::IsNullOrWhiteSpace($ui.LocalFolder.Text)) { $ui.FormError.Text='Elige la carpeta de la copia local.'; $ui.LocalFolder.Focus() | Out-Null; return $false }
+            if ([string]::IsNullOrWhiteSpace($ui.ExternalFolder.Text)) { $ui.FormError.Text='Elige la carpeta de la copia externa.'; $ui.ExternalFolder.Focus() | Out-Null; return $false }
+        }
     }
     return $true
 }
@@ -538,7 +542,10 @@ $ui.Next.Add_Click({
         return
     }
     if ($script:page -eq 4) { if (-not $script:busy) { $window.Close() }; return }
-    if (-not (Test-InstallerForm $script:page)) { return }
+    if (-not (Test-InstallerForm $script:page)) {
+        [Windows.MessageBox]::Show($window, $ui.FormError.Text, 'Revisa el campo indicado', 'OK', 'Warning') | Out-Null
+        return
+    }
     if ($script:page -eq 3) { Start-InstallerWorker; return }
     Show-InstallerPage ($script:page+1)
 })

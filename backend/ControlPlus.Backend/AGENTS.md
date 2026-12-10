@@ -1306,3 +1306,5 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
   documentos de 1.1.0. No hay migración nueva y el agente no accede a la base real.
 - Las pruebas aisladas del instalador se amplían para confirmar recuperación, conservación de la base anterior,
   rollback posterior al intercambio y descarte en un clúster temporal `controlplus_test_*`, fuera de 5432/5000.
+
+- Decisión del 10 de diciembre de 2026. Al continuar con un campo inválido, el asistente de instalación nueva muestra un aviso emergente con la causa y enfoca el campo.
