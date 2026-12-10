@@ -3,8 +3,8 @@
 
 function Test-ControlPlusProductVersion {
     param([AllowNull()][AllowEmptyString()][string]$Version)
-    # Misma versión de entrega X.Y.Z que Directory.Build.props: sin sufijos ni ceros iniciales.
-    return $Version -cmatch '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
+    # Admite manifiestos históricos y el formato visible de las nuevas entregas.
+    return $Version -cmatch '\A[0-9]{2}\.[0-9]{2}\.[0-9]{2}\z' -or $Version -cmatch '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
 }
 
 function Get-ControlPlusPackageProductVersion {
@@ -20,7 +20,7 @@ function Get-ControlPlusPackageProductVersion {
     }
     catch { throw 'No se pudo leer la versión del producto en package.json y package-lock.json.' }
     if ($package -isnot [Collections.IDictionary] -or $package['version'] -isnot [string] -or
-        -not (Test-ControlPlusProductVersion $package['version'])) {
+        $package['version'] -cnotmatch '\A(0|[1-9][0-9]?)(\.(0|[1-9][0-9]?)){2}\z') {
         throw 'frontend/package.json debe definir una versión semántica válida del producto (por ejemplo, 1.0.0).'
     }
     $version = $package['version']
@@ -30,7 +30,7 @@ function Get-ControlPlusPackageProductVersion {
         $lock['packages']['']['version'] -isnot [string] -or $lock['packages']['']['version'] -cne $version) {
         throw 'La versión de package-lock.json y la de su paquete raíz deben coincidir con frontend/package.json.'
     }
-    return $version
+    return (($version.Split('.') | ForEach-Object { $_.PadLeft(2, '0') }) -join '.')
 }
 
 function Write-ControlPlusInstallerProgress {

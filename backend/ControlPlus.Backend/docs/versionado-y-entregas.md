@@ -13,12 +13,10 @@ El commit Git se conserva como identificación exacta de la compilación.
 Para preparar la próxima entrega, desde `frontend`:
 
 ```powershell
-npm.cmd version 1.1.1 --no-git-tag-version --ignore-scripts
+npm.cmd version 1.1.3 --no-git-tag-version --ignore-scripts
 ```
 
-Usar tres números sin ceros iniciales: `mayor.menor.corrección`. Por ejemplo, `1.0.1` para
-correcciones, `1.1.0` para funciones compatibles y `2.0.0` para cambios incompatibles. Cambiar
-el número no instala el programa ni modifica la base de datos.
+Desde 01.01.02, pantalla, API, instalador, manifiesto y ZIP muestran XX.YY.ZZ. Cada bloque abarca 00 a 99. El primero indica cambios incompatibles, el segundo funcionalidades compatibles y el tercero correcciones, seguridad o rendimiento. Una versión técnica 1.4.2 se publica como 01.04.02, con etiqueta y carpeta v01.04.02. npm y los metadatos numéricos de .NET conservan los componentes numéricos originales.
 
 ## Cierre de una entrega
 
@@ -28,7 +26,7 @@ el número no instala el programa ni modifica la base de datos.
 4. Generar el instalador desde una copia Git limpia, comprobarlo en el entorno temporal y conservar
    sus huellas. Un paquete se identifica por versión y commit; no reemplazar una entrega anterior.
 5. Reunir instalador, documentos finales, notas de cambios y verificación en
-   `Documentos\ControlPlus_Entregas\v<versión>`. El índice `LEEME.txt` indica por dónde comenzar.
+   `OneDrive\Datos adjuntos\ControlPlus_Entregas\v<versión>`. El índice `LEEME.txt` indica por dónde comenzar.
 
 La carpeta de entrega no contiene contraseñas, configuración privada, datos de la tienda ni
 respaldos de operación. Esos elementos se custodian según la guía de respaldo y recuperación.

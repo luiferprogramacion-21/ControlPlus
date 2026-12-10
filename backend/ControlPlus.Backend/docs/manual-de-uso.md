@@ -731,3 +731,5 @@ Estas reglas no se pueden cambiar con permisos:
 Al pulsar **Continuar** en la instalación nueva, si aparece un aviso, pulsa **Aceptar**, corrige el campo indicado y vuelve a continuar. El aviso explica la causa sin mostrar la contraseña.
 
 En **Usuarios → Abrir ficha → Carné** puedes volver a imprimir o descargar un carné vigente con el logo de ControlPlus y la franja curva. Usa **Imprimir carné** para el rollo térmico o **Descargar PDF** para obtener el carné en color a tamaño de tarjeta.
+
+Desde la entrega del carné, la pantalla de ingreso y el menú de cuenta muestran la versión como **01.01.02**, con dos dígitos para mayor, menor y parche.

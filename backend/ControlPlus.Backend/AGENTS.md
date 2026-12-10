@@ -1309,4 +1309,5 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 
 - Decisión del 10 de diciembre de 2026. Al continuar con un campo inválido, el asistente de instalación nueva muestra un aviso emergente con la causa y enfoca el campo.
 - El 10 de diciembre el usuario eligió la propuesta A para el carné de operador en 1.1.2. Incluye el logo completo a la izquierda, el nombre del negocio debajo y una ola suave azul con borde naranja. La impresión térmica adapta la cabecera a blanco y negro.
-- El 10 de diciembre el usuario eligió la propuesta A para el carné de operador en 1.1.2. Incluye el logo completo a la izquierda, el nombre del negocio debajo y una ola suave azul con borde naranja. La impresión térmica adapta la cabecera a blanco y negro.
+
+- Desde la entrega del carné, el formato visible aprobado es XX.YY.ZZ. Mayor, menor y parche tienen dos dígitos cada uno (00–99). Por ejemplo, 01.04.02. La fuente npm conserva la forma numérica 1.4.2. Etiquetas y carpetas usan v01.04.02.

@@ -3,7 +3,7 @@
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
 
 Describe 'Versión semántica del producto' {
-    foreach ($version in @('1.0.0', '0.0.0', '10.20.30')) {
+    foreach ($version in @('1.0.0', '0.0.0', '10.20.30', '01.04.02')) {
         It ('Acepta ' + $version) { (Test-ControlPlusProductVersion $version) | Should Be $true }
     }
     foreach ($version in @($null, '', '1', 'v1.0.0', '01.0.0', '1.02.3', '1.0.01', '1.0.0-01', '1.0.0-rc..1', '1.0.0+', '1.2.3-rc.1+win64', '1.2.3-0', "1.0.0`n")) {
@@ -19,7 +19,7 @@ Describe 'Fuente única y coherencia del lockfile en PowerShell 5.1' {
         [IO.File]::WriteAllText((Join-Path $script:metadataPath 'package-lock.json'), '{"version":"1.0.0","packages":{"":{"version":"1.0.0"}}}')
     }
     It 'Lee la versión única incluyendo packages con clave raíz vacía' {
-        (Get-ControlPlusPackageProductVersion $script:metadataPath) | Should Be '1.0.0'
+        (Get-ControlPlusPackageProductVersion $script:metadataPath) | Should Be '01.00.00'
     }
     It 'Rechaza el lockfile con otra versión global' {
         [IO.File]::WriteAllText((Join-Path $script:metadataPath 'package-lock.json'), '{"version":"2.0.0","packages":{"":{"version":"1.0.0"}}}')

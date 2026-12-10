@@ -104,8 +104,11 @@ if (Test-Path -LiteralPath $logoPath) { $ui.Logo.Source=New-Object Windows.Media
 try {
     $manifestPath=Join-Path $PSScriptRoot 'manifest.json'
     if (Test-Path -LiteralPath $manifestPath) { $version=(Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json).productVersion }
-    else { $version=(Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\frontend\package.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version }
-    if ([string]$version -cmatch '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { $ui.VersionText.Text='ControlPlus '+$version+' · Windows 64 bits' }
+    else {
+        . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
+        $version=Get-ControlPlusPackageProductVersion (Join-Path $PSScriptRoot '..\..\frontend')
+    }
+    if ([string]$version -cmatch '\A[0-9]{2}\.[0-9]{2}\.[0-9]{2}\z' -or [string]$version -cmatch '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { $ui.VersionText.Text='ControlPlus '+$version+' · Windows 64 bits' }
 } catch { }
 
 function Update-RecoveryButtons {

@@ -18,7 +18,7 @@ public sealed class RecoveryCommandTests
         Assert.Equal(39, ids.Length);
         Assert.Equal(ids.OrderBy(id => id, StringComparer.Ordinal), ids);
         Assert.Equal("20261124020000_ClosedShiftPaymentCorrectionV1", ids[^1]);
-        Assert.Matches(@"^\d+\.\d+\.\d+$", body.RootElement.GetProperty("productVersion").GetString()!);
+        Assert.Matches(@"^[0-9]{2}\.[0-9]{2}\.[0-9]{2}$", body.RootElement.GetProperty("productVersion").GetString()!);
     }
 
     [Fact]

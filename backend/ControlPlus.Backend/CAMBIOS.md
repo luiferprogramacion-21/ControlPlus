@@ -1,11 +1,8 @@
 # Cambios de ControlPlus
 
-## 1.1.2 — 10 de diciembre de 2026
+## 01.01.02 — 10 de diciembre de 2026
 
-- El carné de operador lleva el logo completo de ControlPlus a la izquierda, el nombre del establecimiento debajo y una ola suave sobre los datos del operador. El diseño se usa en pantalla, JPG, PDF e impresión térmica.
-
-## 1.1.2 — 10 de diciembre de 2026
-
+- El sistema, el instalador y la carpeta de entrega muestran la versión con dos dígitos por bloque.
 - El carné de operador lleva el logo completo de ControlPlus a la izquierda, el nombre del establecimiento debajo y una ola suave sobre los datos del operador. El diseño se usa en pantalla, JPG, PDF e impresión térmica.
 
 ## 1.1.1 — 10 de diciembre de 2026

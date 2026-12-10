@@ -4,16 +4,16 @@
     <_ControlPlusPackageJson>$(MSBuildThisFileDirectory)frontend/package.json</_ControlPlusPackageJson>
     <_ControlPlusPackageJsonText Condition="Exists('$(_ControlPlusPackageJson)')">$([System.IO.File]::ReadAllText('$(_ControlPlusPackageJson)'))</_ControlPlusPackageJsonText>
     <ControlPlusVersion>$([System.Text.RegularExpressions.Regex]::Match('$(_ControlPlusPackageJsonText)', '&quot;version&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Groups[1].Value)</ControlPlusVersion>
-    <_ControlPlusVersionIsValid>$([System.Text.RegularExpressions.Regex]::IsMatch('$(ControlPlusVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'))</_ControlPlusVersionIsValid>
+    <_ControlPlusVersionIsValid>$([System.Text.RegularExpressions.Regex]::IsMatch('$(ControlPlusVersion)', '^(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$'))</_ControlPlusVersionIsValid>
     <Version>$(ControlPlusVersion)</Version>
     <VersionPrefix>$(ControlPlusVersion)</VersionPrefix>
     <AssemblyVersion>$(ControlPlusVersion).0</AssemblyVersion>
     <FileVersion>$(ControlPlusVersion).0</FileVersion>
-    <InformationalVersion>$(ControlPlusVersion)</InformationalVersion>
+    <InformationalVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(ControlPlusVersion)', '\b([0-9])\b', '0$1'))</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <Target Name="ValidateControlPlusVersion" BeforeTargets="PrepareForBuild;GenerateNuspec">
     <Error Condition="!Exists('$(_ControlPlusPackageJson)')" Text="No se encontró frontend/package.json, fuente de la versión de ControlPlus." />
-    <Error Condition="'$(_ControlPlusVersionIsValid)' != 'True'" Text="La versión de frontend/package.json debe tener el formato numérico X.Y.Z, sin sufijos ni ceros iniciales." />
+    <Error Condition="'$(_ControlPlusVersionIsValid)' != 'True'" Text="La versión de frontend/package.json debe tener el formato numérico X.Y.Z, con cada bloque entre 0 y 99, sin sufijos ni ceros iniciales." />
   </Target>
 </Project>

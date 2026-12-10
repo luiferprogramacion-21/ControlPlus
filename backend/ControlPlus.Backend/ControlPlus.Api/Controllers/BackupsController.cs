@@ -27,7 +27,7 @@ public sealed class BackupsController(CurrentActorContextResolver actorContextRe
         try
         {
             var bytes = RecoveryKitBuilder.Create(Path.Combine(AppContext.BaseDirectory, "recovery"));
-            var version = typeof(BackupsController).Assembly.GetName().Version!.ToString(3);
+            var version = ReleaseVersion.Display;
             return File(bytes, "application/zip", $"ControlPlus-Recuperacion-{version}.zip");
         }
         catch (IOException)

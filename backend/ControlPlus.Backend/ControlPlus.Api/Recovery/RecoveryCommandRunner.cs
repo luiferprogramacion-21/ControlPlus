@@ -27,7 +27,7 @@ public static class RecoveryCommandRunner
             await output.WriteLineAsync(JsonSerializer.Serialize(new
             {
                 code = "RECOVERY_INFO_OK",
-                productVersion = typeof(RecoveryCommandRunner).Assembly.GetName().Version!.ToString(3),
+                productVersion = ReleaseVersion.Display,
                 expectedMigrations = migrations
             }));
             return 0;

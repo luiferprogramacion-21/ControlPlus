@@ -58,7 +58,7 @@ public sealed class HealthVersionTests
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("healthy", body.RootElement.GetProperty("status").GetString());
         Assert.Equal("ControlPlus.Api", body.RootElement.GetProperty("service").GetString());
-        Assert.Equal(ReadProductVersion(), body.RootElement.GetProperty("version").GetString());
+        Assert.Equal(DisplayVersion(ReadProductVersion()), body.RootElement.GetProperty("version").GetString());
         Assert.InRange(body.RootElement.GetProperty("timestampUtc").GetDateTimeOffset(),
             DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddMinutes(1));
     }
@@ -75,9 +75,11 @@ public sealed class HealthVersionTests
         {
             Assert.Equal(productVersion + ".0", assembly.GetName().Version!.ToString());
             Assert.Equal(productVersion + ".0", assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()!.Version);
-            Assert.Equal(productVersion, assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+            Assert.Equal(DisplayVersion(productVersion), assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
         }
     }
+
+    private static string DisplayVersion(string version) => string.Join('.', version.Split('.').Select(part => part.PadLeft(2, '0')));
 
     private static string ReadProductVersion()
     {
