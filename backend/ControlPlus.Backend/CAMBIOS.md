@@ -1,5 +1,9 @@
 # Cambios de ControlPlus
 
+## 1.1.1 — 10 de diciembre de 2026
+
+- Al continuar la instalación nueva, un aviso indica el campo que requiere atención y explica cómo corregirlo. Las contraseñas de PostgreSQL tienen avisos específicos para longitud, caracteres, mayúsculas, minúsculas, números y confirmación.
+
 ## 1.1.0 — 9 de diciembre de 2026
 
 - El instalador distingue **Instalar desde cero** y **Recuperar desde una copia**.
