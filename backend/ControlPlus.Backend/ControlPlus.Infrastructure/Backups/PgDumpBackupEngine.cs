@@ -38,7 +38,7 @@ public sealed partial class PgDumpBackupEngine(IOptions<BackupOptions> options, 
         var dumpExit = await RunAsync("pg_dump.exe",
             ["-w", "-h", builder.Host ?? "127.0.0.1", "-p", builder.Port.ToString(CultureInfo.InvariantCulture),
              "-U", builder.Username ?? string.Empty, "-d", builder.Database ?? string.Empty,
-             "-Fc", "-f", target],
+             "--exclude-schema=controlplus_recuperacion", "-Fc", "-f", target],
             builder.Password, cancellationToken);
         if (dumpExit != 0 || !File.Exists(target))
             throw new BackupStepException($"pg_dump terminó con error (código {dumpExit}).");
@@ -151,8 +151,12 @@ public sealed partial class PgDumpBackupEngine(IOptions<BackupOptions> options, 
 
     public bool CopyExists(string path) => File.Exists(path);
 
-    public async Task<RestoreTestResult> TestRestoreAsync(string copyPath, bool encrypted, string? expectedSha256,
-        CancellationToken cancellationToken)
+    public Task<RestoreTestResult> TestRestoreAsync(string copyPath, bool encrypted, string? expectedSha256,
+        CancellationToken cancellationToken) =>
+        ReadVerifiedCopyAsync(copyPath, encrypted, expectedSha256, null, cancellationToken);
+
+    public async Task<RestoreTestResult> ReadVerifiedCopyAsync(string copyPath, bool encrypted, string? expectedSha256,
+        Func<NpgsqlConnection, CancellationToken, Task>? read, CancellationToken cancellationToken)
     {
         var watch = Stopwatch.StartNew();
         var connection = configuration.GetConnectionString(BackupOptions.ConnectionStringName);
@@ -177,7 +181,8 @@ public sealed partial class PgDumpBackupEngine(IOptions<BackupOptions> options, 
             created = true;
             var exit = await RunAsync("pg_restore.exe",
                 ["-w", "-h", builder.Host ?? "127.0.0.1", "-p", builder.Port.ToString(CultureInfo.InvariantCulture),
-                 "-U", builder.Username ?? string.Empty, "-d", database, "--no-owner", "--no-acl", "--exit-on-error", plainPath],
+                 "-U", builder.Username ?? string.Empty, "-d", database, "--no-owner", "--no-acl",
+                 "--exclude-schema=controlplus_recuperacion", "--exit-on-error", plainPath],
                 builder.Password, cancellationToken);
             if (exit != 0)
                 return new RestoreTestResult(true, false, watch.Elapsed, null, $"pg_restore terminó con error (código {exit}).");
@@ -191,6 +196,7 @@ public sealed partial class PgDumpBackupEngine(IOptions<BackupOptions> options, 
             _ = await ScalarAsync(restored, "SELECT count(*) FROM catalogo.producto", cancellationToken);
             _ = await ScalarAsync(restored, "SELECT count(*) FROM ventas.venta", cancellationToken);
             var applicationOk = migrations > 0 && establishments > 0;
+            if (applicationOk && read is not null) await read(restored, cancellationToken);
             return new RestoreTestResult(true, applicationOk, watch.Elapsed, migrations,
                 applicationOk ? null : "La base restaurada no tiene historial de migraciones o establecimiento.");
         }

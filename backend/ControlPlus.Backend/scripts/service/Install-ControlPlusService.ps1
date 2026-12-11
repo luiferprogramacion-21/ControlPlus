@@ -129,6 +129,11 @@ try {
     # 4. Configuración protegida
     New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
     $temporary = $secretsFile + '.nuevo'
+    if (Test-Path -LiteralPath $secretsFile) {
+        $existingRecovery = (Get-Content -LiteralPath $secretsFile -Raw -Encoding UTF8 | ConvertFrom-Json).ConnectionStrings.ControlPlusRecovery
+        if ($existingRecovery) { $tree.ConnectionStrings.ControlPlusRecovery = $existingRecovery }
+        $existingRecovery = $null
+    }
     [IO.File]::WriteAllText($temporary, ($tree | ConvertTo-Json -Depth 10), (New-Object Text.UTF8Encoding($false)))
     & icacls.exe $temporary /inheritance:r /grant:r '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'No se pudieron restringir los permisos del archivo de configuración.' }

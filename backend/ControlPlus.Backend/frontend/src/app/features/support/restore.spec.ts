@@ -13,7 +13,7 @@ const overview: RestoreOverview = {
 };
 
 describe('Restauración', () => {
-  const api = { restoreOverview: vi.fn(), restoreTest: vi.fn(), updateRestoreGoals: vi.fn(), recoveryTool: vi.fn() };
+  const api = { restoreOverview: vi.fn(), restoreTest: vi.fn(), updateRestoreGoals: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -61,32 +61,12 @@ describe('Restauración', () => {
     expect(fixture.componentInstance.rto(74040)).toBe('1.234 horas');
   });
 
-  it('descarga la herramienta local sin iniciar una restauración desde la pantalla', async () => {
+  it('abre la pantalla de credenciales con la copia elegida', async () => {
     const fixture = await create();
-    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>);
-    expect(buttons.find(b => b.textContent?.trim() === 'Restaurar operación')?.disabled).toBe(false);
-    api.recoveryTool.mockResolvedValue(new Blob(['public tool'], { type: 'application/zip' }));
-    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:recovery-tool');
-    const revokeUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    await fixture.componentInstance.downloadRecovery(); fixture.detectChanges();
-    expect(api.recoveryTool).toHaveBeenCalledOnce();
+    const link = fixture.nativeElement.querySelector('.restore-choice') as HTMLAnchorElement;
+    expect(link.pathname).toBe('/operacion/soporte/restauracion/recuperar');
+    expect(new URL(link.href).searchParams.get('copia')).toBe('c3');
     expect(api.restoreTest).not.toHaveBeenCalled();
-    expect(click).toHaveBeenCalledOnce(); expect(revokeUrl).toHaveBeenCalledWith('blob:recovery-tool');
-    expect(fixture.nativeElement.textContent).toContain('Herramienta descargada.');
-    expect(fixture.nativeElement.textContent).toContain('RESTAURAR');
-    createUrl.mockRestore(); revokeUrl.mockRestore(); click.mockRestore();
-  });
-
-  it('impide descargas repetidas y muestra los rechazos sin iniciar recuperación', async () => {
-    const c = (await create()).componentInstance;
-    let reject!: (error: unknown) => void;
-    api.recoveryTool.mockReturnValue(new Promise<Blob>((_, fail) => { reject = fail; }));
-    const pending = c.downloadRecovery(); await c.downloadRecovery();
-    expect(api.recoveryTool).toHaveBeenCalledOnce();
-    reject(new HttpErrorResponse({ status: 403 })); await pending;
-    expect(c.error()).not.toBe(''); expect(c.recoveryInstructions()).toBe(false);
-    expect(c.downloadingRecovery()).toBe(false);
   });
 
   it('prueba la copia seleccionada, muestra el resultado y recarga la última prueba', async () => {

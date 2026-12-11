@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { authorizationContext } from '../../core/api';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { groupedNumber } from '../../shared/number-input';
@@ -31,6 +32,10 @@ export interface BackupStatus {
 }
 
 export interface RestorableCopy { copyId: string; backupAt: string; destinationType: BackupDestinationType; sizeBytes: number | null; verified: boolean; available: boolean; }
+export interface RecoveryReview {
+  receipt: string;
+  summary: { business: string; products: number; sales: number; latestSale: string | null };
+}
 export interface RestoreTest {
   id: string; copyId: string; startedAt: string; finishedAt: string | null; result: string;
   rpoObservedMinutes: number | null; rtoObservedMinutes: number | null; integrityVerified: boolean; applicationVerified: boolean; error: string | null;
@@ -78,7 +83,19 @@ export class SupportApi {
   status(): Promise<BackupStatus> { return firstValueFrom(this.http.get<BackupStatus>('/api/backups/status')); }
   run(): Promise<unknown> { return firstValueFrom(this.http.post('/api/backups/run', null)); }
   restoreOverview(): Promise<RestoreOverview> { return firstValueFrom(this.http.get<RestoreOverview>('/api/backups/restore')); }
-  recoveryTool(): Promise<Blob> { return firstValueFrom(this.http.get('/api/backups/recovery-tool', { responseType: 'blob' })); }
+  authorizeRecovery(password: string): Promise<{ ticket: string; copies: RestorableCopy[] }> {
+    return firstValueFrom(this.http.post<{ ticket: string; copies: RestorableCopy[] }>(
+      '/api/backups/restore/authorize', { password }, { context: authorizationContext() }));
+  }
+  reviewRecovery(ticket: string, copyId: string): Promise<RecoveryReview> {
+    return firstValueFrom(this.http.post<RecoveryReview>('/api/backups/restore/review', { ticket, copyId }));
+  }
+  applyRecovery(receipt: string, confirmation: string, accepted: boolean): Promise<unknown> {
+    return firstValueFrom(this.http.post('/api/backups/restore/apply', { receipt, confirmation, accepted }));
+  }
+  recoveryResult(receipt: string): Promise<{ state: string }> {
+    return firstValueFrom(this.http.get<{ state: string }>(`/api/backups/restore/result/${receipt}`));
+  }
   /** Restores the copy into a temporary database that is dropped afterwards; the real database is never touched. */
   /** Metas de respaldo y recuperación (decisión del usuario del 27/11/2026); devuelve la vista actualizada. */
   updateRestoreGoals(goals: { rpoMinutes: number; rtoMinutes: number; restoreTestDays: number; expectedVersion: number }): Promise<RestoreOverview> {

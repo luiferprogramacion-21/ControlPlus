@@ -30,6 +30,9 @@ public interface IAuthenticationService
         LoginRequest request,
         CancellationToken cancellationToken = default);
 
+    Task<Result> VerifyRestoreAdministratorAsync(Guid sessionUserId, string password,
+        CancellationToken cancellationToken = default);
+
     Task<Result> RecoverInitialAdministratorAsync(
         RecoverInitialAdministratorRequest request,
         CancellationToken cancellationToken = default);

@@ -1,5 +1,9 @@
 # Cambios de ControlPlus
 
+## Próxima entrega
+
+- «Restaurar operación» abre la pantalla de ControlPlus para confirmar la contraseña del Administrador, elegir una copia verificada y revisar el resumen antes de recuperar los datos. Requiere la activación de permisos locales por el instalador.
+
 ## 01.02.01 — 11 de diciembre de 2026
 
 - Catálogo pasa a llamarse Productos. El listado empieza por el nombre y los filtros muestran los conteos de stock bajo, agotados y productos sin precio.

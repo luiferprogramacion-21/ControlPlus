@@ -1,0 +1,59 @@
+<section class="support-page" aria-labelledby="recovery-title">
+  <div class="support-heading">
+    <div><h2 id="recovery-title">Recuperar los datos de la tienda</h2>
+      @if (!outcome()) { <a routerLink="/operacion/soporte/restauracion">Volver a Restauración</a> }
+    </div>
+  </div>
+  @if (outcome()) {
+    <section class="support-panel" role="status">
+      <p>{{ outcome() }}</p>
+      @if (!pending()) { <a routerLink="/ingresar">Iniciar sesión</a> }
+    </section>
+  } @else if (review(); as data) {
+    <form class="support-panel" (ngSubmit)="apply()">
+      <h3>Confirma la recuperación de {{ data.summary.business }}</h3>
+      @for (copy of copies(); track copy.copyId) {
+        @if (copy.copyId === copyId) { <p>{{ copyLabel(copy) }}</p> }
+      }
+      <dl class="support-facts">
+        <div><dt>Productos</dt><dd>{{ data.summary.products }}</dd></div>
+        <div><dt>Ventas</dt><dd>{{ data.summary.sales }}</dd></div>
+        <div><dt>Última venta</dt><dd>{{ (data.summary.latestSale | date:'dd/MM/yyyy HH:mm') || 'Sin ventas' }}</dd></div>
+      </dl>
+      <p class="restore-note">Finaliza el trabajo de todos los usuarios. Las operaciones posteriores a la copia quedarán fuera de los datos recuperados.</p>
+      <label><input type="checkbox" name="accepted" [(ngModel)]="accepted"> Acepto reemplazar los datos actuales por esta copia.</label>
+      <label class="field-label field-label--spaced" for="confirmation">Escribe RESTAURAR para confirmar</label>
+      <input class="text-field" id="confirmation" autocomplete="off" name="confirmation" [(ngModel)]="confirmation">
+      <div class="support-actions">
+        <button class="button button--primary" [disabled]="pending() || !accepted || confirmation !== 'RESTAURAR'">Recuperar datos</button>
+        <a class="button button--secondary" routerLink="/operacion/soporte/restauracion">Cancelar</a>
+      </div>
+    </form>
+  } @else if (!authorized()) {
+    <form class="support-panel" (ngSubmit)="verify()">
+      <h3>Confirma tu identidad</h3>
+      <p>Ingresa tu contraseña de ControlPlus para elegir la copia que quieres recuperar.</p>
+      <label class="field-label" for="recovery-user">Usuario Administrador</label>
+      <input class="text-field" id="recovery-user" readonly [value]="session.user()?.userName ?? ''">
+      <label class="field-label field-label--spaced" for="recovery-password">Contraseña de ControlPlus</label>
+      <input class="text-field" id="recovery-password" type="password" autocomplete="off" name="password" [(ngModel)]="password" required>
+      <div class="support-actions">
+        <button class="button button--primary" [disabled]="pending() || !password">{{ pending() ? 'Verificando…' : 'Continuar' }}</button>
+      </div>
+    </form>
+  } @else {
+    <section class="support-panel">
+      <h3>Elige la copia que vas a recuperar</h3>
+      @if (copies().length) {
+        <label class="field-label" for="recovery-copy">Copia verificada</label>
+        <select id="recovery-copy" class="text-field" [(ngModel)]="copyId" [disabled]="pending()">
+          @for (copy of copies(); track copy.copyId) { <option [value]="copy.copyId">{{ copyLabel(copy) }}</option> }
+        </select>
+        <div class="support-actions"><button type="button" class="button button--primary" (click)="prepare()" [disabled]="pending()">{{ pending() ? 'Comprobando copia…' : 'Revisar copia' }}</button></div>
+      } @else {
+        <p role="status">No hay copias verificadas disponibles. Conecta el disco o comprueba que la copia de la nube esté disponible en este equipo.</p>
+      }
+    </section>
+  }
+  @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
+</section>

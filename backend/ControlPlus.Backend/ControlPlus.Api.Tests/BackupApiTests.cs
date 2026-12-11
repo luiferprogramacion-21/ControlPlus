@@ -73,6 +73,37 @@ public sealed class BackupApiTests : IAsyncLifetime
     }
 
     [Fact, Trait("Category", "Integration")]
+    public async Task RecoveryRequiresTheCurrentAdministratorsOwnPasswordAndCountsFailedAttempts()
+    {
+        using var client = CreateClient();
+        var (token, supervisorToken, _) = await BootstrapAsync(client);
+        SetBearer(client, supervisorToken);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/backups/restore/authorize",
+            new { password = SupervisorPassword })).StatusCode);
+        SetBearer(client, token);
+        var response = await client.PostAsJsonAsync("/api/backups/restore/authorize", new { password = AdminPassword });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var ticket = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("ticket").GetGuid();
+        Assert.NotEqual(Guid.Empty, ticket);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/backups/restore/apply",
+            new { receipt = ticket, confirmation = "RESTAURAR", accepted = true })).StatusCode);
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<ControlPlus.Application.Security.Ports.IUserRepository>();
+        var auth = scope.ServiceProvider.GetRequiredService<IAuthenticationService>();
+        var admin = (await users.GetByUserNameAsync(AdminName))!;
+        var supervisor = (await users.GetByUserNameAsync(SupervisorName))!;
+        var cashier = (await users.GetByUserNameAsync(CashierName))!;
+
+        Assert.True((await auth.VerifyRestoreAdministratorAsync(admin.Id, AdminPassword)).IsSuccess);
+        Assert.True((await auth.VerifyRestoreAdministratorAsync(supervisor.Id, SupervisorPassword)).IsFailure);
+        Assert.True((await auth.VerifyRestoreAdministratorAsync(cashier.Id, CashierPassword)).IsFailure);
+        for (var attempt = 0; attempt < 5; attempt++)
+            Assert.True((await auth.VerifyRestoreAdministratorAsync(admin.Id, SupervisorPassword)).IsFailure);
+        Assert.True((await auth.VerifyRestoreAdministratorAsync(admin.Id, AdminPassword)).IsFailure);
+        Assert.True((await users.GetByIdAsync(admin.Id))!.IsLocked);
+    }
+
+    [Fact, Trait("Category", "Integration")]
     public async Task Run_RecordsTheExecutionAndOneVerifiedCopyPerActiveDestination_AndTheStatusShowsThem()
     {
         using var client = CreateClient();

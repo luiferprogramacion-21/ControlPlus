@@ -72,11 +72,8 @@
     <section class="support-panel restore-real" aria-labelledby="restore-real-title">
       <h3 id="restore-real-title">Recuperar los datos de la tienda</h3>
       <p>La herramienta de recuperación comprueba el archivo y muestra un resumen antes de sustituir los datos. Las operaciones posteriores a la copia elegida no estarán en ella. Finaliza el trabajo de todos los usuarios antes de confirmar.</p>
-      <button class="button button--secondary restore-choice" type="button" (click)="downloadRecovery()" [disabled]="downloadingRecovery()">{{ downloadingRecovery() ? 'Preparando herramienta…' : 'Restaurar operación' }}</button>
-      @if (recoveryInstructions()) {
-        <div class="notice notice--info" role="status"><strong>Herramienta descargada.</strong><span>Extrae todo el ZIP, abre Recuperar.cmd y acepta el permiso de Administrador de Windows. Selecciona tu copia, comprueba el resumen y escribe RESTAURAR solo cuando decidas continuar.</span></div>
-      }
-      <p class="restore-note">Necesitas la contraseña actual de PostgreSQL y, si la copia está protegida, la contraseña de respaldo. También puedes usar Recuperar.cmd del paquete de instalación si ControlPlus no abre.</p>
+      <a class="button button--secondary restore-choice" routerLink="/operacion/soporte/restauracion/recuperar" [queryParams]="{ copia: selectedId() }">Restaurar operación</a>
+      <p class="restore-note">La siguiente pantalla pide la contraseña del Administrador de ControlPlus.</p>
       <p class="restore-note" role="note">Restaurar la operación exige confirmación, verificación y registro de auditoría.</p>
       <p class="restore-note" role="note">Para comprobar que las copias sirven si el computador se pierde, haz el <strong>simulacro de recuperación</strong> con la copia de la nube y la contraseña anotada (manual de uso, 4.11).</p>
     </section>

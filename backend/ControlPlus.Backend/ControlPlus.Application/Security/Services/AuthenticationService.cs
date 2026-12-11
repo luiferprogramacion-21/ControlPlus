@@ -168,36 +168,8 @@ public sealed class AuthenticationService : IAuthenticationService
             return Result.Failure<AuthenticationResult>(SecurityErrors.InvalidCredentials);
         }
 
-        if (!_passwordHasher.Verify(password, user.PasswordHash))
-        {
-            var wasLocked = user.RegisterFailedLogin(now);
-            await _userRepository.UpdateAsync(user, cancellationToken);
-            await AuditWriter.WriteAsync(
-                _auditRepository,
-                _clock,
-                user.Id,
-                AuditAction.LoginFailed,
-                nameof(User),
-                user.Id,
-                new { user.UserName, Reason = "invalid_credentials", Attempt = user.FailedLoginAttempts },
-                cancellationToken);
-
-            if (wasLocked)
-            {
-                await AuditWriter.WriteAsync(
-                    _auditRepository,
-                    _clock,
-                    user.Id,
-                    AuditAction.UserLocked,
-                    nameof(User),
-                    user.Id,
-                    new { user.UserName, FailedLoginAttempts = user.FailedLoginAttempts },
-                    cancellationToken);
-            }
-
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (!await VerifyPasswordAndRecordFailureAsync(user, password, now, cancellationToken))
             return Result.Failure<AuthenticationResult>(SecurityErrors.InvalidCredentials);
-        }
 
         user.RegisterSuccessfulLogin(now);
         await _userRepository.UpdateAsync(user, cancellationToken);
@@ -214,6 +186,60 @@ public sealed class AuthenticationService : IAuthenticationService
 
         // Contraseña de 4 números: quien entra con una anterior debe cambiarla antes de usar el sistema.
         return await IssueAsync(user.Id, !_passwordPolicy.IsCompliant(password), cancellationToken);
+    }
+
+    public async Task<Result> VerifyRestoreAdministratorAsync(Guid sessionUserId, string password,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(password)) return Result.Failure(SecurityErrors.InvalidCredentials);
+        var identity = await _userRepository.GetAuthorizationSnapshotAsync(sessionUserId, cancellationToken);
+        if (identity is null) return Result.Failure(SecurityErrors.InvalidCredentials);
+        return await _loginAttemptCoordinator.ExecuteAsync(identity.UserName.ToUpperInvariant(), async token =>
+        {
+            var current = await _userRepository.GetAuthorizationSnapshotAsync(sessionUserId, token);
+            if (current is null || current.HighestRoleLevel != RoleLevel.Administrador ||
+                !current.PermissionCodes.Contains(PermissionCodes.BackupsManage, StringComparer.OrdinalIgnoreCase))
+                return Result.Failure(ApplicationError.Forbidden());
+
+            var user = await _userRepository.GetByIdAsync(sessionUserId, token);
+            if (user is null || !user.IsActive || !await VerifyPasswordAndRecordFailureAsync(user, password, _clock.UtcNow, token))
+                return Result.Failure(SecurityErrors.InvalidCredentials);
+
+            return Result.Success();
+        }, cancellationToken);
+    }
+
+    private async Task<bool> VerifyPasswordAndRecordFailureAsync(User user, string password, DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (_passwordHasher.Verify(password, user.PasswordHash)) return true;
+        var wasLocked = user.RegisterFailedLogin(now);
+        await _userRepository.UpdateAsync(user, cancellationToken);
+        await AuditWriter.WriteAsync(
+            _auditRepository,
+            _clock,
+            user.Id,
+            AuditAction.LoginFailed,
+            nameof(User),
+            user.Id,
+            new { user.UserName, Reason = "invalid_credentials", Attempt = user.FailedLoginAttempts },
+            cancellationToken);
+
+        if (wasLocked)
+        {
+            await AuditWriter.WriteAsync(
+                _auditRepository,
+                _clock,
+                user.Id,
+                AuditAction.UserLocked,
+                nameof(User),
+                user.Id,
+                new { user.UserName, FailedLoginAttempts = user.FailedLoginAttempts },
+                cancellationToken);
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return false;
     }
 
     public async Task<Result<AuthenticationResult>> RenewAsync(Guid userId, bool passwordChangeRequired = false,

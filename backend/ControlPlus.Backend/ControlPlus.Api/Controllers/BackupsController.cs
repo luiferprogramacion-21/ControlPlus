@@ -5,6 +5,8 @@ using ControlPlus.Application.Security.Contracts;
 using ControlPlus.Api.Recovery;
 using ControlPlus.Domain.Security.Enums;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace ControlPlus.Api.Controllers;
 
@@ -13,6 +15,88 @@ namespace ControlPlus.Api.Controllers;
 public sealed class BackupsController(CurrentActorContextResolver actorContextResolver, IBackupService backups)
     : ApiControllerBase(actorContextResolver)
 {
+    public sealed record RecoveryCredentials([Required, MaxLength(256)] string Password);
+
+    [HttpPost("restore/authorize")]
+    [PermissionAuthorize(PermissionCodes.BackupsManage)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> AuthorizeRecovery(RecoveryCredentials request,
+        [FromServices] IAuthenticationService authentication, [FromServices] IMemoryCache cache,
+        CancellationToken cancellationToken)
+    {
+        var actor = await GetActorAsync(cancellationToken);
+        if (actor is null) return MissingActor();
+        if (actor.HighestRoleLevel != RoleLevel.Administrador) return Forbid();
+        var verified = await authentication.VerifyRestoreAdministratorAsync(actor.UserId, request.Password, cancellationToken);
+        if (verified.IsFailure) return FromResult(verified);
+        var overview = await backups.GetRestoreOverviewAsync(actor, cancellationToken);
+        return FromResult(overview, value =>
+        {
+            var ticket = Guid.NewGuid();
+            cache.Set(("restore", ticket), actor.UserId, TimeSpan.FromMinutes(5));
+            return Ok(new { ticket, value.Copies });
+        });
+    }
+
+    public sealed record ReviewRequest(Guid Ticket, Guid CopyId);
+    public sealed record ApplyRequest(Guid Receipt, string Confirmation, bool Accepted);
+
+    [HttpPost("restore/review")]
+    [PermissionAuthorize(PermissionCodes.BackupsManage)]
+    public async Task<IActionResult> Review(ReviewRequest request, [FromServices] IMemoryCache cache,
+        [FromServices] IConfiguration config, [FromServices] IBackupRepository repository, CancellationToken ct)
+    {
+        var actor = await GetActorAsync(ct);
+        if (actor is null) return MissingActor();
+        if (actor.HighestRoleLevel != RoleLevel.Administrador) return Forbid();
+        if (cache.Get<Guid>(("restore", request.Ticket)) != actor.UserId)
+            return Problem(statusCode: 409, title: "Vuelve a confirmar tu contraseña.");
+        if (string.IsNullOrEmpty(config.GetConnectionString("ControlPlusRecovery")))
+            return Problem(statusCode: 409, title: "Falta preparar la recuperación en este equipo. Solicita al instalador que active los permisos.");
+        var installation = await repository.GetActiveInstallationIdAsync(ct);
+        var found = installation.HasValue ? await repository.GetCopyAsync(installation.Value, request.CopyId, ct) : null;
+        if (found is not { } item || item.Copy.Estado != BackupCodes.CopyCompleted || !item.Copy.HashVerificado ||
+            item.Execution.InstalacionId != installation || item.Execution.HashIntegridad is not { Length: 64 } hash ||
+            item.Copy.UbicacionFinal is not { } path || !System.IO.File.Exists(path))
+            return Problem(statusCode: 409, title: "La copia seleccionada ya no está disponible o verificada.");
+        var source = new RecoverySource(request.CopyId, path, hash, item.Copy.Cifrado, item.Execution.InstalacionId);
+        try
+        {
+            var summary = await RegisteredRecovery.PreviewAsync(config, source, ct);
+            var job = new ConfirmedRecovery(Guid.NewGuid(), actor.UserId, source, summary);
+            cache.Remove(("restore", request.Ticket));
+            cache.Set(("review", job.Id), job, TimeSpan.FromMinutes(5));
+            return Ok(new { receipt = job.Id, summary });
+        }
+        catch (BackupStepException ex) { return Problem(statusCode: 409, title: ex.Message); }
+    }
+
+    [HttpPost("restore/apply")]
+    [PermissionAuthorize(PermissionCodes.BackupsManage)]
+    public async Task<IActionResult> Apply(ApplyRequest request, [FromServices] IMemoryCache cache, CancellationToken ct)
+    {
+        var actor = await GetActorAsync(ct);
+        if (actor is null) return MissingActor();
+        if (actor.HighestRoleLevel != RoleLevel.Administrador) return Forbid();
+        if (!request.Accepted || request.Confirmation != "RESTAURAR")
+            return Problem(statusCode: 400, title: "Escribe RESTAURAR y acepta la confirmación.");
+        if (cache.Get<ConfirmedRecovery>(("review", request.Receipt)) is not { } job || job.Actor != actor.UserId)
+            return Problem(statusCode: 409, title: "La confirmación venció. Vuelve a revisar la copia.");
+        lock (job)
+        {
+            if (!cache.TryGetValue(("review", job.Id), out _)) return Conflict();
+            cache.Remove(("review", job.Id));
+            if (!RecoveryWorker.Start(job))
+                return Problem(statusCode: 409, title: "La recuperación requiere el servicio de ControlPlus instalado.");
+        }
+        return Accepted();
+    }
+
+    [HttpGet("restore/result/{receipt:guid}")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult RecoveryResult(Guid receipt) => Ok(new { state = RecoveryWorker.State(receipt) });
+
     /// <summary>Descarga la herramienta local de recuperación; no ejecuta cambios ni incluye datos o claves.</summary>
     [HttpGet("recovery-tool")]
     [PermissionAuthorize(PermissionCodes.BackupsManage)]

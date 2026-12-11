@@ -612,8 +612,9 @@ Menú **Soporte y continuidad**.
 - Cada copia va a **dos destinos**: una copia **local** en un disco distinto al de la base y una copia **externa cifrada** en la carpeta de OneDrive o Google Drive.
 - Se conservan 7 copias diarias, 4 semanales y 12 mensuales.
 - **Probar restauración** (botón en Soporte) comprueba que una copia sirve, en tres pasos: **1.** elige la copia (la más reciente ya viene elegida); **2.** pulsa **Probar restauración**; **3.** si dice **Prueba correcta**, esa copia sirve. El sistema la recupera en una base de prueba aparte y la borra al terminar: **no toca** tus datos reales. Esta prueba usa la contraseña guardada en el equipo; para comprobar que la copia sirve si el computador se pierde, haz el **simulacro** de más abajo.
-- **Restaurar operación** descarga un ZIP pequeño con el asistente de recuperación. No contiene datos, contraseñas ni ajustes privados. Guárdalo con el instalador fuera del computador.
-- **Recuperar datos** sí reemplaza la operación real. Abre `Recuperar.cmd` desde el paquete o desde la herramienta descargada, elige una copia, prepárala y revisa su resumen. Solo se aplica después de escribir `RESTAURAR` y confirmar la responsabilidad. La base anterior se conserva y, si la comprobación final falla, se intenta volver automáticamente a ella. Detalle en `docs/backups.md`.
+- **Restaurar operación** abre una pantalla de ControlPlus. Verifica el usuario Administrador, escribe tu contraseña de ControlPlus y pulsa **Continuar**. Elige una copia verificada y pulsa **Revisar copia**. Si falta una copia, conecta el disco o asegúrate de que OneDrive la haya descargado en este equipo.
+- Comprueba el negocio, la fecha, los productos, las ventas y la última venta. Si algo no coincide, pulsa **Cancelar**. Para seguir, termina el trabajo de todos los usuarios. Las operaciones posteriores a la copia quedarán fuera de los datos recuperados.
+- Marca la aceptación, escribe `RESTAURAR` y pulsa **Recuperar datos**. Espera el resultado mientras se reinicia el servicio. Vuelve a ingresar y revisa ventas, caja, existencias y saldos. Si aparece un error, solicita revisión antes de repetir la operación.
 
 > Un respaldo en el mismo disco que la base no protege contra la falla de ese disco. Conecta un **USB o segundo disco** y configúralo como destino local.
 
@@ -627,11 +628,11 @@ Si el computador se daña o se lo roban, las copias de OneDrive **solo se abren 
 2. La **contraseña de `postgres`** (la de PostgreSQL).
 3. El **usuario y la contraseña de OneDrive** donde llegan las copias.
 4. Esta página impresa.
-5. El ZIP del instalador 1.1.0 o la **herramienta de recuperación** descargada desde Soporte y continuidad.
+5. El instalador completo de ControlPlus para Windows.
 
 Nunca las escribas en el chat, en un archivo del computador ni en el repositorio.
 
-### Recuperación real en este equipo o en otro
+### Recuperación de emergencia si ControlPlus no abre o cambias de equipo
 
 1. Descarga la copia más reciente del USB o de OneDrive y termina el trabajo en ControlPlus. Lo registrado después de esa copia no estará en la recuperación.
 2. Extrae el ZIP completo y abre **Recuperar** como Administrador. Elige la copia y escribe su contraseña si termina en `.cpbk`.

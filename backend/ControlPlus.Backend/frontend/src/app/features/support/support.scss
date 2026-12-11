@@ -64,5 +64,6 @@
 .restore-steps span { color: var(--cp-text-secondary); font-size: 13px; line-height: 1.45; }
 .restore-test { width: 100%; margin: 6px 0 10px; }
 .restore-real { margin-top: 16px; }
+.restore-real .restore-choice { display: inline-flex; align-items: center; text-decoration: none; margin-top: 10px; }
 .restore-real .restore-note { margin-top: 10px; }
 @container cp (max-width: 900px) { .restore-metrics, .restore-layout, .restore-steps { grid-template-columns: 1fr; } .restore-footer { flex-direction: column; align-items: stretch; } }

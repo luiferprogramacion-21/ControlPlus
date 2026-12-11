@@ -189,6 +189,17 @@ function Prepare-ControlPlusRecovery {
         Write-ControlPlusRecoveryProgress 'restoring' 'Preparando la copia en una base separada. Los datos actuales siguen disponibles.' 25
         $null=Invoke-ControlPlusRecoverySql $context 'postgres' "CREATE DATABASE $candidate OWNER controlplus_app; GRANT CONNECT ON DATABASE $candidate TO controlplus_backup;" $Request.PostgresPassword
         $candidateCreated=$true
+        # Los permisos del respaldo pueden mencionar al propietario sin login de la carga local.
+        $null=Invoke-ControlPlusRecoverySql $context 'postgres' @'
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='controlplus_carga') THEN
+        CREATE ROLE controlplus_carga NOLOGIN;
+    ELSIF EXISTS (SELECT FROM pg_roles WHERE rolname='controlplus_carga' AND (rolcanlogin OR rolsuper))
+          OR EXISTS (SELECT FROM pg_auth_members WHERE roleid='controlplus_carga'::regrole) THEN
+        RAISE EXCEPTION 'RECOVERY_INVALID_OWNER';
+    END IF;
+END $$;
+'@ $Request.PostgresPassword
         $null=Invoke-ControlPlusInstallerPgProcess -FilePath (Join-Path $context.PgBinDirectory 'pg_restore.exe') -Arguments @('-w','-h','127.0.0.1','-p',[string]$context.PgPort,'-U','postgres','-d',$candidate,'--exit-on-error','--single-transaction',$plain) -Password ([string]$Request.PostgresPassword) -TimeoutSeconds 900 -FailureMessage 'RECOVERY_BACKUP_RESTORE_FAILED'
         Assert-ControlPlusRecoveryHistory $context $candidate $Request.PostgresPassword
         $privileges=[IO.File]::ReadAllText((Join-Path $script:RecoveryScriptDirectory 'Restore-AppPrivileges.sql'),[Text.Encoding]::UTF8)

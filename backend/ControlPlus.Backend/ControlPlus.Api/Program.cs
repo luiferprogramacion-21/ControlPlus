@@ -48,6 +48,11 @@ using Microsoft.AspNetCore.RateLimiting;
 var executableArguments = System.Reflection.Assembly.GetEntryAssembly() == typeof(Program).Assembly
     ? args
     : [];
+if (executableArguments is ["--registered-recovery"] && OperatingSystem.IsWindows())
+{
+    Environment.ExitCode = await ControlPlus.Api.Recovery.RecoveryWorker.RunAsync();
+    return;
+}
 if (ControlPlus.Api.Recovery.RecoveryCommandRunner.IsRecoveryCommand(executableArguments))
 {
     Environment.ExitCode = await ControlPlus.Api.Recovery.RecoveryCommandRunner.RunAsync(executableArguments,
@@ -134,6 +139,7 @@ StartupDatabaseSecurityConfiguration.EnsureLeastPrivilegeConnection(
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
     options.JsonSerializerOptions.Converters.Add(new RejectNullCharacterStringConverter()));
 
+builder.Services.AddMemoryCache();
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
 {
     options.InvalidModelStateResponseFactory = context =>

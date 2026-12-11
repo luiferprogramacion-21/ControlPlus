@@ -1,5 +1,9 @@
 # ControlPlus — contexto oficial para agentes de desarrollo
 
+## Recuperación del 11 de diciembre de 2026
+
+El usuario aprobó que «Restaurar operación» abra una pantalla dentro de ControlPlus, con el usuario Administrador de la sesión y solo su contraseña de ControlPlus. Se revisa una copia registrada y verificada antes de aceptar y escribir RESTAURAR. La preparación de permisos de PostgreSQL corresponde al instalador. El asistente de Windows queda para emergencias. Los manuales deben incluir capturas de pantalla con datos de demostración. Véanse `docs/manual-de-uso.md` y `docs/backups.md`.
+
 ## Cierre obligatorio de cada tarea (instrucción del usuario del 21 de noviembre de 2026)
 
 - El agente que hace el trabajo lo termina hasta dejarlo listo para instalar; no lo transfiere a otro agente para cerrar la entrega.

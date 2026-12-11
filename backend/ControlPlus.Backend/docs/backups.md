@@ -1,5 +1,13 @@
 # Respaldos automáticos — corte 1
 
+## Recuperación desde ControlPlus · 11 de diciembre de 2026
+
+«Restaurar operación» abre la pantalla de identificación del Administrador con permiso `BACKUPS.MANAGE`. La contraseña de su sesión autoriza durante cinco minutos la revisión de una copia registrada. El servidor comprueba la huella, la instalación, el historial y la existencia de un Administrador activo. El resumen tiene una confirmación de un solo uso válida por cinco minutos. La recuperación exige aceptar el reemplazo y escribir `RESTAURAR`.
+
+El instalador prepara el equipo una vez mediante `scripts/recovery/Enable-RegisteredRecovery.ps1`, con el servicio detenido y la contraseña de PostgreSQL introducida de forma oculta por el operador. El script prepara una candidata, una cuenta de servicio y funciones de carga e intercambio en PostgreSQL. Requiere espacio para la candidata, la prueba temporal y el respaldo previo. La aplicación usa la configuración protegida del servicio y la clave de cifrado del equipo.
+
+El proceso de recuperación comprueba otra vez la copia, invalida las sesiones recuperadas, carga la candidata y verifica el resumen. Detiene el servicio, guarda un respaldo de seguridad en la carpeta privada de recuperación e intercambia las bases. La anterior queda como candidata hasta la próxima carga. Si falla el arranque tras el intercambio, intenta volver a la anterior. Consulta el resultado en pantalla y verifica las ventas, la caja y el inventario. La recuperación desde el instalador sigue disponible para otro computador o si la aplicación no abre.
+
 > **Estado vigente (21 de noviembre de 2026):** todo está en marcha. Los respaldos automáticos, la copia externa cifrada en OneDrive, la prueba de restauración y la restauración de emergencia real (16 de noviembre) funcionan. La **copia local en USB** quedó configurada y verificada el 20 de noviembre de 2026. Las notas de «pendiente» de abajo son históricas.
 
 > **Ampliación 1.1.0 (9 de diciembre de 2026):** el paquete y Soporte y continuidad incluyen una herramienta gráfica de recuperación real. Funciona en la instalación existente y en otro computador, prepara la copia en una base separada, exige confirmación explícita y conserva la base anterior. No sustituye «Probar restauración», que sigue siendo una prueba sin reemplazo.
@@ -51,7 +59,7 @@ Administración → «Soporte y continuidad» → «Restauración» (`/operacion
 
 «Probar restauración» (`POST /api/backups/copies/{id}/restore-test`) descifra la copia si es externa, compara su SHA-256 con el del respaldo original, la restaura con `pg_restore --exit-on-error` en una base nueva `controlplus_restore_<id>`, comprueba el historial de migraciones, el establecimiento y que las tablas de productos y ventas se puedan consultar, y borra la base temporal. **Nunca toca la base `controlplus`.** Queda registrada en `configuracion.prueba_restauracion` con una autorización `PRUEBA_RESTAURACION` del propio Administrador, el RTO observado (minutos que tardó), el RPO observado (minutos desde el respaldo exitoso anterior), las migraciones restauradas y la auditoría `BackupRestoreTested`. Sin una prueba exitosa, la próxima fecha queda vencida.
 
-«Restaurar operación» (reemplazar la base real) **no está disponible en la pantalla** (aprobado el 16 de noviembre de 2026): se hace con el procedimiento de emergencia descrito al final.
+La decisión del 16 de noviembre de 2026 se sustituyó el 11 de diciembre por la recuperación desde ControlPlus descrita al inicio.
 
 Requiere que el rol `controlplus_backup` pueda crear bases (`CREATEDB`). En un equipo ya preparado, repetir la preparación **conservando la contraseña de cifrado**, porque las copias existentes solo se abren con ella:
 
