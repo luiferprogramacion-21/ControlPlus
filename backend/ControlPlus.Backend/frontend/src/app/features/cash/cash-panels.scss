@@ -1,12 +1,17 @@
 /* Continuación de cash.scss: se separó para no pasar el tamaño máximo de estilos por archivo (auditoría ISO-AUD-006, 27/11/2026).
    Se carga justo después de cash.scss, así que el orden y el resultado en pantalla son los mismos. */
-.cash-count-list { display:grid; max-height:calc(38vh / var(--cp-zoom)); overflow:auto; border-top:1px solid var(--cp-border); }
-.cash-count-row { display:grid; grid-template-columns:minmax(120px,1fr) minmax(155px,1fr) minmax(125px,auto); align-items:center; gap:12px; padding:10px 2px; border-bottom:1px solid var(--cp-border); }
-.cash-count-row > div:first-child strong,.cash-count-row > div:first-child small { display:block; }
-.cash-count-row > div:first-child small { margin-top:4px; color:var(--cp-text-muted); font-size:11px; }
-.cash-count-input { display:grid; gap:4px; color:var(--cp-text-secondary); font-size:11px; }
-.cash-count-input .money-field { min-height:37px; }
-.cash-count-input .money-field input { height:33px; }
+.cash-count-list { display:grid; min-width:0; }
+.cash-count-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:4px 0 14px; border-bottom:1px solid var(--cp-border); }
+.cash-count-input { display:grid; grid-column:1/-1; min-width:0; gap:9px; color:var(--cp-text); font-size:18px; font-weight:600; }
+.cash-count-input .money-field { min-width:0; min-height:80px; border-width:2px; }
+.cash-count-input .money-field:focus-within { border-color:var(--cp-primary); outline:3px solid var(--cp-primary-soft); }
+.cash-count-input .money-field input { min-width:0; height:76px; padding:8px 10px; font-size:46px; font-weight:600; }
+.cash-count-input .money-field > span { font-size:24px; }
+.cash-count-input .money-field b { font-size:13px; }
+.cash-count-input .form-hint { margin:0; font-size:13px; font-weight:400; line-height:1.5; }
+.cash-count-input .field-error { margin:0; color:var(--cp-error); font-size:13px; font-weight:400; }
+.cash-count-expected { display:grid; gap:3px; font-size:13px; }
+.cash-count-expected span { color:var(--cp-text-muted); font-size:11px; }
 .closure-live-difference { display:flex; flex-direction:column; align-items:flex-end; gap:3px; padding:5px 9px; border-radius:8px; background:var(--cp-table-head); }
 .closure-live-difference span { color:var(--cp-text-muted); font-size:10px; }
 .closure-live-difference strong { font-size:13px; }
@@ -27,7 +32,7 @@
 .notice { display:flex; flex-direction:column; gap:5px; padding:13px 15px; border-radius:9px; background:var(--cp-warning-soft); color:var(--cp-warning); font-size:13px; }
 .inline-feedback { flex:0 0 auto; }
 @container cp (max-width:1050px) { .opening-grid,.closing-grid,.cash-open-grid { grid-template-columns:minmax(0,1fr); } .terminal-card { order:-1; } }
-@container cp (max-width:720px) { .module-heading { align-items:flex-start; } .cash-heading-actions { flex-direction:column-reverse; align-items:stretch; } .opening-form,.closing-form,.terminal-card,.cash-operations { padding:14px; } .form-grid--two,.movement-form__fields,.cash-drawer__controls { grid-template-columns:minmax(0,1fr); } .cash-count-row { grid-template-columns:minmax(0,1fr) minmax(135px,1fr); } .cash-count-row .closure-live-difference { grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; } .cash-session,.cash-inline { align-items:stretch; flex-direction:column; } .closing-actions .button { width:100%; } }
+@container cp (max-width:720px) { .module-heading { align-items:flex-start; } .cash-heading-actions { flex-direction:column-reverse; align-items:stretch; } .opening-form,.closing-form,.terminal-card,.cash-operations { padding:14px; } .form-grid--two,.movement-form__fields,.cash-drawer__controls { grid-template-columns:minmax(0,1fr); } .cash-count-input .money-field input { font-size:34px; padding:8px 4px; } .cash-session,.cash-inline { align-items:stretch; flex-direction:column; } .closing-actions .button { width:100%; } }
 
 .cash-electronic { display:grid; gap:6px; padding:12px 14px; border:1px dashed var(--cp-border); border-radius:8px; margin-top:12px; }
 .cash-electronic small { display:block; color:var(--cp-text-muted, inherit); }

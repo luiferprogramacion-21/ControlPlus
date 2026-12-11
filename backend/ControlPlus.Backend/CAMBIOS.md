@@ -2,6 +2,7 @@
 
 ## 01.02.00 — 10 de diciembre de 2026
 
+- En el cierre de caja se retira la tabla de billetes y se amplía el campo Efectivo contado para escribir directamente el total.
 - Instalador EXE para Windows x64 con instalación, actualización o reinstalación conservando los datos, recuperación y desinstalación desde Aplicaciones instaladas.
 
 ## 01.01.03 — 10 de diciembre de 2026

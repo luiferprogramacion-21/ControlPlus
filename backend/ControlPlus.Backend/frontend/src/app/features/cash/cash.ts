@@ -1,6 +1,6 @@
 import { groupedNumber, NumberInput } from '../../shared/number-input';
 import { readableCode } from '../../core/readable-code';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -62,16 +62,15 @@ export class Cash implements OnInit {
   concept = '';
   credential = '';
   counted: Record<string, number | null> = {};
-  /** Propuesta 4 (21 de noviembre de 2026): contar el efectivo por billete; el sistema suma y pone el total en «Contado». */
-  readonly BILLS = [100_000, 50_000, 20_000, 10_000, 5_000, 2_000] as const;
-  billCounts: Record<number, number | null> = {};
-  get billTotal(): number {
-    return this.BILLS.reduce((sum, bill) => sum + bill * (Number(this.billCounts[bill]) || 0), 0);
-  }
-  /** Cada cambio en la tabla de billetes reemplaza el valor contado del efectivo. */
-  onBillCountChange(methodId: string): void { this.counted[methodId] = this.billTotal; this.onCountedChange(); }
+  private readonly cashCountInput = viewChild<ElementRef<HTMLInputElement>>('cashCountInput');
   reasonId = '';
   differenceObservation = '';
+  constructor() {
+    effect(() => {
+      const input = this.cashCountInput()?.nativeElement;
+      if (input) queueMicrotask(() => { if (input.isConnected) input.focus(); });
+    });
+  }
   ngOnInit(): void { void this.establishment.load().catch(() => undefined); void this.refresh(); }
   modeLabel(mode: string | null | undefined): string {
     return mode === 'INDIVIDUAL' ? 'Individual' : mode === 'COMPARTIDO' ? 'Compartido' : 'No disponible';
@@ -151,7 +150,7 @@ export class Cash implements OnInit {
   }
   async loadReconciliation(): Promise<void> {
     const value = await this.api.reconciliation();
-    if (this.reconciliation()?.shiftId !== value.shiftId) { this.resetReasons(); this.billCounts = {}; }
+    if (this.reconciliation()?.shiftId !== value.shiftId) this.resetReasons();
     this.reconciliation.set(value);
     this.counted = Object.fromEntries(value.paymentMethods.filter(method => method.affectsCash).map(method => [method.paymentMethodId, method.countedAmount]));
   }

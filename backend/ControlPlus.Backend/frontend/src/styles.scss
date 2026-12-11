@@ -840,13 +840,6 @@ kbd { display: inline-block; min-width: 28px; padding: 2px 7px; border: 1px soli
 .user-menu__step { width: 36px; height: 32px; border: 1px solid var(--cp-control-border); border-radius: 8px; background: var(--cp-surface); color: var(--cp-primary); font-size: 18px; font-weight: 700; cursor: pointer; }
 .user-menu__step:hover { background: var(--cp-primary-soft); border-color: var(--cp-primary); }
 
-/* Contar el efectivo por billete (21 de noviembre de 2026). */
-.bill-count { display:grid; gap:6px; margin:0 0 14px; padding:12px 14px; border:1px solid var(--cp-border); border-radius:10px; background:var(--cp-surface-alt); }
-.bill-count__head, .bill-count__row { display:grid; grid-template-columns:minmax(110px,1fr) minmax(90px,140px) minmax(110px,1fr); align-items:center; gap:12px; }
-.bill-count__head { color:var(--cp-text-secondary); font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
-.bill-count__head span:last-child, .bill-count__row strong { text-align:right; }
-.bill-count__row input { min-height:36px; padding:4px 10px; border:1px solid var(--cp-control-border); border-radius:7px; font:inherit; text-align:right; background:var(--cp-surface); }
-.bill-count .form-hint { margin:4px 0 0; }
 
 /* Venta con un cobro sin confirmar (auditoría del 23 de noviembre de 2026). */
 .pending-sale-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0; padding: 12px 14px; border: 1px solid var(--cp-warning); border-radius: 10px; background: var(--cp-warning-soft); color: var(--cp-warning); line-height: 1.45; }

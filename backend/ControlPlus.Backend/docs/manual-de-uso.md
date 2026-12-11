@@ -363,7 +363,7 @@ En **Caja**, bloque **Movimiento de caja**: registra un **Ingreso**, un **Gasto*
 
 En **Caja** pulsa **Cerrar caja** (también está en Inicio). El cierre se hace en tres pasos:
 
-1. **Contar el efectivo.** El sistema muestra el efectivo **esperado**. Escribe **cuántos billetes** hay de 100.000, 50.000, 20.000, 10.000, 5.000 y 2.000: el sistema suma y lo pone en **Contado**. Si ya sabes el total, digítalo directo en **Contado**. **Solo se cuenta el efectivo.** Nequi, transferencias y otros medios se muestran como información. Pulsa **Siguiente**.
+1. **Contar el efectivo.** Suma los billetes y las monedas de la caja y escribe el total en pesos en el campo grande **Efectivo contado**. Revisa la diferencia con el efectivo esperado. Nequi y las transferencias aparecen como información. Pulsa **Siguiente**.
 2. **Revisar la diferencia.** La diferencia es contado menos esperado (no hay cierre «a ciegas»). Si todo cuadra, lo dice; si no, elige el **motivo** del descuadre. Pulsa **Siguiente**.
 3. **Confirmar.** Revisa el resumen y pulsa **Cerrar caja**. Si hubo diferencia, pide la **autorización de un Administrador**.
 

@@ -31,7 +31,7 @@ describe('Cierre de caja', () => {
     };
     TestBed.configureTestingModule({ providers: [
       { provide: CashApi, useValue: api },
-      { provide: SessionService, useValue: { has: (permission: string) => permission === 'CASH.SHIFT_MANAGE', user: () => ({ userName: 'operador' }) } },
+      { provide: SessionService, useValue: { has: (permission: string) => permission === 'CASH.SHIFT_MANAGE', hasRole: () => false, user: () => ({ userName: 'operador' }) } },
       { provide: AuthorizationDialog, useValue: dialog },
       { provide: OperatorCard, useValue: { ensure: vi.fn(async () => individual) } },
       { provide: EstablishmentService, useValue: { name: () => 'Tienda', load: () => Promise.resolve() } },
@@ -53,6 +53,72 @@ describe('Cierre de caja', () => {
   it('cierra sin diferencia, sin consultar motivos ni enviar autorización', async () => {
     await screen.close();
     expect(api.closureDifferenceReasons).not.toHaveBeenCalled();
+    expect(api.close).toHaveBeenCalledWith('shift-1', {
+      version: 4, paymentMethods: [{ paymentMethodId: 'cash-1', countedAmount: 100 }],
+      differenceReasonId: null, differenceObservation: null, authorization: null,
+    });
+  });
+
+  it('calcula la diferencia con el total escrito, incluidos los pesos que vienen de monedas', () => {
+    screen.reconciliation.set({ ...reconciliation, paymentMethods: [
+      { ...reconciliation.paymentMethods[0], expectedAmount: 145_550 },
+    ] });
+    screen.counted['cash-1'] = 145_650;
+    expect(screen.hasValidCounts).toBe(true);
+    expect(screen.difference).toBe(100);
+    expect(screen.methodDifference('cash-1', 145_550)).toBe(100);
+    screen.counted['cash-1'] = 145_500;
+    expect(screen.difference).toBe(-50);
+  });
+
+  it('un total vacío, negativo, decimal o fuera del rango seguro impide avanzar y cerrar', async () => {
+    for (const invalid of [null, -1, 100.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      screen.counted['cash-1'] = invalid;
+      screen.closeStep.set(1);
+      screen.goToCloseStep(2);
+      await screen.close();
+      expect(screen.hasValidCounts).toBe(false);
+      expect(screen.closeStep()).toBe(1);
+    }
+    expect(api.close).not.toHaveBeenCalled();
+    screen.counted['cash-1'] = 0;
+    expect(screen.hasValidCounts).toBe(true);
+  });
+
+  it('permite escribir el total directamente y conserva los tres pasos y el contrato de cierre', async () => {
+    const fixture = TestBed.createComponent(Cash);
+    const component = fixture.componentInstance;
+    vi.spyOn(component, 'refresh').mockResolvedValue(undefined);
+    component.state.set({ ...closed, hasOpenShift: true,
+      currentShift: { id: 'shift-1', mode: 'INDIVIDUAL', state: 'ABIERTA', operatingDate: '2026-12-09',
+        openedAtUtc: '2026-12-09T12:00:00Z', initialAmount: 100, version: 4, responsibleUserId: null } });
+    component.stateLoading.set(false);
+    component.reconciliation.set(reconciliation);
+    component.counted = { 'cash-1': null };
+    component.closingMode.set(true);
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector<HTMLInputElement>('input[aria-label="Efectivo contado"]')!;
+    expect(input).toBeTruthy();
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+    expect(input.getAttribute('min')).toBe('0');
+    expect(input.getAttribute('step')).toBe('1');
+    expect(document.activeElement).toBe(input);
+    expect(root.textContent).toContain('Incluye los billetes y las monedas.');
+    expect(root.querySelector('.bill-count')).toBeNull();
+    const next = root.querySelector<HTMLButtonElement>('.closing-actions .button--primary')!;
+    expect(next.disabled).toBe(true);
+    input.value = '100'; input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(component.counted['cash-1']).toBe(100);
+    expect(component.difference).toBe(0);
+    expect(next.disabled).toBe(false);
+    next.click(); fixture.detectChanges();
+    expect(component.closeStep()).toBe(2);
+    component.goToCloseStep(3); fixture.detectChanges();
+    expect(root.textContent).toContain('Paso 3 de 3');
+    expect(root.textContent).toContain('Efectivo contado');
+    await component.close();
     expect(api.close).toHaveBeenCalledWith('shift-1', {
       version: 4, paymentMethods: [{ paymentMethodId: 'cash-1', countedAmount: 100 }],
       differenceReasonId: null, differenceObservation: null, authorization: null,

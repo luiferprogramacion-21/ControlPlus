@@ -82,8 +82,10 @@ test('iniciar sesión, abrir caja, vender en efectivo y cerrar la caja cuadrada'
     await page.goto('/operacion/caja');
     await page.getByRole('button', { name: 'Cerrar caja' }).click();
     await expect(page.locator('.expected-cash-card')).toContainText('110.000');
-    const cashRow = page.locator('.cash-count-row', { hasText: 'Efectivo' });
-    const countedCash = cashRow.getByRole('textbox');
+    await expect(page.getByLabel('Contar por billetes')).toHaveCount(0);
+    const countedCash = page.getByRole('textbox', { name: 'Efectivo contado', exact: true });
+    await expect(countedCash).toBeFocused();
+    expect(await countedCash.evaluate(input => parseFloat(getComputedStyle(input).fontSize))).toBeGreaterThanOrEqual(34);
     await countedCash.fill('110000');
     await expect(countedCash).toHaveValue('110.000');
     await page.getByRole('button', { name: 'Siguiente' }).click();
