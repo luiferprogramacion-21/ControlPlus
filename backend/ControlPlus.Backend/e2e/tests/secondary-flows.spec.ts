@@ -295,7 +295,7 @@ test("una compra sin pedido crea el proveedor y un producto en la misma ventana 
   await page.locator("#pp-cost").fill("1500");
   await page.locator("#pp-price").fill("3000");
   await page.getByRole("button", { name: "Agregar a la compra" }).click();
-  await expect(page.getByText(`${newProductName} quedó en Catálogo y en la compra.`)).toBeVisible();
+  await expect(page.getByText(`${newProductName} quedó en Productos y en la compra.`)).toBeVisible();
   await expect(page.getByLabel("Producto de la línea 2")).toContainText(
     newProductName,
   );
