@@ -42,6 +42,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($DocumentsDirectory)) { throw 'Indique la carpeta de documentos finales para incluirlos en el mismo ZIP.' }
     $documentsSource = Assert-ControlPlusInstallerPlainPath $DocumentsDirectory
     $documentNames = @('Ficha_Tecnica_ControlPlus.docx','Ficha_Tecnica_ControlPlus.pdf',
+        'Manual_de_uso_ControlPlus_con_capturas.docx','Manual_de_uso_ControlPlus_con_capturas.pdf',
         'Guia_Instalacion_ControlPlus_Paso_a_Paso.docx','Guia_Instalacion_ControlPlus_Paso_a_Paso.pdf',
         'Guia_Respaldos_y_Recuperacion_ControlPlus.docx','Guia_Respaldos_y_Recuperacion_ControlPlus.pdf')
     $documentHashes = @{}

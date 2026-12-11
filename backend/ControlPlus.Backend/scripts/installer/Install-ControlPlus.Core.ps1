@@ -511,6 +511,8 @@ configuracion.copia_respaldo, configuracion.prueba_restauracion TO controlplus_a
                 -Arguments @($configurationPath,'/inheritance:r','/grant:r','*S-1-5-18:F','*S-1-5-32-544:F') `
                 -FailureMessage 'No se pudieron restringir los permisos del archivo privado.'
             . (Join-Path $package 'Install-ControlPlus.PublishedService.ps1')
+            $activationCredential=[pscredential]::new('postgres',(ConvertTo-SecureString ([string]$Request.PostgresPassword) -AsPlainText -Force))
+            & (Join-Path $apiSource 'recovery\Enable-RegisteredRecovery.ps1') -PostgresCredential $activationCredential | Out-Null
             $url = Install-ControlPlusPublishedService -SourceDirectory $apiSource -InstallDirectory $context.InstallDirectory -ConfigurationPath $configurationPath
             if ($url -cne 'http://localhost:5000') { throw 'El servicio no confirmó la dirección local esperada.' }
         }

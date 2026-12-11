@@ -1,8 +1,9 @@
 # Cambios de ControlPlus
 
-## Próxima entrega
+## 01.02.02 — 11 de diciembre de 2026
 
 - «Restaurar operación» abre la pantalla de ControlPlus para confirmar la contraseña del Administrador, elegir una copia verificada y revisar el resumen antes de recuperar los datos. Requiere la activación de permisos locales por el instalador.
+- El EXE prepara la recuperación durante la instalación o actualización e incluye el manual ilustrado, las guías y la ficha técnica.
 
 ## 01.02.01 — 11 de diciembre de 2026
 

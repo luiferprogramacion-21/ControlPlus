@@ -628,7 +628,7 @@ Si el computador se daña o se lo roban, las copias de OneDrive **solo se abren 
 2. La **contraseña de `postgres`** (la de PostgreSQL).
 3. El **usuario y la contraseña de OneDrive** donde llegan las copias.
 4. Esta página impresa.
-5. El instalador completo de ControlPlus para Windows.
+5. El instalador completo de ControlPlus para Windows. Desde la versión 01.02.02, el EXE prepara los permisos para recuperar la operación desde la aplicación. Durante la primera actualización que los necesite, escribe la contraseña actual de PostgreSQL cuando Windows la solicite. Después, el Administrador usa su contraseña de ControlPlus dentro de la tienda.
 
 Nunca las escribas en el chat, en un archivo del computador ni en el repositorio.
 

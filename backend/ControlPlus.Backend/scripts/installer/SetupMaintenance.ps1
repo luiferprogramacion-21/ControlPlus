@@ -17,6 +17,13 @@ function Get-ControlPlusInstalledRelease([string]$Executable) {
     return ($info | ConvertFrom-Json)
 }
 
+function Enable-ControlPlusUpdatedRecovery([string]$PackageRoot,[string]$ConfigPath) {
+    if ((Get-Content -LiteralPath $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json).ConnectionStrings.ControlPlusRecovery) {return}
+    $credential=Get-Credential -UserName 'postgres' -Message 'Escribe la contraseña actual de PostgreSQL para preparar la recuperación dentro de ControlPlus.'
+    if(!$credential){throw 'Se canceló la preparación de la recuperación.'}
+    & (Join-Path $PackageRoot 'api\recovery\Enable-RegisteredRecovery.ps1') -PostgresCredential $credential | Out-Null
+}
+
 function Update-ControlPlusPublishedApplication([string]$PackageRoot) {
     $ErrorActionPreference='Stop'
     $manifest=Read-ControlPlusInstallerManifest $PackageRoot
@@ -37,6 +44,7 @@ function Update-ControlPlusPublishedApplication([string]$PackageRoot) {
             $history=Invoke-ControlPlusInstallerPgProcess (Join-Path $env:ProgramFiles 'PostgreSQL\18\bin\psql.exe') $arguments ([string]$connection['Password']) 'SELECT "MigrationId" FROM public."__EFMigrationsHistory" ORDER BY "MigrationId";'
         } catch {throw 'No se pudo comprobar la base conservada. Revisa el servicio PostgreSQL y la configuración privada.'}
         if ((($history.Trim() -split '\r?\n') -join '|') -cne ($manifest.expectedMigrations -join '|')) {throw 'El historial de la base conservada requiere revisión antes de reinstalar.'}
+        Enable-ControlPlusUpdatedRecovery $PackageRoot $config
         Install-ControlPlusPublishedService (Join-Path $PackageRoot 'api') $api $config | Out-Null
         Register-ControlPlusApplication
         return
@@ -57,6 +65,7 @@ function Update-ControlPlusPublishedApplication([string]$PackageRoot) {
         }
         Stop-Service ControlPlus
         $stopped=$true
+        Enable-ControlPlusUpdatedRecovery $PackageRoot $config
         Move-Item -LiteralPath $api -Destination $old
         $moved=$true
         Move-Item -LiteralPath $staged -Destination $api

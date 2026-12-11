@@ -6,6 +6,7 @@
 
 Describe 'Actualización de la aplicación publicada' {
     BeforeEach {
+        Mock Enable-ControlPlusUpdatedRecovery {}
         $script:previousProgramFiles=$env:ProgramFiles
         $script:previousProgramData=$env:ProgramData
         $env:ProgramFiles=(New-Item -ItemType Directory -Path (Join-Path $TestDrive ([guid]::NewGuid().ToString('N')))).FullName

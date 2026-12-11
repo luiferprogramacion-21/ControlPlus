@@ -1,8 +1,10 @@
 #requires -Version 5.1
 #requires -RunAsAdministrator
-[CmdletBinding()]param()
+[CmdletBinding()]param([System.Management.Automation.PSCredential]$PostgresCredential)
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '..\installer\Install-ControlPlus.Core.ps1')
+$helper=Join-Path $PSScriptRoot 'helpers\Install-ControlPlus.Core.ps1'
+if(!(Test-Path -LiteralPath $helper)){ $helper=Join-Path $PSScriptRoot '..\installer\Install-ControlPlus.Core.ps1' }
+. $helper
 $directory=Assert-ControlPlusInstallerPlainPath (Join-Path $env:ProgramData 'ControlPlus')
 $configPath=Assert-ControlPlusInstallerPlainPath (Join-Path $directory 'api-secrets.json')
 $config=Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -13,12 +15,14 @@ if($db['Database'] -ne 'controlplus' -or $db['Host'] -ne '127.0.0.1' -or
     ($db.ContainsKey('Port') -and $db['Port'] -ne 5432) -or $db['Username'] -ne 'controlplus_app'){
     throw 'Compruebe la instalación local antes de continuar.'
 }
-if((Get-Service ControlPlus).Status -ne 'Stopped'){throw 'Detenga ControlPlus antes de preparar la recuperación.'}
+$service=Get-Service ControlPlus -ErrorAction SilentlyContinue
+if($service -and $service.Status -ne 'Stopped'){throw 'Detenga ControlPlus antes de preparar la recuperación.'}
 $private=Assert-ControlPlusInstallerPlainPath (Join-Path $directory 'recuperacion')
 [void][IO.Directory]::CreateDirectory($private)
 & icacls.exe $private /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 if($LASTEXITCODE){throw 'No se pudo proteger la carpeta de recuperación.'}
-$credential=New-Object Management.Automation.PSCredential('postgres',(Read-Host 'Clave actual de postgres para activar la recuperación local' -AsSecureString))
+$credential=$PostgresCredential
+if(!$credential){$credential=New-Object Management.Automation.PSCredential('postgres',(Read-Host 'Clave actual de postgres para activar la recuperación local' -AsSecureString))}
 $password=$credential.GetNetworkCredential().Password
 $temporary=Join-Path $private ('config-'+[guid]::NewGuid().ToString('N')+'.tmp')
 try {
