@@ -118,7 +118,7 @@ try {
     }
     foreach ($name in @('Instalar.cmd', 'Show-ControlPlusInstaller.ps1', 'Install-ControlPlus.Core.ps1',
         'Install-ControlPlus.Worker.ps1', 'Install-ControlPlus.PublishedService.ps1',
-        'Install-ControlPlus.PostgreSql.ps1', 'Set-ControlPlusBrowser.ps1')) {
+        'Install-ControlPlus.PostgreSql.ps1', 'Set-ControlPlusBrowser.ps1','SetupMaintenance.ps1')) {
         $sourceFile = Join-Path $PSScriptRoot $name
         $destinationFile = Join-Path $packageRoot $name
         if ([IO.Path]::GetExtension($name) -eq '.ps1') {
@@ -127,6 +127,10 @@ try {
                 (New-Object Text.UTF8Encoding($true)))
         }
         else { Copy-Item -LiteralPath $sourceFile -Destination $destinationFile }
+    }
+    foreach ($scriptPath in @('installer\Uninstall-ControlPlus.ps1','service\Uninstall-ControlPlusService.ps1')) {
+        $sourceFile=Join-Path (Split-Path -Parent $PSScriptRoot) $scriptPath
+        [IO.File]::WriteAllText((Join-Path $api (Split-Path -Leaf $scriptPath)),[IO.File]::ReadAllText($sourceFile),[Text.UTF8Encoding]::new($true))
     }
     $readme = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'README-package.txt'), [Text.Encoding]::UTF8)
     $readme = $readme.Replace('{{PRODUCT_VERSION}}', $productVersion).Replace('{{SOURCE_COMMIT}}', $commit.ToLowerInvariant())

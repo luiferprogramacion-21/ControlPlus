@@ -1,5 +1,9 @@
 # Cambios de ControlPlus
 
+## 01.02.00 — 10 de diciembre de 2026
+
+- Instalador EXE para Windows x64 con instalación, actualización o reinstalación conservando los datos, recuperación y desinstalación desde Aplicaciones instaladas.
+
 ## 01.01.03 — 10 de diciembre de 2026
 
 - El instalador abre la herramienta de recuperación incluida en la subcarpeta del ZIP. Si falta, deshabilita la opción y explica cómo recuperar los archivos necesarios.

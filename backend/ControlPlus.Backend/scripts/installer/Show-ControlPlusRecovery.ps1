@@ -8,6 +8,7 @@
 #>
 [CmdletBinding()]
 param(
+    [switch]$ReportResult,
     [string]$PreviewOutputDirectory='',
     [ValidateSet('Existing','NewComputer')][string]$PreviewRecoveryMode='Existing',
     [ValidateSet('Install','Existing')][string]$PreviewPostgresMode='Existing'
@@ -328,3 +329,4 @@ $window.MinWidth=[Math]::Min(680,$workArea.Width); $window.MinHeight=[Math]::Min
 $window.Width=[Math]::Min(980,$workArea.Width); $window.Height=[Math]::Min(780,$workArea.Height)
 Show-RecoveryPage 0
 [void]$window.ShowDialog()
+if ($ReportResult -and -not $script:recoverySuccessful) {exit 2}

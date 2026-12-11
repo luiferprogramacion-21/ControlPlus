@@ -8,6 +8,7 @@
 #>
 [CmdletBinding()]
 param(
+    [switch]$FromSetup,
     [string]$PreviewOutputDirectory = '',
     [ValidateSet('Install','Existing')][string]$PreviewPostgresMode = 'Install',
     [ValidateSet('NotChecked','Success','Failure')][string]$PreviewConnectionState = 'Success'
@@ -79,6 +80,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System
        <TextBlock Text="¿Qué necesitas hacer?" FontWeight="SemiBold" Margin="0,0,0,10"/>
        <RadioButton x:Name="NewInstallation" Content="Crear un negocio nuevo y vacío" IsChecked="True" GroupName="InstallerTask" Margin="0,0,0,10"/>
        <RadioButton x:Name="RecoverInstallation" Content="Recuperar los datos desde una copia de respaldo" GroupName="InstallerTask"/>
+       <RadioButton x:Name="UpdateInstallation" Content="Actualizar o reinstalar conservando los datos" GroupName="InstallerTask" Visibility="Collapsed" Margin="0,10,0,0"/>
        <TextBlock x:Name="RecoveryUnavailable" Visibility="Collapsed" Foreground="#A83232" Margin="0,5,0,0" Text="Falta la herramienta de recuperación. Extrae el ZIP completo y vuelve a abrir Instalar.cmd."/>
       </StackPanel></Border>
       <Border Background="White" BorderBrush="#C7D0DA" BorderThickness="1" CornerRadius="8" Padding="20"><StackPanel>
@@ -190,6 +192,11 @@ if (-not $script:canRecoverHere) { $window.FindName('RecoveryUnavailable').Visib
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.Core.ps1')
 . (Join-Path $PSScriptRoot 'Install-ControlPlus.PostgreSql.ps1')
 . (Join-Path $PSScriptRoot 'Set-ControlPlusBrowser.ps1')
+$updateOption=$window.FindName('UpdateInstallation')
+if ($FromSetup) {
+    . (Join-Path $PSScriptRoot 'SetupMaintenance.ps1')
+    . (Join-Path $PSScriptRoot 'Install-ControlPlus.PublishedService.ps1')
+}
 function Get-PostgresPreparationMessage([string]$Message) {
     switch -Exact ($Message) {
         'PostgreSQL 18 ya existe, pero su servicio está detenido. Solicite revisión antes de instalar.' { return 'PostgreSQL 18 está instalado, pero detenido. Inicia el servicio postgresql-x64-18 en Servicios de Windows y vuelve a abrir el asistente.' }
@@ -240,6 +247,11 @@ if (-not $preview) {
         $script:canInstallHere = $false
         $ui.NewInstallation.IsEnabled=$false
         if ($script:canRecoverHere) { $ui.RecoverInstallation.IsChecked=$true; $ui.ExistingNotice.Text='ControlPlus ya está instalado. Puedes recuperar una copia desde este asistente; para actualizar, usa el procedimiento de actualización.' }
+        if ($FromSetup) {
+            $updateOption.Visibility='Visible'
+            $updateOption.IsChecked=$true
+            $ui.ExistingNotice.Text='Se encontró una instalación o configuración anterior. Cierra ControlPlus antes de actualizar o reinstalar.'
+        }
     }
     $manifestPath = Join-Path $PSScriptRoot 'manifest.json'
     if (-not (Test-Path -LiteralPath $manifestPath)) { $ui.ExistingNotice.Text = 'No se encontró el paquete completo. Extrae todo el ZIP y abre Instalar desde esa carpeta.'; $script:canInstallHere = $false }
@@ -266,6 +278,7 @@ function Update-InstallerButtons {
     if ($script:page -eq 4) { $canContinue = -not $script:busy }
     $ui.Next.IsEnabled = $canContinue
     if ($script:page -eq 0) { $ui.Next.Content=$(if ($ui.RecoverInstallation.IsChecked) { 'Abrir recuperación' } else { 'Comenzar' }) }
+    if ($script:page -eq 0 -and $FromSetup -and $updateOption.IsChecked) { $ui.Next.IsEnabled=-not $script:busy; $ui.Next.Content='Actualizar o reinstalar' }
 }
 
 function Reset-PostgresAccessCheck {
@@ -538,15 +551,32 @@ $script:timer.Add_Tick({
 })
 $ui.Next.Add_Click({
     if ($script:postgresCheckBusy) { return }
+    if ($script:page -eq 0 -and $FromSetup -and $updateOption.IsChecked) {
+        if ([Windows.MessageBox]::Show($window,'Cierra las cajas y las demás ventanas de ControlPlus. ¿Continuar con la actualización o reinstalación conservando los datos?','ControlPlus','YesNo','Question','No') -ne 'Yes') {return}
+        try {
+            $window.Cursor='Wait'
+            Update-ControlPlusPublishedApplication $PSScriptRoot
+            [Windows.MessageBox]::Show($window,'ControlPlus quedó instalado con los datos existentes.','ControlPlus') | Out-Null
+            $window.Close()
+        } catch { $ui.FormError.Text=$_.Exception.Message }
+        finally { $window.Cursor=$null }
+        return
+    }
     if ($script:page -eq 0 -and $ui.RecoverInstallation.IsChecked) {
         if ($preview -or -not $script:canRecoverHere) { return }
         try {
             if(-not (Test-Path -LiteralPath $script:recoveryFile -PathType Leaf)){throw 'Falta la herramienta de recuperacion.'}
             $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-            Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -File "'+$script:recoveryFile+'"') -ErrorAction Stop | Out-Null
+            $arguments='-NoProfile -ExecutionPolicy Bypass -STA -File "'+$script:recoveryFile+'"'
+            if ($FromSetup) {
+                $window.Hide()
+                $child=Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList ($arguments+' -ReportResult') -Wait -PassThru -ErrorAction Stop
+                if ($child.ExitCode -eq 0 -and (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'ControlPlus\api\Uninstall-ControlPlus.ps1'))) {Register-ControlPlusApplication}
+            }
+            else {Start-Process -FilePath $powershell -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList $arguments -ErrorAction Stop | Out-Null}
             $window.Close()
         }
-        catch { $ui.FormError.Text='No fue posible abrir la recuperación. Extrae de nuevo el paquete completo y abre Recuperar.cmd.' }
+        catch { $window.Show(); $ui.FormError.Text='No fue posible completar la apertura o el registro de la recuperación. Revisa el paquete.' }
         return
     }
     if ($script:page -eq 4) { if (-not $script:busy) { $window.Close() }; return }
@@ -562,6 +592,7 @@ $ui.CheckPostgres.Add_Click({ Start-PostgresAccessCheck })
 $ui.PgPassword.Add_PasswordChanged({ Reset-PostgresAccessCheck })
 $ui.NewInstallation.Add_Checked({ Update-InstallerButtons })
 $ui.RecoverInstallation.Add_Checked({ Update-InstallerButtons })
+$updateOption.Add_Checked({ Update-InstallerButtons })
 $ui.BackupsLater.Add_Click({ $ui.BackupFolders.Visibility=$(if ($ui.BackupsLater.IsChecked) { 'Collapsed' } else { 'Visible' }) })
 function Select-InstallerFolder($Field) {
     $dialog=New-Object Windows.Forms.FolderBrowserDialog
@@ -626,3 +657,4 @@ $window.Width = [Math]::Min(980,$workArea.Width)
 $window.Height = [Math]::Min(780,$workArea.Height)
 Update-InstallerButtons
 [void]$window.ShowDialog()
+if ($FromSetup -and $script:workerCompleted) { Register-ControlPlusApplication }

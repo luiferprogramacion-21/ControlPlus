@@ -735,3 +735,7 @@ En **Usuarios → Abrir ficha → Carné** puedes volver a imprimir o descargar 
 Desde la entrega del carné, la pantalla de ingreso y el menú de cuenta muestran la versión como **01.01.02**, con dos dígitos para mayor, menor y parche.
 
 Para abrir la recuperación, extrae el ZIP completo y elige **Recuperar los datos desde una copia de respaldo → Abrir recuperación**. También puedes abrir **Recuperar.cmd** en la carpeta principal. El asistente presenta el resumen de la copia antes de confirmar la restauración.
+
+Desde 01.02.00, abre ControlPlus-Setup-01.02.00.exe en Windows de 64 bits y acepta el permiso de administrador. Para un equipo nuevo, elige Crear un negocio nuevo y vacío. Si se conserva la instalación o su configuración, cierra las sesiones de caja y selecciona Actualizar o reinstalar conservando los datos. Para cargar un respaldo, elige Recuperar los datos desde una copia de respaldo y revisa el resumen antes de confirmar.
+
+Para quitar la aplicación instalada con el EXE, abre Configuración → Aplicaciones → Aplicaciones instaladas → ControlPlus → Desinstalar. Se conservan PostgreSQL, los datos, los respaldos y la configuración privada.

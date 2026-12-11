@@ -1313,3 +1313,5 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 - Desde la entrega del carné, el formato visible aprobado es XX.YY.ZZ. Mayor, menor y parche tienen dos dígitos cada uno (00–99). Por ejemplo, 01.04.02. La fuente npm conserva la forma numérica 1.4.2. Etiquetas y carpetas usan v01.04.02.
 
 - Corrección 01.01.03. El asistente comprueba y abre la misma herramienta de recuperación dentro del paquete. Cuando falta, deshabilita la opción y muestra el motivo junto a ella.
+
+- El usuario aprobó el instalador EXE de Windows con instalación, actualización conservando datos, recuperación y desinstalación desde Aplicaciones instaladas. Desde 01.02.00 el EXE incluye el paquete completo. La reinstalación puede reutilizar la configuración conservada tras desinstalar y requiere historial compatible.

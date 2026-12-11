@@ -1,6 +1,6 @@
 # Instalar ControlPlus en un equipo nuevo
 
-El paquete `ControlPlus-Instalador-win-x64-<versión>.zip` contiene la aplicación compilada y su asistente gráfico.
+Desde 01.02.00, abre ControlPlus-Setup-<versión>.exe en Windows x64 y acepta el permiso de administrador. El ejecutable incluye la aplicación, el asistente y PostgreSQL para instalar sin Internet. La entrega también incluye el ZIP para extracción manual.
 Permite comenzar **desde cero** o **recuperar una copia**. La instalación desde cero crea el negocio, su primer
 Administrador y la caja principal, sin productos, clientes, ventas ni datos de otra tienda. La recuperación usa
 una copia elegida por el responsable y puede hacerse sobre una instalación existente o en otro computador.

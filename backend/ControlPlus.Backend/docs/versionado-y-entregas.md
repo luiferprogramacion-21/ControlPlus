@@ -30,3 +30,5 @@ Desde 01.01.02, pantalla, API, instalador, manifiesto y ZIP muestran XX.YY.ZZ. C
 
 La carpeta de entrega no contiene contraseñas, configuración privada, datos de la tienda ni
 respaldos de operación. Esos elementos se custodian según la guía de respaldo y recuperación.
+
+Desde 01.02.00, generar también el EXE con scripts/installer/New-ControlPlusSetup.ps1 -PackageZip <ZIP> desde la misma copia limpia y entregar su SHA-256. El argumento --verify comprueba el ZIP integrado y --preview ensaya la extracción y las pantallas sin instalar.
