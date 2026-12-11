@@ -1,7 +1,7 @@
 <section class="catalog">
-  <!-- Maqueta 11 (aprobada el 26/11/2026): resumen que filtra, grupos, una fila clara por producto y ficha con pestañas. -->
+  <!-- Maqueta 11 (aprobada el 26/11/2026): grupos, una fila clara por producto y ficha con pestañas. -->
   <header class="catalog__header">
-    <div class="catalog__title"><span class="module-heading__icon"><cp-icon name="catalog" /></span><div><h2>{{ tab() === 'categories' ? 'Productos' : 'Catálogo' }}</h2><p>{{ tab() === 'categories' ? 'Grupos de productos y el prefijo de sus referencias' : 'Qué hay, qué falta y qué no tiene precio' }}</p></div></div>
+    <div class="catalog__title"><span class="module-heading__icon"><cp-icon name="catalog" /></span><div><h2>Productos</h2><p>{{ tab() === 'categories' ? 'Grupos de productos y el prefijo de sus referencias' : 'Qué hay, qué falta y qué no tiene precio' }}</p></div></div>
     <div class="catalog__actions">
       @if (tab() === 'products') {
         @if (session.has('PRODUCTS.CREATE')) { <button class="button button--primary" type="button" [disabled]="saving() || checkingCreate()" (click)="newProduct()">{{ createOutcomeUncertain() ? 'Retomar producto sin confirmar' : '+ Nuevo producto' }}</button> }
@@ -15,18 +15,11 @@
   @if (error() && !selectedProduct() && !ficha()) { <p class="alert alert--error" role="alert">{{ error() }}</p> }
 
   @if (tab() === 'products' && session.has('PRODUCTS.READ')) {
-    @if (summary(); as s) {
-      <div class="catalog-summary" role="group" aria-label="Resumen del catálogo">
-        <button class="catalog-summary__card" type="button" [class.is-on]="productFilter() === ''" [attr.aria-pressed]="productFilter() === ''" (click)="setProductFilter('')"><span>Productos activos</span><strong>{{ number(s.active) }}</strong></button>
-        <button class="catalog-summary__card catalog-summary__card--warning" type="button" [class.is-on]="productFilter() === 'STOCK_BAJO'" [attr.aria-pressed]="productFilter() === 'STOCK_BAJO'" (click)="toggleSummaryFilter('STOCK_BAJO')"><span>Stock bajo</span><strong>{{ number(s.lowStock) }}</strong></button>
-        <button class="catalog-summary__card catalog-summary__card--error" type="button" [class.is-on]="productFilter() === 'AGOTADO'" [attr.aria-pressed]="productFilter() === 'AGOTADO'" (click)="toggleSummaryFilter('AGOTADO')"><span>Agotados</span><strong>{{ number(s.outOfStock) }}</strong></button>
-        <button class="catalog-summary__card catalog-summary__card--price" type="button" [class.is-on]="productFilter() === 'SIN_PRECIO'" [attr.aria-pressed]="productFilter() === 'SIN_PRECIO'" (click)="toggleSummaryFilter('SIN_PRECIO')"><span>Sin precio (no se venden)</span><strong>{{ number(s.withoutPrice) }}</strong></button>
-      </div>
-    }
     <div class="panel">
       <form class="catalog-toolbar" [formGroup]="filters" (ngSubmit)="searchNow()">
         <label class="sr-only" for="catalog-search">Buscar producto</label>
         <input id="catalog-search" class="text-field catalog-toolbar__search" type="search" formControlName="productSearch" (input)="searchSoon()" placeholder="Buscar por nombre, referencia o código (sirve el lector)" autocomplete="off">
+        @if (summary(); as s) { <span class="catalog-toolbar__count">{{ number(s.active) }} {{ s.active === 1 ? 'producto activo' : 'productos activos' }}</span> }
         <label class="sr-only" for="catalog-category">Categoría</label>
         <select id="catalog-category" class="text-field catalog-toolbar__category" formControlName="categoryId" (change)="search()">
           <option value="">Todas las categorías</option>
@@ -43,7 +36,7 @@
             <tbody>
               @for (product of products()?.items ?? []; track product.id) {
                 <tr class="product-row product-row--{{ rowTone(product) }}" [class.product-row--inactive]="!product.isActive">
-                  <td><div class="product-cell"><span class="product-badge product-badge--{{ rowTone(product) }}" aria-hidden="true">{{ prefix(product) }}</span><div class="product-cell__text"><button class="product-name" type="button" (click)="openFicha(product)" [attr.aria-label]="'Ver ficha de ' + product.name">{{ product.name }}</button><small>{{ detailLine(product) }}</small></div></div></td>
+                  <td><div class="product-cell__text"><button class="product-name" type="button" (click)="openFicha(product)" [attr.aria-label]="'Ver ficha de ' + product.name">{{ product.name }}</button><small>{{ detailLine(product) }}</small></div></td>
                   <td><span class="status-pill stock-state--{{ rowTone(product) }}">{{ stockText(product) }}</span></td>
                   <td class="align-right">@if (product.retailPrice > 0) { <strong class="product-price">$ {{ product.retailPrice | number:'1.0-0' }}</strong> } @else { <strong class="product-price product-price--none" title="No se puede vender hasta ponerle precio">Sin precio</strong> }</td>
                   <td class="align-right">@if (product.retailPrice <= 0 && product.isActive && canEditProduct()) { <button class="table-action table-action--primary" type="button" (click)="putPrice(product)">Poner precio</button> } @else if (needsOrder(product) && canOrder(product)) { <button class="table-action table-action--primary" type="button" (click)="orderProduct(product)">Pedir</button> }

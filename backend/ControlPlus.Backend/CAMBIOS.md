@@ -1,5 +1,9 @@
 # Cambios de ControlPlus
 
+## 01.02.01 — 11 de diciembre de 2026
+
+- Catálogo pasa a llamarse Productos. El listado empieza por el nombre y los filtros muestran los conteos de stock bajo, agotados y productos sin precio.
+
 ## 01.02.00 — 10 de diciembre de 2026
 
 - En el cierre de caja se retira la tabla de billetes y se amplía el campo Efectivo contado para escribir directamente el total.

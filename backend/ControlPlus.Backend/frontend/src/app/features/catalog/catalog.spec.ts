@@ -280,8 +280,6 @@ describe('Catalog: existencias iniciales', () => {
       component.setProductFilter(''); await component.reload();
       expect(api.products).toHaveBeenLastCalledWith(expect.objectContaining({ includeOutOfStock: true, withoutPrice: undefined, onlyInactive: undefined }));
       expect(component.summary()).toEqual({ active: 12, lowStock: 3, outOfStock: 2, withoutPrice: 1 });
-      component.toggleSummaryFilter('STOCK_BAJO'); expect(component.productFilter()).toBe('STOCK_BAJO');
-      component.toggleSummaryFilter('STOCK_BAJO'); expect(component.productFilter()).toBe('');
       expect(component.productChips.map(chip => chip.label)).toContain('Inactivos');
     });
 
@@ -335,9 +333,10 @@ describe('Catalog: existencias iniciales', () => {
     // Maqueta 11: una fila por producto con su estado, precio y acciones, y el resumen arriba.
     expect(Array.from(root.querySelectorAll('table thead th')).map(x => x.textContent?.trim()))
       .toEqual(['Producto', 'Existencias', 'Precio', 'Acciones']);
-    expect(root.querySelector('.catalog-summary')?.textContent).toContain('Sin precio (no se venden)');
+    expect(root.querySelector('.catalog-toolbar__count')?.textContent).toContain('12 productos activos');
+    expect(root.querySelector('.product-row .product-badge')).toBeNull();
     expect(Array.from(root.querySelectorAll('.catalog-chip')).map(x => x.textContent?.trim()))
-      .toEqual(['Todos', 'Disponibles', 'Stock bajo', 'Agotados', 'Sin precio']);
+      .toEqual(['Todos', 'Disponibles', 'Stock bajo (3)', 'Agotados (2)', 'Sin precio (1)']);
     fixture.componentInstance.newProduct();
     fixture.detectChanges();
     // Propuesta 2 (21 de noviembre de 2026): unidad, barras, descripción y mayorista quedan en «Más datos».

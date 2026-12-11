@@ -114,7 +114,7 @@
               <div><label class="field-label" for="np-price">Precio de venta <span>(opcional)</span></label><input id="np-price" class="text-field" type="text" cpNumberInput min="0" step="1" name="npPrice" [(ngModel)]="np.retailPrice" placeholder="Se pone después"></div>
               <div><label class="field-label" for="np-quantity">Cantidad a pedir</label><input id="np-quantity" class="text-field" type="text" cpNumberInput min="1" step="1" name="npQuantity" [(ngModel)]="np.quantity"></div>
             </div>
-            <p class="form-hint">Queda en Catálogo con este proveedor. Si aún no sabes el precio, déjalo vacío: no se podrá vender hasta ponérselo al recibirlo o en Catálogo.</p>
+            <p class="form-hint">Queda en Productos con este proveedor. Si aún no sabes el precio, déjalo vacío: no se podrá vender hasta ponérselo al recibirlo o en Productos.</p>
             <div class="order-new-product__actions"><button class="button button--primary" type="button" (click)="addOrderProduct()" [disabled]="saving()">{{ saving() ? 'Creando…' : 'Agregar al pedido' }}</button><button class="button button--secondary" type="button" (click)="newOrderProduct.set(null)" [disabled]="saving()">Cancelar</button></div>
           </fieldset>
         } @else { <button class="table-action add-product" type="button" (click)="startOrderProduct()">+ Producto nuevo (no está en el sistema)</button> }
@@ -134,7 +134,7 @@
               <div><label class="field-label" for="pp-cost">Costo por unidad</label><input id="pp-cost" class="text-field" type="text" cpNumberInput min="0.0001" step="0.0001" name="ppCost" [(ngModel)]="pp.unitCost"></div>
               <div><label class="field-label" for="pp-price">Precio de venta</label><input id="pp-price" class="text-field" type="text" cpNumberInput min="1" step="1" name="ppPrice" [(ngModel)]="pp.retailPrice"></div>
             </div>
-            <p class="form-hint">Queda en Catálogo con este proveedor y con código de barras propio. Sus existencias se suman al confirmar la compra.</p>
+            <p class="form-hint">Queda en Productos con este proveedor y con código de barras propio. Sus existencias se suman al confirmar la compra.</p>
             <div class="order-new-product__actions"><button class="button button--primary" type="button" (click)="addPurchaseProduct()" [disabled]="saving()">{{ saving() ? 'Creando…' : 'Agregar a la compra' }}</button><button class="button button--secondary" type="button" (click)="newPurchaseProduct.set(null)" [disabled]="saving()">Cancelar</button></div>
           </fieldset>
         } @else { <button class="table-action add-product" type="button" (click)="startPurchaseProduct()">+ Producto nuevo (no está en el sistema)</button> }

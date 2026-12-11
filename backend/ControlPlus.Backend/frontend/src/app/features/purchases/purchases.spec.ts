@@ -188,7 +188,7 @@ describe('Purchases: producto nuevo en la compra sin pedido (pruebas del 26/11/2
   }
   beforeEach(() => { vi.clearAllMocks(); permissions = ['PURCHASES.RECEIVE', 'PRODUCTS.CREATE']; });
 
-  it('lo crea en Catálogo con el proveedor de la compra y lo agrega como línea con su costo', async () => {
+  it('lo crea en Productos con el proveedor de la compra y lo agrega como línea con su costo', async () => {
     const component = build();
     await component.startPurchaseProduct();
     expect(component.error()).toContain('proveedor');
@@ -276,7 +276,7 @@ describe('Purchases: buscar el producto escribiendo o con el lector (pruebas del
     expect(component.orderLines.every(line => !line.selected)).toBe(true);
   });
 
-  it('«Pedir» desde Catálogo abre el pedido con el proveedor y el producto incluido (maqueta 11)', async () => {
+  it('«Pedir» desde Productos abre el pedido con el proveedor y el producto incluido (maqueta 11)', async () => {
     const component = build();
     vi.spyOn(component, 'newOrder').mockResolvedValue();
     await component.orderProductFromCatalog('s1', 'p2');

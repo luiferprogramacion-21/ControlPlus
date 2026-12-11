@@ -48,7 +48,7 @@ Nadie cambia su propia contraseña desde dentro del sistema. Hay dos caminos:
 - Las opciones están agrupadas (solo ves las que tu rol permite):
   - **Resumen:** Inicio, Dashboard y Reportes.
   - **Ventas y caja:** Punto de venta, Historial de ventas, Cambios y devoluciones, Caja, Apartados, Créditos y abonos y Clientes.
-  - **Productos:** Catálogo, Inventario y Etiquetas.
+  - **Productos:** Productos, Inventario y Etiquetas.
   - **Compras:** Compras y Proveedores.
   - **Sistema:** Configuración y Administración.
 - Arriba aparece el nombre de la tienda y tu nombre.
@@ -293,7 +293,7 @@ La columna **Debe** de Clientes muestra cuánto debe cada cliente en total, suma
 
 ## 2.11 Consultar productos y existencias
 
-- **Catálogo** muestra arriba un **resumen**: productos activos, con **stock bajo**, **agotados** y **sin precio** (esos no se pueden vender). Al tocar uno, la lista muestra solo esos; al tocarlo otra vez, vuelven todos.
+- **Productos** muestra el total de activos junto al buscador. Los filtros **Stock bajo**, **Agotados** y **Sin precio** indican cuántos productos hay en cada grupo. Pulsa un filtro para ver el grupo o **Todos** para volver.
   - Busca escribiendo el nombre o la referencia, o pasando el lector; la lista se actualiza mientras escribes. Al lado eliges la categoría.
   - Los botones **Todos, Disponibles, Stock bajo, Agotados** y **Sin precio** filtran la lista. **Stock bajo** son los que tienen unidades, pero igual o menos que el mínimo; no incluye los agotados.
   - Cada producto se ve en una fila: un cuadro con la abreviatura de su categoría (verde si hay, naranja si queda poco, rojo si se agotó, gris si todavía no ha llegado), el nombre, la referencia, el código de barras, la categoría y el proveedor, las existencias frente al mínimo y el precio.
@@ -433,16 +433,16 @@ En **Créditos y abonos** puedes registrar abonos (como el Cajero) y además:
 - **Corregir productos** (antes de entregarlo): cambias cantidades, quitas o agregas productos y **eliges el motivo** de la lista; si ninguno sirve, elige **Otro** y escríbelo. En el detalle del apartado, **Correcciones de productos** muestra cada corrección con su fecha, motivo, cómo quedaron el total y el saldo y lo que se devolvió.
 - Abonar y entregar: igual que el Cajero.
 
-## 3.9 Catálogo y etiquetas
+## 3.9 Productos y etiquetas
 
-- **Catálogo** tiene arriba **+ Nuevo producto**, **Etiquetas** y **Categorías**. Cada fila muestra dos botones a la vista y el resto en **Más ▾** (o con clic derecho):
+- **Productos** tiene arriba **+ Nuevo producto**, **Etiquetas** y **Categorías**. Cada fila muestra dos botones a la vista y el resto en **Más ▾** (o con clic derecho):
   - **Poner precio** aparece en los productos **Sin precio**: abre el producto con el precio listo para escribir.
   - **Pedir** aparece cuando queda poco o se agotó: abre **Nuevo pedido al proveedor** con su proveedor y el producto ya incluido; solo falta escribir la cantidad.
   - La **ficha** (al tocar el nombre) tiene las pestañas **Datos** y **Existencias e historial** (cada entrada y salida con su fecha).
 - **Crear productos** (con cantidad y costo inicial si ya tienes mercancía). A la vista quedan nombre, categoría, precio, existencia, costo, proveedor y stock mínimo; unidad, código de barras, descripción, precio mayorista y la calculadora de ganancia están en **Más datos** (la unidad es «Unidad» y el código de barras se genera solo) y **consultar** las categorías; crear o cambiar categorías es del Administrador. Cada producto recibe una **referencia automática** (abreviatura de la categoría + número, por ejemplo `PAP-000004`).
 - **No ves los costos.** Para **cambiar el precio, el nombre u otros datos** de un producto ya creado, pulsa **Editar**, haz el cambio y **Guardar**: el sistema pide la **autorización del Administrador** (su carné, o su usuario y contraseña). Queda en la auditoría quién autorizó y el precio anterior.
 - **Modo del turno:** en Configuración → **Caja y turnos** puedes cambiar entre turno individual y compartido, también con la autorización del Administrador (solo sin turno abierto).
-- **Etiquetas:** Catálogo → **Etiquetas**. Elige los productos, revisa la **vista previa** y pulsa **Imprimir etiquetas**. Desde un producto, **Más ▾ → Imprimir etiqueta** abre Etiquetas con ese producto ya agregado. Necesita una impresora de etiquetas configurada por el Administrador.
+- **Etiquetas:** Productos → **Etiquetas**. Elige los productos, revisa la **vista previa** y pulsa **Imprimir etiquetas**. Desde un producto, **Más ▾ → Imprimir etiqueta** abre Etiquetas con ese producto ya agregado. Necesita una impresora de etiquetas configurada por el Administrador.
 
 ## 3.10 Compras: pedidos y mercancía recibida
 
@@ -457,7 +457,7 @@ Arriba hay un botón para cada cosa:
 - **Pedir mercancía:** **Nuevo pedido al proveedor** → elige el proveedor, marca **Incluir** en los productos y escribe su cantidad → **Guardar**.
   Al elegir el proveedor, **arriba y en naranja** salen sus productos **agotados** o con **stock bajo** (con su mínimo): son los que conviene pedir. Márcalos con **Incluir** y escribe la cantidad.
   En **Buscar producto** escribe el nombre o la referencia, o pasa el lector: la lista muestra solo lo que coincide. Con **Enter** el producto queda incluido; si ya lo estaba, suma uno a la cantidad. Si el producto es de otro proveedor, el aviso lo dice.
-- **Pedir algo que aún no está en el sistema:** en el mismo pedido pulsa **+ Producto nuevo**, escribe el nombre, elige la categoría y la cantidad y pulsa **Agregar al pedido**. Queda creado en Catálogo con ese proveedor. El **precio de venta es opcional**: si aún no lo sabes, déjalo vacío. Mientras no tenga precio se ve como **Sin precio** y **no se puede vender**; el Administrador se lo pone al recibir la mercancía o en Catálogo.
+- **Pedir algo que aún no está en el sistema:** en el mismo pedido pulsa **+ Producto nuevo**, escribe el nombre, elige la categoría y la cantidad y pulsa **Agregar al pedido**. Queda creado en Productos con ese proveedor. El **precio de venta es opcional**: si aún no lo sabes, déjalo vacío. Mientras no tenga precio se ve como **Sin precio** y **no se puede vender**; el Administrador se lo pone al recibir la mercancía o en Productos.
 - **Cuando llega mercancía:** pulsa **Recibir un pedido** o **Compra sin pedido**. Desde Inicio, **Recibir mercancía** te pregunta si viene de un pedido. Los pasos se ven arriba de cada ventana: **1. ¿De dónde viene?**, **2. Productos y cantidades** y **3. Confirmar**.
   - **Recibir un pedido:** eliges el pedido; las cantidades pendientes **vienen listas**. Si llegó menos (recepción **parcial**), corrígelas.
     Cada producto llega en su propia **tarjeta** con tres preguntas:
@@ -469,7 +469,7 @@ Arriba hay un botón para cada cosa:
     Un producto **Sin precio** (creado desde un pedido) dice **Escribe su precio**: hay que ponerle el precio de venta y su costo para recibirlo. Desde ese momento ya se puede vender.
   - **Compra sin pedido:** anotas el proveedor, el número de factura, los productos y sus costos.
     Los productos se agregan en **Agregar producto**: escribe el nombre o la referencia, o pasa el lector, y elige el producto (con **Enter** se agrega el primero de la lista). Si pasas otra vez el mismo producto, suma uno a su cantidad. El costo viene con el actual: corrígelo si cambió.
-    Si llegó un producto que **aún no está en el sistema**, pulsa **+ Producto nuevo (no está en el sistema)** (aparece después de elegir el proveedor): escribe el nombre, la categoría, cuántas llegaron, el costo por unidad y el **precio de venta** (aquí es obligatorio, porque la mercancía ya llegó) y pulsa **Agregar a la compra**. Queda creado en Catálogo con ese proveedor y su propio código de barras, y sus existencias se suman al confirmar la compra.
+    Si llegó un producto que **aún no está en el sistema**, pulsa **+ Producto nuevo (no está en el sistema)** (aparece después de elegir el proveedor): escribe el nombre, la categoría, cuántas llegaron, el costo por unidad y el **precio de venta** (aquí es obligatorio, porque la mercancía ya llegó) y pulsa **Agregar a la compra**. Queda creado en Productos con ese proveedor y su propio código de barras, y sus existencias se suman al confirmar la compra.
 
   Lo recibido entra al inventario y actualiza el costo.
 - **Al enviar un pedido** se descarga solo su **PDF** para mandarlo al proveedor. Lleva el nombre del establecimiento y, en **Elaboró**, el nombre de quien hizo el pedido. En el pedido puedes volver a pulsar **Descargar PDF** o **Imprimir documento**.
@@ -490,7 +490,7 @@ El Administrador es responsable de que el sistema sea confiable: configura el ne
 2. **Configuración → Establecimiento:** nombre comercial, NIT opcional, teléfono, dirección y los textos de encabezado y pie del ticket.
 3. **Administración → Usuarios:** crea los Supervisores y Cajeros (ver 4.2), con su **correo** para que puedan recuperar la contraseña.
 4. **Carné** para quienes lo necesiten (turno compartido o autorizaciones rápidas).
-5. **Catálogo:** categorías con su abreviatura, y productos con precios, existencias y costos.
+5. **Productos:** categorías con su abreviatura, y productos con precios, existencias y costos.
 6. **Impresora:** instalar en Windows y crear el perfil (ver 4.7).
 7. **Respaldos:** comprobar en Soporte y continuidad que el último respaldo fue exitoso (ver 4.11).
 8. **Prueba completa:** abrir caja, vender, imprimir, anular, cerrar.
@@ -516,9 +516,9 @@ Administración → **Roles:** muestra la plantilla de permisos de cada rol; pue
 
 En **Usuarios** → **Abrir ficha** → pestaña **Carné**: emite el carné de una persona (con su código de barras). El código se muestra **una sola vez** para imprimirlo; emitir otro desactiva el anterior.
 
-## 4.4 Catálogo
+## 4.4 Productos
 
-Menú **Catálogo**.
+Menú **Productos**.
 
 - **Categorías:** toda categoría lleva una **abreviatura** única de 2 a 10 letras (por ejemplo PAP, JUG). Con ella se arman las referencias de sus productos (`PAP-000004`). Las referencias ya asignadas no cambian aunque cambies la abreviatura.
 - La ventana que abre **Categorías** lleva el título **Productos**, según la decisión del 2 de diciembre de 2026.
@@ -536,7 +536,7 @@ Menú **Catálogo**.
 - **Editar:** cambios de nombre, código o precio quedan **auditados**.
 - **Inactivar** un producto lo saca de la venta sin perder su historial.
 - **Borrar:** solo si **no tiene ningún historial** (ventas, compras, apartados…). Pide confirmación. Si tiene historial, solo se inactiva.
-- **Agotados:** en **Todos** del Catálogo ves también los agotados; en la venta no aparecen. Con **Agotados** (o la tarjeta del resumen) ves solo esos; también en **Inventario**.
+- **Agotados:** en **Todos** de Productos ves también los agotados; en la venta no aparecen. Con **Agotados** ves solo esos; también en **Inventario**.
 - Un **Supervisor** también puede editar un producto, pero al guardar necesita **tu autorización** (carné o usuario y contraseña).
 
 ## 4.5 Inventario

@@ -1317,3 +1317,5 @@ mientras Codex trabaja. Cuando Codex termine, se hace la auditoría general.
 - El usuario aprobó el instalador EXE de Windows con instalación, actualización conservando datos, recuperación y desinstalación desde Aplicaciones instaladas. Desde 01.02.00 el EXE incluye el paquete completo. La reinstalación puede reutilizar la configuración conservada tras desinstalar y requiere historial compatible.
 
 - Cierre de caja en 01.02.00. El usuario confirmó quitar por completo la tabla por denominación del paso 1 y agrandar el campo Efectivo contado para escribir directamente el total de billetes y monedas. Sustituye la propuesta 4 del 21 de noviembre para el cierre de caja.
+
+- Productos (11 de diciembre de 2026). Opción C aprobada: activos junto al buscador, conteos en los filtros, selector de categorías y filas que comienzan con el nombre del producto.

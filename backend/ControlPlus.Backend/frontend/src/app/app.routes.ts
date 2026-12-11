@@ -16,7 +16,7 @@ export const routes: Routes = [
       { path: 'dashboard', canActivate: [dashboardGuard], loadComponent: () => import('./features/dashboard/dashboard').then(m => m.Dashboard), title: 'Dashboard | ControlPlus' },
       { path: 'etiquetas', canActivate: [productLabelsGuard], loadComponent: () => import('./features/catalog/product-labels').then(m => m.ProductLabels), title: 'Etiquetas de productos | ControlPlus' },
       { path: 'catalogo/etiquetas', pathMatch: 'full', redirectTo: '/operacion/etiquetas' },
-      { path: 'catalogo', canActivate: [catalogGuard], loadComponent: () => import('./features/catalog/catalog').then(m => m.Catalog), title: 'Catálogo | ControlPlus' },
+      { path: 'catalogo', canActivate: [catalogGuard], loadComponent: () => import('./features/catalog/catalog').then(m => m.Catalog), title: 'Productos | ControlPlus' },
       { path: 'caja', canActivate: [cashGuard], loadComponent: () => import('./features/cash/cash').then(m => m.Cash), title: 'Caja | ControlPlus' },
       { path: 'inventario', canActivate: [inventoryGuard], loadComponent: () => import('./features/inventory/inventory').then(m => m.Inventory), title: 'Inventario | ControlPlus' },
       { path: 'clientes', canActivate: [customersGuard], loadComponent: () => import('./features/customers/customers').then(m => m.Customers), title: 'Clientes | ControlPlus' },

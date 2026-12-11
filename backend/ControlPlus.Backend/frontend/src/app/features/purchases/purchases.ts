@@ -133,7 +133,7 @@ export class Purchases implements OnInit {
     void this.initialize();
     // Desde Inicio, «Recibir mercancía» abre la pregunta de «Registrar compra».
     if (this.route?.snapshot.queryParamMap?.get('accion') === 'registrar') this.startRegisterPurchase();
-    // Catálogo (maqueta 11): «Pedir» abre el pedido nuevo con el proveedor del producto y el producto ya incluido.
+    // Productos (maqueta 11): «Pedir» abre el pedido nuevo con el proveedor del producto y el producto ya incluido.
     if (this.route?.snapshot.queryParamMap?.get('accion') === 'pedir') {
       const params = this.route.snapshot.queryParamMap;
       void this.orderProductFromCatalog(params.get('proveedor') ?? '', params.get('producto') ?? '');
@@ -228,7 +228,7 @@ export class Purchases implements OnInit {
   private isConflict(error: unknown): boolean { return !!error && typeof error === 'object' && 'status' in error && error.status === 409; }
   async newOrder(): Promise<void> { if (!this.canWriteOrders) return; this.orderDraft = null; this.newOrderProduct.set(null); this.orderSupplierId = ''; this.orderLines = []; this.error.set(''); this.editingOrder.set(true); await this.loadProducts(); }
   async editOrder(order: Order): Promise<void> { if (!this.canWriteOrders || order.status !== 'BORRADOR') return; this.orderDraft = order; this.orderSupplierId = order.supplierId; this.error.set(''); this.editingOrder.set(true); await this.loadProducts(); this.setOrderSupplier(order.supplierId); for (const line of order.lines) { const item = this.orderLines.find(x => x.productId === line.productId); if (item) { item.selected = true; item.quantity = line.requestedQuantity; } } }
-  /** Punto 17 (24/11/2026): pedir un producto que aún no está en el sistema. Se crea en Catálogo desde el pedido; el precio de venta es opcional. */
+  /** Punto 17 (24/11/2026): pedir un producto que aún no está en el sistema. Se crea en Productos desde el pedido; el precio de venta es opcional. */
   readonly newOrderProduct = signal<{ name: string; categoryId: string; retailPrice: number | null; quantity: number; key: string } | null>(null);
   readonly orderCategories = signal<Category[]>([]);
   private orderUnitId = '';
@@ -249,7 +249,7 @@ export class Purchases implements OnInit {
   }
   /**
    * Pruebas del usuario del 26/11/2026: en la compra sin pedido también se crea el producto que aún no está en el
-   * sistema. La mercancía llega ya, así que aquí el precio de venta es obligatorio; queda en Catálogo con el proveedor de
+   * sistema. La mercancía llega ya, así que aquí el precio de venta es obligatorio; queda en Productos con el proveedor de
    * la compra, sin existencias: las pone la compra al confirmarla.
    */
   readonly newPurchaseProduct = signal<{ name: string; categoryId: string; retailPrice: number | null; quantity: number; unitCost: number | null; key: string } | null>(null);
@@ -276,7 +276,7 @@ export class Purchases implements OnInit {
       this.products.update(list => [...list, product]);
       this.form.lines = [...this.form.lines, { productId: product.id, quantity, unitCost: cost, vatPercentage: null, newRetailPrice: null }];
       this.newPurchaseProduct.set(null);
-      this.notice.set(`${product.name} quedó en Catálogo y en la compra. Sus existencias se suman al confirmar la compra.`);
+      this.notice.set(`${product.name} quedó en Productos y en la compra. Sus existencias se suman al confirmar la compra.`);
     } catch (e) { this.error.set(reasonOr(e, 'No se pudo crear el producto nuevo. Revisa los datos e inténtalo de nuevo.')); }
     finally { this.saving.set(false); }
   }
@@ -297,8 +297,8 @@ export class Purchases implements OnInit {
       this.products.update(list => [...list, product]);
       this.orderLines = [...this.orderLines, { productId: product.id, productName: product.name, productCode: product.internalCode, available: 0, selected: true, quantity }];
       this.newOrderProduct.set(null);
-      this.notice.set(price > 0 ? `${product.name} quedó en Catálogo y en el pedido.`
-        : `${product.name} quedó en Catálogo y en el pedido. Todavía no tiene precio de venta: ponlo al recibirlo o en Catálogo; mientras tanto no se puede vender.`);
+      this.notice.set(price > 0 ? `${product.name} quedó en Productos y en el pedido.`
+        : `${product.name} quedó en Productos y en el pedido. Todavía no tiene precio de venta: ponlo al recibirlo o en Productos; mientras tanto no se puede vender.`);
     } catch (e) { this.error.set(reasonOr(e, 'No se pudo crear el producto nuevo. Revisa los datos e inténtalo de nuevo.')); }
     finally { this.saving.set(false); }
   }
@@ -321,7 +321,7 @@ export class Purchases implements OnInit {
     if (!line) {
       const other = this.products().find(product => this.productKeys(product.id, product.internalCode).includes(term));
       this.orderSearchNote.set(other
-        ? `${other.name} no está asignado a este proveedor. Cámbiale el proveedor en Catálogo o pídelo a su proveedor.`
+        ? `${other.name} no está asignado a este proveedor. Cámbiale el proveedor en Productos o pídelo a su proveedor.`
         : visible.length ? 'Hay varios productos con eso: elige el tuyo en la lista y marca «Incluir».' : `No hay productos de este proveedor con «${this.orderProductSearch.trim()}».`);
       return;
     }

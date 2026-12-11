@@ -228,14 +228,14 @@ export class Catalog implements OnInit {
   readonly productFilter = signal<ProductFilter>('');
   readonly summary = signal<ProductSummary | null>(null);
   get productChips(): { value: ProductFilter; label: string }[] {
+    const totals = this.summary();
+    const label = (name: string, count?: number) => count === undefined ? name : name + ' (' + this.number(count) + ')';
     const chips: { value: ProductFilter; label: string }[] = [{ value: '', label: 'Todos' }, { value: 'DISPONIBLE', label: 'Disponibles' },
-      { value: 'STOCK_BAJO', label: 'Stock bajo' }, { value: 'AGOTADO', label: 'Agotados' }, { value: 'SIN_PRECIO', label: 'Sin precio' }];
+      { value: 'STOCK_BAJO', label: label('Stock bajo', totals?.lowStock) }, { value: 'AGOTADO', label: label('Agotados', totals?.outOfStock) }, { value: 'SIN_PRECIO', label: label('Sin precio', totals?.withoutPrice) }];
     if (this.session.has('PRODUCTS.SENSITIVE_UPDATE')) chips.push({ value: 'INACTIVOS', label: 'Inactivos' });
     return chips;
   }
   setProductFilter(filter: ProductFilter): void { this.productFilter.set(filter); this.productPage.set(1); void this.reload(); }
-  /** Una tarjeta del resumen filtra la lista; tocarla otra vez vuelve a «Todos». */
-  toggleSummaryFilter(filter: ProductFilter): void { this.setProductFilter(this.productFilter() === filter ? '' : filter); }
   private async loadSummary(): Promise<void> {
     try { this.summary.set((await this.api.summary()) ?? null); } catch { this.summary.set(null); }
   }

@@ -40,7 +40,7 @@ const NAVIGATION: NavGroup[] = [
     { section: 'clientes', label: 'Clientes', link: '/operacion/clientes', icon: 'customers', visible: s => s.has('CUSTOMERS.BASIC_MANAGE') || s.has('CUSTOMERS.MANAGE') },
   ] },
   { label: 'Productos', items: [
-    { section: 'catalogo', label: 'Catálogo', link: '/operacion/catalogo', icon: 'catalog', visible: s => s.has('PRODUCTS.READ') || s.has('CATEGORIES.READ') },
+    { section: 'catalogo', label: 'Productos', link: '/operacion/catalogo', icon: 'catalog', visible: s => s.has('PRODUCTS.READ') || s.has('CATEGORIES.READ') },
     { section: 'inventario', label: 'Inventario', link: '/operacion/inventario', icon: 'inventory', visible: s => s.has('INVENTORY.READ') },
     { section: 'etiquetas', label: 'Etiquetas', link: '/operacion/etiquetas', icon: 'labels', visible: s => s.has('PRODUCTS.LABELS_MANAGE') },
   ] },
@@ -240,6 +240,6 @@ export class Shell implements OnInit {
     if (url.includes('/soporte')) { this.activeSection.set('administracion'); this.pageTitle.set('Soporte y continuidad'); this.pageSubtitle.set('Salud del sistema, respaldos y diagnóstico'); return; }
     if (url.includes('/administracion')) { this.activeSection.set('administracion'); this.pageTitle.set('Administración'); this.pageSubtitle.set('Usuarios, roles, permisos y auditoría'); return; }
     if (url.includes('/creditos')) { this.activeSection.set('creditos'); this.pageTitle.set('Créditos y abonos'); this.pageSubtitle.set('Cartera de clientes y pagos'); return; }
-    this.activeSection.set('catalogo'); this.pageTitle.set('Catálogo'); this.pageSubtitle.set('Productos, categorías y precios');
+    this.activeSection.set('catalogo'); this.pageTitle.set('Productos'); this.pageSubtitle.set('Productos, categorías y precios');
   }
 }
