@@ -2,6 +2,10 @@
 
 ## Panel del propietario del 16 de diciembre de 2026
 
+El usuario aprobó una sola cuenta central del programa para administrar instalaciones independientes. También aprobó el prototipo de «Instalaciones», con lista a la izquierda y controles de la instalación seleccionada a la derecha. La demostración de vinculación y órdenes de módulos está en `docs/prototipo-instalaciones.html`. Para el servicio real, la tienda conserva su última configuración aplicada durante una desconexión.
+
+El usuario aprobó una sola cuenta central del programa para administrar instalaciones independientes. También aprobó el prototipo de «Instalaciones», con lista a la izquierda y controles de la instalación seleccionada a la derecha. La demostración de vinculación y órdenes de módulos está en `docs/prototipo-instalaciones.html`. Para el servicio real, la tienda conserva su última configuración aplicada durante una desconexión.
+
 El usuario aprobó Administración → Panel del propietario para su cuenta Administrador. La vinculación inicial exige administración local de Windows y confirmar la cuenta personal. El panel permite pausar o reactivar por separado las altas de Créditos y Apartados, ver los pendientes y el saldo, confirmar con motivo y contraseña y consultar el historial. Los documentos existentes conservan sus operaciones. La migración OwnerModulesV1 protege las altas en la transacción. La activación real corresponde al operador.
 
 La recuperación en el mismo equipo conserva la configuración de pausas vigente antes del intercambio de bases. El historial de auditoría se recupera de la copia.

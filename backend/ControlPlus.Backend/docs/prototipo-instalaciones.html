@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es-CO">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalaciones | ControlPlus</title>
+<style>
+  :root { font: 16px "Segoe UI",system-ui,sans-serif; color:#1c334b; background:#edf3f8; --blue:#175b9b; --line:#cbd8e5; --muted:#536b82 }
+  * { box-sizing:border-box } body,p,h1,h2,h3,h4 { margin:0 }
+  header.bar { background:#142d47; color:#fff; border-bottom:3px solid #e88b42; padding:14px clamp(18px,6vw,95px); display:flex; align-items:center; gap:18px; flex-wrap:wrap }
+  .bar img { width:126px; height:42px; background:#fff; object-fit:contain; padding:4px; border-radius:6px }
+  .bar span:last-child { margin-left:auto; color:#ffe0bb; font-size:.9rem }
+  main { max-width:1300px; padding:30px 24px; margin:auto }
+  h1 { font-size:clamp(1.8rem,4vw,2.8rem); letter-spacing:-.03em }
+  h3 { font-size:1.05rem; margin:0 0 9px }
+  .heading,.summary { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  .heading { margin-bottom:24px }
+  .grid { display:grid; grid-template-columns:minmax(210px,290px) minmax(0,1fr); gap:20px }
+  aside,.summary,article,.history,dialog { border:1px solid var(--line); background:#fcfdff; border-radius:10px; padding:17px }
+  aside { align-self:start }
+  #stores { display:grid; gap:7px }
+  button,input { font:inherit }
+  button { font-weight:600; cursor:pointer; background:white; color:#154e7d; border:1px solid #9ab3cc; border-radius:6px; padding:8px 12px }
+  button:hover:not(:disabled) { background:#e8f3fc }
+  button:disabled { opacity:.6; cursor:default }
+  .primary { color:white; background:var(--blue); border-color:var(--blue) }
+  .primary:hover:not(:disabled) { background:#10497d }
+  .store { text-align:left; display:grid; gap:5px }
+  .store[aria-pressed="true"] { background:#dcecfb; border-color:#6b9bcc; box-shadow:inset 4px 0 #266bb0 }
+  .muted,small { color:var(--muted); line-height:1.42 }
+  .summary { margin-bottom:19px }
+  .modules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  article { display:flex; flex-direction:column; gap:9px; align-items:flex-start }
+  article button { margin-top:auto }
+  .state { font-size:.85rem; font-weight:650; padding:4px 7px; border-radius:4px; background:#e0f1e8; color:#215c43 }
+  .state.paused,.pending { color:#76480e; background:#fff0d8 }
+  #notice { min-height:1.25em; margin:10px 0; color:#265475; font-weight:600 }
+  ul { padding:0; margin:0; list-style:none }
+  li { border-top:1px solid var(--line); padding:8px 0; display:grid; gap:3px; overflow-wrap:anywhere }
+  dialog { color:inherit; width:min(460px,calc(100vw - 32px)); padding:22px }
+  dialog::backdrop { background:#132a4299 }
+  label { display:block; margin:12px 0 5px; font-weight:600 }
+  input { width:100%; border:1px solid #9ab3cc; border-radius:5px; padding:8px }
+  .actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; margin-top:15px }
+  #generate,#code-fields { margin-top:10px }
+  output { font-family:monospace; font-size:1.2em; font-weight:bold }
+  :focus-visible { outline:3px solid #ad4b09; outline-offset:2px }
+  @media(max-width:650px) { .grid,.modules { grid-template-columns:1fr } main { padding:18px 12px } }
+</style>
+<header class="bar">
+  <img src="../frontend/public/controlplus-logo.png" alt="ControlPlus">
+  <span>Administración del programa</span><span>Demostración</span>
+</header>
+<main>
+  <div class="heading"><h1>Instalaciones</h1><button id="enroll" class="primary">Vincular instalación</button></div>
+  <div class="grid">
+    <aside><h3>Mis instalaciones</h3><div id="stores" role="group" aria-label="Seleccionar instalación"></div></aside>
+    <section aria-labelledby="store-title">
+      <div class="summary">
+        <div><p class="muted" id="location"></p><h2 id="store-title"></h2><p class="muted" id="connection"></p></div>
+        <button id="simulate"></button>
+      </div>
+      <h3>Módulos</h3>
+      <div class="modules" id="modules"></div>
+      <p id="notice" role="status"></p>
+      <section class="history" aria-labelledby="history-title"><h3 id="history-title">Historial de cambios</h3><div id="history"></div></section>
+    </section>
+  </div>
+</main>
+<dialog id="change-dialog" aria-labelledby="change-title">
+  <form id="change-form">
+    <h2 id="change-title"></h2><p id="change-info" class="muted"></p>
+    <label for="reason">Motivo</label><input id="reason" required maxlength="200">
+    <div class="actions"><button type="button" data-close>Cancelar</button><button class="primary">Confirmar orden</button></div>
+  </form>
+</dialog>
+<dialog id="enroll-dialog" aria-labelledby="enroll-title">
+  <form id="enroll-form">
+    <h2 id="enroll-title">Vincular instalación</h2>
+    <p class="muted">Genera un código y simula su ingreso en el equipo de la tienda.</p>
+    <label for="store-name">Nombre de la instalación</label><input id="store-name" required maxlength="60">
+    <button type="button" id="generate">Generar código de demostración</button>
+    <div id="code-fields" hidden>
+      <p>Código de un solo uso <output id="code"></output></p>
+      <label for="code-input">Código ingresado en el equipo</label><input id="code-input" inputmode="numeric" maxlength="6" autocomplete="off">
+    </div>
+    <div class="actions"><button type="button" data-close>Cancelar</button><button id="enroll-submit" class="primary" disabled>Confirmar vinculación</button></div>
+  </form>
+</dialog>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const modules = {
+    credits: { name: 'Créditos', help: 'Se pueden consultar los créditos existentes y seguir cobrando abonos.' },
+    layaways: { name: 'Apartados', help: 'Los apartados existentes se pueden cobrar, entregar o cancelar.' }
+  };
+  function installation(name, location, online, layawaysPaused = false) {
+    return { name, location, online, lastSeen: new Date(Date.now() - (online ? 0 : 25 * 60_000)),
+      paused: { credits: false, layaways: layawaysPaused }, history: [] };
+  }
+  const installations = [
+    installation('Baratísimo Centro', 'Ocaña · Tienda de demostración', true, true),
+    installation('Baratísimo Norte', 'Ocaña · Tienda de demostración', false)
+  ];
+  let selected = installations[0];
+  let moduleToChange;
+  let enrollmentCode;
+  const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle:'short', timeStyle:'short' });
+
+  function item(tag, text, className = '') {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = className;
+    return node;
+  }
+
+  function connectionText(store) {
+    return store.online ? 'En línea' : 'Sin conexión';
+  }
+
+  function reviewChange(key) {
+    moduleToChange = key;
+    byId('change-title').textContent = (selected.paused[key] ? 'Reactivar ' : 'Pausar ') + modules[key].name;
+    byId('change-info').textContent = selected.name + ' · ' + (selected.online
+      ? 'La tienda aplicará el cambio al confirmar.' : 'La orden quedará pendiente hasta que vuelva la conexión.');
+    byId('change-form').reset();
+    byId('reason').setCustomValidity('');
+    byId('change-dialog').showModal();
+  }
+
+  function render(message = '') {
+    byId('stores').replaceChildren(...installations.map(store => {
+      const button = item('button', '', 'store');
+      button.setAttribute('aria-pressed', String(store === selected));
+      button.append(item('strong', store.name), item('small', connectionText(store)));
+      button.addEventListener('click', () => {
+        selected = store;
+        render();
+        byId('stores').querySelector('[aria-pressed="true"]').focus();
+      });
+      return button;
+    }));
+    byId('location').textContent = selected.location;
+    byId('store-title').textContent = selected.name;
+    byId('connection').textContent = connectionText(selected) + ' · Último contacto ' + dateFormat.format(selected.lastSeen);
+    byId('simulate').textContent = selected.online ? 'Simular desconexión' : 'Simular reconexión';
+    byId('modules').replaceChildren(...Object.entries(modules).map(([key, module]) => {
+      const card = item('article', '');
+      const paused = selected.paused[key];
+      const pending = selected.history.find(order => order.key === key && !order.appliedAt);
+      const button = item('button', paused ? 'Reactivar' : 'Pausar nuevas operaciones');
+      button.disabled = Boolean(pending);
+      button.addEventListener('click', () => reviewChange(key));
+      card.append(item('h4', module.name), item('span', paused ? 'Pausado en tienda' : 'Activo en tienda', paused ? 'state paused' : 'state'));
+      if (pending) card.append(item('span', pending.pause ? 'Pausa pendiente' : 'Reactivación pendiente', 'state pending'));
+      card.append(item('p', module.help, 'muted'), button);
+      return card;
+    }));
+
+    const history = item('ul', '');
+    for (const order of selected.history) {
+      const row = item('li', '');
+      row.append(item('strong', modules[order.key].name + ' · ' + (order.pause ? 'Pausar' : 'Reactivar')),
+        item('span', order.reason), item('small', order.appliedAt ? 'Aplicada · ' + dateFormat.format(order.appliedAt)
+          : 'Pendiente desde ' + dateFormat.format(order.createdAt)));
+      history.append(row);
+    }
+    byId('history').replaceChildren(history.children.length ? history : item('p', 'Aún no hay órdenes.', 'muted'));
+    byId('notice').textContent = message;
+  }
+
+  function applyPending(store) {
+    const pending = store.history.filter(order => !order.appliedAt).reverse();
+    for (const order of pending) {
+      store.paused[order.key] = order.pause;
+      order.appliedAt = new Date();
+    }
+    return pending.length;
+  }
+
+  byId('change-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const reasonField = byId('reason');
+    const reason = reasonField.value.trim();
+    if (!reason) {
+      reasonField.setCustomValidity('Escribe el motivo del cambio.');
+      reasonField.reportValidity();
+      return;
+    }
+    selected.history.unshift({ key: moduleToChange, pause: !selected.paused[moduleToChange],
+      reason, createdAt: new Date(), appliedAt: null });
+    if (selected.online) applyPending(selected);
+    byId('change-dialog').close();
+    render(selected.online ? 'La instalación confirmó el cambio.' : 'Orden registrada. Pendiente de conexión.');
+  });
+  byId('simulate').addEventListener('click', () => {
+    selected.online = !selected.online;
+    selected.lastSeen = new Date();
+    const applied = selected.online ? applyPending(selected) : 0;
+    render(applied ? 'La instalación confirmó las órdenes pendientes.' : '');
+  });
+
+  const codeField = byId('code-input');
+  byId('enroll').addEventListener('click', () => {
+    byId('enroll-form').reset();
+    byId('store-name').setCustomValidity('');
+    codeField.setCustomValidity('');
+    codeField.required = false;
+    enrollmentCode = null;
+    byId('code-fields').hidden = true;
+    byId('enroll-submit').disabled = true;
+    byId('enroll-dialog').showModal();
+  });
+  byId('generate').addEventListener('click', () => {
+    enrollmentCode = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+    byId('code').value = enrollmentCode;
+    codeField.value = '';
+    codeField.setCustomValidity('');
+    byId('code-fields').hidden = false;
+    byId('enroll-submit').disabled = false;
+    codeField.required = true;
+    codeField.focus();
+  });
+  byId('enroll-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = byId('store-name');
+    if (!name.value.trim()) {
+      name.setCustomValidity('Escribe el nombre de la instalación.');
+      name.reportValidity();
+      return;
+    }
+    if (!enrollmentCode || codeField.value !== enrollmentCode) {
+      codeField.setCustomValidity('El código debe coincidir con el generado.');
+      codeField.reportValidity();
+      return;
+    }
+    enrollmentCode = null;
+    selected = installation(name.value.trim(), 'Instalación de demostración', true);
+    installations.push(selected);
+    byId('enroll-dialog').close();
+    render('Instalación vinculada en la demostración.');
+  });
+
+  for (const field of [byId('reason'), byId('store-name'), codeField]) {
+    field.addEventListener('input', () => field.setCustomValidity(''));
+  }
+  for (const button of document.querySelectorAll('[data-close]')) {
+    button.addEventListener('click', () => button.closest('dialog').close());
+  }
+  render();
+</script>
+</html>

@@ -741,6 +741,10 @@ Desde 01.02.00, abre ControlPlus-Setup-01.02.00.exe en Windows de 64 bits y acep
 
 ### Panel del propietario
 
+El [prototipo de Instalaciones](prototipo-instalaciones.html) muestra el futuro panel central del programa con datos de demostración. Selecciona una tienda, confirma una orden de pausa y usa **Simular reconexión** para comprobar cómo pasa de pendiente a aplicada. **Vincular instalación** permite ensayar el ingreso de un código en el equipo. Los cambios de la demostración se guardan durante la sesión de la página.
+
+![Instalación de demostración sin conexión con una orden de pausa pendiente](imagenes/instalaciones-demo.png)
+
 Al restaurar una copia en el mismo equipo se conservan las pausas vigentes. El historial de auditoría corresponde a los datos recuperados de la copia.
 
 Con el servicio iniciado, ejecuta `Set-InstallationOwner.ps1` en Windows PowerShell de 64 bits como Administrador. Se abre la ventana **ControlPlus · Vincular propietario**. Escribe el usuario y la contraseña de tu cuenta Administrador de ControlPlus, pulsa **Continuar** y confirma el nombre de la cuenta. La vinculación es local a ese equipo. Reinicia el servicio cuando la tienda pueda interrumpir la operación.
