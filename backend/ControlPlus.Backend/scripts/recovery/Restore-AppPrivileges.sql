@@ -34,6 +34,11 @@ BEGIN
         GRANT DELETE ON TABLE compras.movimiento_inventario TO controlplus_app;
     END IF;
 
+    IF '20261216010000_OwnerModulesV1' = ANY (applied) THEN
+        GRANT UPDATE (creditos_pausados, apartados_pausados, version)
+            ON configuracion.instalacion TO controlplus_app;
+    END IF;
+
     -- scripts/backups/Initialize-Backups.ps1 (tablas oficiales de respaldo)
     IF to_regclass('configuracion.prueba_restauracion') IS NOT NULL THEN
         GRANT SELECT, INSERT, UPDATE ON

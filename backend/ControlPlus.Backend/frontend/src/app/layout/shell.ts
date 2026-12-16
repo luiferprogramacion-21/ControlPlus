@@ -50,7 +50,7 @@ const NAVIGATION: NavGroup[] = [
   ] },
   { label: 'Sistema', items: [
     { section: 'configuracion', label: 'Configuración', link: '/operacion/configuracion', icon: 'settings', visible: s => s.has('CONFIGURATION.MANAGE') || s.has('CASH.SHIFT_MODE_MANAGE') },
-    { section: 'administracion', label: 'Administración', link: '/operacion/administracion', icon: 'admin', visible: s => s.has('USERS.READ') || s.has('ROLES.READ') || s.has('AUDIT.READ') },
+    { section: 'administracion', label: 'Administración', link: '/operacion/administracion', icon: 'admin', visible: s => s.has('USERS.READ') || s.has('ROLES.READ') || s.has('AUDIT.READ') || !!s.user()?.isInstallationOwner },
   ] },
 ];
 

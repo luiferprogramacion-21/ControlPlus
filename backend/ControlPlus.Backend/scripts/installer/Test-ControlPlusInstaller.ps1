@@ -395,6 +395,7 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     ) -Password $request.PostgresPassword -TimeoutSeconds 900 -FailureMessage 'No se pudo crear la copia aislada para recuperacion.'
     $originalBusiness = @(Invoke-TestSql $fresh $freshContext.DatabaseName 'SELECT nombre_comercial FROM configuracion.establecimiento;')[0]
     Invoke-TestSql $fresh $freshContext.DatabaseName "UPDATE configuracion.establecimiento SET nombre_comercial='Estado posterior a la copia';" | Out-Null
+    Invoke-TestSql $fresh $freshContext.DatabaseName 'UPDATE configuracion.instalacion SET creditos_pausados = true WHERE activo;' | Out-Null
     $recoveryRequest = @{ BackupFile=$backupFile; BackupPassphrase=''; PostgresPassword=$request.PostgresPassword; OriginalConfigurationPath='' }
     $prepared = Prepare-ControlPlusRecovery -Request $recoveryRequest -PackageDirectory $package -TestContext $recoveryContext
     Assert-InstallerTest ($prepared.code -ceq 'RECOVERY_PREPARED' -and $prepared.ReplacesExisting) 'La copia no quedo preparada por separado.'
@@ -402,6 +403,8 @@ SELECT (SELECT count(*) FROM catalogo.producto),
     $applied = Complete-ControlPlusRecovery -Request @{ReceiptId=$prepared.ReceiptId;Confirmation='RESTAURAR';PostgresPassword=$request.PostgresPassword} -PackageDirectory $package -TestContext $recoveryContext
     Assert-InstallerTest ($applied.code -ceq 'CONTROLPLUS_RECOVERY_OK' -and $applied.PreviousDatabase -match '^controlplus_test_[a-f0-9]{32}$') 'La recuperacion no conservo la base anterior.'
     Assert-InstallerTest (@(Invoke-TestSql $fresh $freshContext.DatabaseName 'SELECT nombre_comercial FROM configuracion.establecimiento;')[0] -ceq $originalBusiness) 'La copia confirmada no se convirtio en la base activa.'
+    $moduleState = @(Invoke-TestSql $fresh $freshContext.DatabaseName "SELECT creditos_pausados::int || '|' || apartados_pausados::int FROM configuracion.instalacion WHERE activo;")[0]
+    Assert-InstallerTest ($moduleState -ceq '1|0') 'La restauración debe conservar las pausas vigentes.'
     $freshContext.TestApiProcess = $recoveryContext.TestApiProcess
     Stop-TestApi $freshContext
     [void]$freshContext.Remove('TestApiProcess'); [void]$recoveryContext.Remove('TestApiProcess')

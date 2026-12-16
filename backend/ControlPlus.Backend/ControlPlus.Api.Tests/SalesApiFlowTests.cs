@@ -360,7 +360,8 @@ public sealed partial class SalesApiFlowTests : IAsyncLifetime
         "20261121010000_OptionalCreditLayawayPaymentReferenceV1",
         "20261121020000_CreditDefaultMonthsV1",
         "20261124010000_AuditDecisionsV1",
-        "20261124020000_ClosedShiftPaymentCorrectionV1"
+        "20261124020000_ClosedShiftPaymentCorrectionV1",
+        "20261216010000_OwnerModulesV1"
     ];
 
     private readonly string _masterKey = RandomSecret(48);
@@ -1202,6 +1203,39 @@ public sealed partial class SalesApiFlowTests : IAsyncLifetime
                 );
             """;
         Assert.True((bool)(await command.ExecuteScalarAsync())!);
+    }
+
+    [Fact, Trait("Category", "Integration")]
+    public async Task OwnerPanel_RequiresBoundAccountAndRecordsOnlyConfirmedChanges()
+    {
+        using var client = CreateClient();
+        var scenario = await BootstrapAsync(client);
+        SetBearer(client, scenario.Admin.AccessToken);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/owner/modules")).StatusCode);
+
+        using var bound = _factory!.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton(new InstallationOwner(scenario.Admin.User.Id))));
+        using var owner = bound.CreateClient();
+        SetBearer(owner, scenario.Cashier.AccessToken);
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.GetAsync("/api/owner/modules")).StatusCode);
+        SetBearer(owner, scenario.Admin.AccessToken);
+        var overview = await owner.GetFromJsonAsync<JsonElement>("/api/owner/modules");
+        Assert.All(overview.GetProperty("modules").EnumerateArray(), x => Assert.False(x.GetProperty("paused").GetBoolean()));
+        var version = overview.GetProperty("version").GetInt64();
+        const string reason = "Pausa del módulo en la tienda de demostración";
+        async Task<HttpStatusCode> Change(bool paused, long expectedVersion, string password) =>
+            (await owner.PutAsJsonAsync("/api/owner/modules/credits", new { paused, expectedVersion, reason, password })).StatusCode;
+        Assert.Equal(HttpStatusCode.Unauthorized, await Change(true, version, "incorrecta"));
+        Assert.Equal(HttpStatusCode.NoContent, await Change(true, version, AdminPassword));
+        Assert.Equal(HttpStatusCode.Conflict, await Change(false, version, AdminPassword));
+        overview = await owner.GetFromJsonAsync<JsonElement>("/api/owner/modules");
+        var states = overview.GetProperty("modules").EnumerateArray().ToArray();
+        Assert.True(states.Single(x => x.GetProperty("code").GetString() == "credits").GetProperty("paused").GetBoolean());
+        Assert.False(states.Single(x => x.GetProperty("code").GetString() == "layaways").GetProperty("paused").GetBoolean());
+        var history = Assert.Single(overview.GetProperty("history").EnumerateArray());
+        Assert.Equal(reason, history.GetProperty("reason").GetString());
+        Assert.True(history.GetProperty("paused").GetBoolean());
+        Assert.Equal(HttpStatusCode.NoContent, await Change(false, overview.GetProperty("version").GetInt64(), AdminPassword));
     }
 
     private HttpClient CreateClient(string? accessToken = null)

@@ -42,6 +42,34 @@ public static class RecoveryWorker
         return true;
     }
 
+    internal static async Task PreserveOwnerModulesAsync(NpgsqlConnectionStringBuilder candidate,
+        string operationDatabase, Guid installationId, CancellationToken ct)
+    {
+        var current = new NpgsqlConnectionStringBuilder(candidate.ConnectionString) { Database = operationDatabase };
+        await using var operation = new NpgsqlConnection(current.ConnectionString);
+        await operation.OpenAsync(ct);
+        await using var read = new NpgsqlCommand("""
+            SELECT creditos_pausados, apartados_pausados FROM configuracion.instalacion
+            WHERE activo AND id = $1
+            """, operation);
+        read.Parameters.AddWithValue(installationId);
+        await using var state = await read.ExecuteReaderAsync(ct);
+        if (!await state.ReadAsync(ct)) throw new InvalidDataException("La instalación activa cambió.");
+
+        await using var restored = new NpgsqlConnection(candidate.ConnectionString);
+        await restored.OpenAsync(ct);
+        await using var update = new NpgsqlCommand("""
+            UPDATE configuracion.instalacion
+            SET creditos_pausados = $1, apartados_pausados = $2, version = version + 1
+            WHERE activo AND id = $3
+            """, restored);
+        update.Parameters.AddWithValue(state.GetBoolean(0));
+        update.Parameters.AddWithValue(state.GetBoolean(1));
+        update.Parameters.AddWithValue(installationId);
+        if (await update.ExecuteNonQueryAsync(ct) != 1)
+            throw new InvalidDataException("La instalación de la copia cambió.");
+    }
+
     [SupportedOSPlatform("windows")]
     public static async Task<int> RunAsync()
     {
@@ -86,6 +114,7 @@ public static class RecoveryWorker
             var backup = new PgDumpBackupEngine(Options.Create(settings), config);
             var safety = await backup.DumpAsync($"controlplus-{DateTime.UtcNow:yyyyMMddTHHmmssZ}-RECUPERACION.dump", deadline.Token);
             if (!safety.Verified) throw new InvalidDataException();
+            await PreserveOwnerModulesAsync(app, database, job.Source.InstallationId, deadline.Token);
             await SwapAsync(current, candidate);
             swapped = true;
             await RestartAsync();

@@ -10,6 +10,7 @@ import { SessionService } from '../../core/session.service';
 import { Icon } from '../../layout/icon';
 import { AdminApi, AdminPermission, AdminRole, AdminUser, ROLE_LEVEL_NAMES } from './admin-api';
 import { AuditLog } from './audit-log';
+import { OwnerPanel } from './owner-panel';
 import { RoleTemplate } from './role-template';
 import { UserCredential } from './user-credential';
 import { UserPermissions } from './user-permissions';
@@ -21,11 +22,11 @@ import { UserTab, UserTabOption, UserTabs } from './user-tabs';
 import { isEmailAddress } from '../../shared/email-address';
 
 type Mode = 'create' | 'edit' | 'role' | 'password';
-type Tab = 'users' | 'roles' | 'audit';
+type Tab = 'users' | 'roles' | 'audit' | 'owner';
 
 @Component({
   selector: 'cp-admin',
-  imports: [WindowSheet, UserTabs, DatePipe, FormsModule, MatButtonModule, MatPaginatorModule, RouterLink, Icon, RoleTemplate, UserPermissions, UserCredential, AuditLog],
+  imports: [WindowSheet, UserTabs, DatePipe, FormsModule, MatButtonModule, MatPaginatorModule, RouterLink, Icon, RoleTemplate, UserPermissions, UserCredential, AuditLog, OwnerPanel],
   templateUrl: './admin.html',
   styleUrls: ['../directory.scss', './admin.scss'],
 })
@@ -35,6 +36,7 @@ export class Admin implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private confirming = false;
   readonly session = inject(SessionService);
+  get ownerAccess(): boolean { return !!this.session.user()?.isInstallationOwner; }
   readonly number = groupedNumber;
   readonly tab = signal<Tab>('users');
   readonly users = signal<Page<AdminUser> | null>(null);
@@ -66,7 +68,7 @@ export class Admin implements OnInit {
   ngOnInit(): void { void this.initialize(); }
 
   private async initialize(): Promise<void> {
-    if (!this.canReadUsers) this.tab.set(this.canReadRoles ? 'roles' : 'audit');
+    if (!this.canReadUsers) this.tab.set(this.canReadRoles ? 'roles' : this.ownerAccess ? 'owner' : 'audit');
     await Promise.all([this.reload(), this.canReadRoles ? this.loadRoles() : Promise.resolve()]);
   }
 

@@ -2,6 +2,7 @@
   <div class="module-heading">
     <div class="module-heading__title"><span class="module-heading__icon"><cp-icon name="settings" /></span><div><h2>Administración</h2></div></div>
     <div class="tabs">
+      @if (ownerAccess) { <button mat-button [class.active]="tab() === 'owner'" (click)="switchTab('owner')">Panel del propietario</button> }
       @if (canReadUsers) { <button mat-button type="button" [class.active]="tab() === 'users'" (click)="switchTab('users')">Usuarios</button> }
       @if (canReadRoles) { <button mat-button type="button" [class.active]="tab() === 'roles'" (click)="switchTab('roles')">Roles</button> }
       @if (canReadAudit) { <button mat-button type="button" [class.active]="tab() === 'audit'" (click)="switchTab('audit')">Auditoría</button> }
@@ -10,6 +11,7 @@
   </div>
   @if (error() && !mode()) { <div class="inline-feedback inline-feedback--error" role="alert">{{ error() }}</div> }
 
+  @if (tab() === 'owner' && ownerAccess) { <cp-owner-panel /> }
   @if (tab() === 'audit' && canReadAudit) { <cp-audit-log /> }
 
   @if (tab() === 'users' && canReadUsers) {

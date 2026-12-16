@@ -24,6 +24,18 @@ function Enable-ControlPlusUpdatedRecovery([string]$PackageRoot,[string]$ConfigP
     & (Join-Path $PackageRoot 'api\recovery\Enable-RegisteredRecovery.ps1') -PostgresCredential $credential | Out-Null
 }
 
+function Assert-ControlPlusInstalledHistory([string]$ConfigPath, [string[]]$Expected) {
+    try {
+        $connection=New-Object System.Data.Common.DbConnectionStringBuilder
+        $connection.set_ConnectionString(([IO.File]::ReadAllText($ConfigPath) | ConvertFrom-Json).ConnectionStrings.ControlPlusBackup)
+        if ($connection['Host'] -ne '127.0.0.1' -or $connection['Database'] -ne 'controlplus' -or $connection['Username'] -ne 'controlplus_backup') {throw 'config'}
+        $port=if ($connection.ContainsKey('Port')) {[int]$connection['Port']} else {5432}
+        $arguments=@('-X','-w','-h','127.0.0.1','-p',[string]$port,'-U','controlplus_backup','-d','controlplus','-v','ON_ERROR_STOP=1','-Atq','-f','-')
+        $history=Invoke-ControlPlusInstallerPgProcess (Join-Path $env:ProgramFiles 'PostgreSQL\18\bin\psql.exe') $arguments ([string]$connection['Password']) 'SELECT "MigrationId" FROM public."__EFMigrationsHistory" ORDER BY "MigrationId";'
+    } catch {throw 'No se pudo comprobar la base conservada. Revisa el servicio PostgreSQL y la configuración privada.'}
+    if ((($history.Trim() -split '\r?\n') -join '|') -cne ($Expected -join '|')) {throw 'El historial de la base conservada requiere revisión antes de reinstalar.'}
+}
+
 function Update-ControlPlusPublishedApplication([string]$PackageRoot) {
     $ErrorActionPreference='Stop'
     $manifest=Read-ControlPlusInstallerManifest $PackageRoot
@@ -35,15 +47,7 @@ function Update-ControlPlusPublishedApplication([string]$PackageRoot) {
     Assert-ControlPlusPublishedConfiguration $config
     if (-not $service -and -not (Test-Path -LiteralPath $api)) {
         # Reinstalación después de quitar solo los binarios: comprobar primero el esquema conservado.
-        try {
-            $connection=New-Object System.Data.Common.DbConnectionStringBuilder
-            $connection.set_ConnectionString(([IO.File]::ReadAllText($config) | ConvertFrom-Json).ConnectionStrings.ControlPlusBackup)
-            if ($connection['Host'] -ne '127.0.0.1' -or $connection['Database'] -ne 'controlplus' -or $connection['Username'] -ne 'controlplus_backup') {throw 'config'}
-            $port=if ($connection.ContainsKey('Port')) {[int]$connection['Port']} else {5432}
-            $arguments=@('-X','-w','-h','127.0.0.1','-p',[string]$port,'-U','controlplus_backup','-d','controlplus','-v','ON_ERROR_STOP=1','-Atq','-f','-')
-            $history=Invoke-ControlPlusInstallerPgProcess (Join-Path $env:ProgramFiles 'PostgreSQL\18\bin\psql.exe') $arguments ([string]$connection['Password']) 'SELECT "MigrationId" FROM public."__EFMigrationsHistory" ORDER BY "MigrationId";'
-        } catch {throw 'No se pudo comprobar la base conservada. Revisa el servicio PostgreSQL y la configuración privada.'}
-        if ((($history.Trim() -split '\r?\n') -join '|') -cne ($manifest.expectedMigrations -join '|')) {throw 'El historial de la base conservada requiere revisión antes de reinstalar.'}
+        Assert-ControlPlusInstalledHistory $config $manifest.expectedMigrations
         Enable-ControlPlusUpdatedRecovery $PackageRoot $config
         Install-ControlPlusPublishedService (Join-Path $PackageRoot 'api') $api $config | Out-Null
         Register-ControlPlusApplication
@@ -51,7 +55,15 @@ function Update-ControlPlusPublishedApplication([string]$PackageRoot) {
     }
     if (-not $service -or $service.PathName.Trim('"') -ine $exe) {throw 'El servicio instalado no utiliza la carpeta oficial de ControlPlus.'}
     $current=Get-ControlPlusInstalledRelease $exe
-    if ($current.code -cne 'RECOVERY_INFO_OK' -or ($current.expectedMigrations -join '|') -cne ($manifest.expectedMigrations -join '|')) {throw 'La versión instalada requiere revisar sus migraciones antes de actualizar.'}
+    if ($current.code -cne 'RECOVERY_INFO_OK') {throw 'No se pudo identificar el esquema instalado.'}
+    if (($current.expectedMigrations -join '|') -cne ($manifest.expectedMigrations -join '|')) {
+        $expected = @($manifest.expectedMigrations)
+        if ($expected.Count -ne 40 -or $expected[-1] -cne '20261216010000_OwnerModulesV1' -or
+            ($expected[0..38] -join '|') -cne ($current.expectedMigrations -join '|')) {
+            throw 'La versión instalada requiere revisar sus migraciones antes de actualizar.'
+        }
+        Assert-ControlPlusInstalledHistory $config $expected
+    }
     if ([version]$current.productVersion -gt [version]$manifest.productVersion) {throw 'Ya tienes una versión más reciente de ControlPlus.'}
     $id=[guid]::NewGuid().ToString('N')
     $staged=Join-Path $base ('api-nueva-'+$id)

@@ -19,6 +19,9 @@ public partial class Instalacion
 
     public string VersionEsquema { get; set; } = null!;
 
+    public bool CreditosPausados { get; set; }
+    public bool ApartadosPausados { get; set; }
+
     public bool Activo { get; set; }
 
     public long Version { get; set; }

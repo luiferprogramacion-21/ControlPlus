@@ -86,6 +86,19 @@ public sealed partial class LayawayCreateApiFlowTests : IAsyncLifetime
             new("EFECTIVO", 101m, 200m, null),
             new("NEQUI", 100m, null, "LAY-NEQUI-1")]);
 
+        await using (var guardScope = _factory!.Services.CreateAsyncScope())
+        {
+            var guardDb = guardScope.ServiceProvider.GetRequiredService<OfficialControlPlusDbContext>();
+            var installation = await guardDb.Instalacion.SingleAsync();
+            installation.ApartadosPausados = true;
+            await guardDb.SaveChangesAsync();
+            using var blocked = await PostAsync(client, "layaway-mixed-first", request);
+            Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
+            Assert.Contains("module.paused", await blocked.Content.ReadAsStringAsync());
+            Assert.Equal(before, await CaptureAsync(scenario, session.Id));
+            installation.ApartadosPausados = false;
+            await guardDb.SaveChangesAsync();
+        }
         var created = await ReadAsync<CreatedLayawayDto>(
             await PostAsync(client, "layaway-mixed-first", request), HttpStatusCode.Created);
         SetBearer(client, scenario.Admin.AccessToken);

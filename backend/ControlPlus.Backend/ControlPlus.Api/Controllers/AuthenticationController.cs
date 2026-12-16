@@ -213,7 +213,7 @@ public sealed class AuthenticationController(
     [HttpGet("me")]
     [ProducesResponseType<AuthenticatedUserDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Me(CancellationToken cancellationToken)
+    public async Task<IActionResult> Me([FromServices] InstallationOwner owner, CancellationToken cancellationToken)
     {
         var actor = await GetActorAsync(cancellationToken);
         if (actor is null)
@@ -232,6 +232,7 @@ public sealed class AuthenticationController(
             snapshot.UserName,
             snapshot.DisplayName,
             snapshot.RoleCodes,
-            snapshot.PermissionCodes));
+            snapshot.PermissionCodes,
+            snapshot.HighestRoleLevel == ControlPlus.Domain.Security.Enums.RoleLevel.Administrador && owner.Matches(actor.UserId)));
     }
 }

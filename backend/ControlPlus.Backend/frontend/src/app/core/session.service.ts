@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-export interface User { id: string; userName: string; displayName: string; roles: string[]; permissions: string[]; }
+export interface User { isInstallationOwner?: boolean; id: string; userName: string; displayName: string; roles: string[]; permissions: string[]; }
 interface LoginResponse { accessToken: string; expiresAtUtc: string; user: User; passwordChangeRequired?: boolean; }
 /** Pantalla para cambiar la contraseña cuando la sesión lo exige (contraseñas de 4 números, 19 de noviembre de 2026). */
 export const PASSWORD_CHANGE_ROUTE = '/cambiar-contrasena';

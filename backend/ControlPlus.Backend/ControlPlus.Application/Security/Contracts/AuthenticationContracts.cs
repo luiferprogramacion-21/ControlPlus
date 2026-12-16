@@ -36,4 +36,5 @@ public sealed record AuthenticatedUserDto(
     string UserName,
     string DisplayName,
     IReadOnlyCollection<string> Roles,
-    IReadOnlyCollection<string> Permissions);
+    IReadOnlyCollection<string> Permissions,
+    bool IsInstallationOwner = false);

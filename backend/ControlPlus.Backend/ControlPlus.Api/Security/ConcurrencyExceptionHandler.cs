@@ -51,6 +51,7 @@ public sealed class ConcurrencyExceptionHandler : IExceptionHandler
         {
             // Transaction serialization and deadlock failures are safe to retry from a fresh representation.
             "40001" or "40P01" => ConcurrencyConflict(),
+            "CP001" => ("module.paused", "El propietario ha pausado las nuevas operaciones de este módulo."),
 
             // Constraint and trigger rejections describe only a stable resource-state conflict here.
             // PostgreSQL messages, table names and constraint names are deliberately not returned.

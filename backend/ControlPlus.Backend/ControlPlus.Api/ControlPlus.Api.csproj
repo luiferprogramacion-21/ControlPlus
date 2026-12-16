@@ -18,6 +18,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\scripts\owner-modules\Invoke-Activation.ps1;..\scripts\owner-modules\Preflight.sql;..\scripts\owner-modules\Postflight.sql"
+             Link="owner-modules\%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\scripts\owner-modules\Set-InstallationOwner.ps1" Link="Set-InstallationOwner.ps1"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="..\ControlPlus.Application\ControlPlus.Application.csproj" />
     <ProjectReference Include="..\ControlPlus.Infrastructure\ControlPlus.Infrastructure.csproj" />
   </ItemGroup>

@@ -179,6 +179,13 @@ builder.Services.AddScoped<IPasswordRecoveryService, PasswordRecoveryService>();
 // Contraseñas de 4 números: el servicio instalado activa la regla en appsettings.Production.json.
 builder.Services.AddSingleton<IPasswordPolicy>(new PasswordPolicy(string.Equals(
     builder.Configuration["Security:CredentialFormat"], PasswordPolicy.PinFormat, StringComparison.OrdinalIgnoreCase)));
+var ownerId = builder.Configuration.GetValue<Guid?>("Installation:OwnerUserId");
+if (runningAsService && OperatingSystem.IsWindows())
+{
+    var registered = Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\ControlPlus", "OwnerUserId", null);
+    ownerId = Guid.TryParse(registered as string, out var id) ? id : null;
+}
+builder.Services.AddSingleton(new InstallationOwner(ownerId));
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<IRoleManagementService, RoleManagementService>();
 builder.Services.AddScoped<IAuditQueryService, AuditQueryService>();

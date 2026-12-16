@@ -15,9 +15,9 @@ public sealed class RecoveryCommandTests
         Assert.Equal(0, await RecoveryCommandRunner.RunAsync(["--recovery-info"], null, new StringReader(""), output));
         using var body = JsonDocument.Parse(output.ToString());
         var ids = body.RootElement.GetProperty("expectedMigrations").EnumerateArray().Select(item => item.GetString()).ToArray();
-        Assert.Equal(39, ids.Length);
+        Assert.Equal(40, ids.Length);
         Assert.Equal(ids.OrderBy(id => id, StringComparer.Ordinal), ids);
-        Assert.Equal("20261124020000_ClosedShiftPaymentCorrectionV1", ids[^1]);
+        Assert.Equal("20261216010000_OwnerModulesV1", ids[^1]);
         Assert.Matches(@"^[0-9]{2}\.[0-9]{2}\.[0-9]{2}$", body.RootElement.GetProperty("productVersion").GetString()!);
     }
 

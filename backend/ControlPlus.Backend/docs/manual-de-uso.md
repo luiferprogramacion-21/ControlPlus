@@ -739,4 +739,16 @@ Para abrir la recuperación, extrae el ZIP completo y elige **Recuperar los dato
 
 Desde 01.02.00, abre ControlPlus-Setup-01.02.00.exe en Windows de 64 bits y acepta el permiso de administrador. Para un equipo nuevo, elige Crear un negocio nuevo y vacío. Si se conserva la instalación o su configuración, cierra las sesiones de caja y selecciona Actualizar o reinstalar conservando los datos. Para cargar un respaldo, elige Recuperar los datos desde una copia de respaldo y revisa el resumen antes de confirmar.
 
+### Panel del propietario
+
+Al restaurar una copia en el mismo equipo se conservan las pausas vigentes. El historial de auditoría corresponde a los datos recuperados de la copia.
+
+Durante la configuración de la versión 01.03.00, el propietario ejecuta `Set-InstallationOwner.ps1` desde la carpeta de la API instalada, en PowerShell de 64 bits como Administrador de Windows. Con el servicio iniciado, introduce su usuario Administrador de ControlPlus, confirma su contraseña en la ventana de Windows y comprueba el nombre que quedará vinculado. La vinculación es local a ese equipo. Reinicia el servicio cuando la tienda pueda interrumpir la operación.
+
+Entra con esa cuenta y abre **Administración → Panel del propietario**. Ambos módulos comienzan activos. En **Créditos** o **Apartados**, revisa la cantidad pendiente y el saldo antes de elegir **Pausar nuevas operaciones**. Los apartados pagados pendientes de entrega se incluyen con saldo cero. Escribe el motivo y tu contraseña, y confirma. Para volver a admitir altas, elige **Reactivar**. El historial muestra ambos estados, la fecha, tu usuario y el motivo.
+
+![Panel del propietario con saldos e historial de una tienda de demostración](imagenes/panel-propietario-demo.png)
+
+Con Créditos pausado se puede seguir vendiendo de contado, cobrar abonos y consultar comprobantes. Con Apartados pausado se puede cobrar, entregar o cancelar los apartados existentes según los permisos del empleado. Una operación nueva abierta antes de la pausa también se comprueba al guardar.
+
 Para quitar la aplicación instalada con el EXE, abre Configuración → Aplicaciones → Aplicaciones instaladas → ControlPlus → Desinstalar. Se conservan PostgreSQL, los datos, los respaldos y la configuración privada.

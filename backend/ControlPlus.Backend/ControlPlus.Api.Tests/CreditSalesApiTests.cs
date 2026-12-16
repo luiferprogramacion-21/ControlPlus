@@ -105,6 +105,19 @@ public sealed class CreditSalesApiTests : IAsyncLifetime
         SetBearer(client, scenario.Cashier.AccessToken);
         const string key = "credit-sale-atomic-key";
         var request = CreditRequest(scenario, scenario.CustomerId, scenario.Shift.OperatingDate.AddDays(1));
+        await using (var guardScope = _factory!.Services.CreateAsyncScope())
+        {
+            var guardDb = guardScope.ServiceProvider.GetRequiredService<OfficialControlPlusDbContext>();
+            var installation = await guardDb.Instalacion.SingleAsync();
+            installation.CreditosPausados = true;
+            await guardDb.SaveChangesAsync();
+            var blocked = await PostSaleAsync(client, key, request);
+            Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
+            Assert.Contains("module.paused", await blocked.Content.ReadAsStringAsync());
+            Assert.False(await guardDb.Venta.AnyAsync());
+            installation.CreditosPausados = false;
+            await guardDb.SaveChangesAsync();
+        }
         var sale = await ReadAsync<SaleDto>(await PostSaleAsync(client, key, request), HttpStatusCode.Created);
 
         Assert.Equal(1_000m, sale.Total);

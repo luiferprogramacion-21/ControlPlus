@@ -1870,6 +1870,8 @@ public partial class OfficialControlPlusDbContext : DbContext
             entity.HasKey(e => e.Id).HasName("pk_instalacion");
 
             entity.ToTable("instalacion", "configuracion");
+            entity.Property(e => e.CreditosPausados).HasColumnName("creditos_pausados");
+            entity.Property(e => e.ApartadosPausados).HasColumnName("apartados_pausados");
 
             entity.HasIndex(e => e.EstablecimientoId, "ix_instalacion_establecimiento");
 

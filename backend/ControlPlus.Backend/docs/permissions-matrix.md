@@ -16,6 +16,8 @@ La relación `seguridad.usuario_permiso` registra una sola excepción por usuari
 
 Solo un Administrador puede modificar plantillas, administrar el catálogo o establecer y restaurar excepciones individuales. Master Key y recuperación inicial nunca son permisos asignables.
 
+El panel del propietario exige la identidad vinculada localmente y el rol Administrador vigente. La API vuelve a comprobar ambos requisitos en cada solicitud. Los cambios de módulo requieren la contraseña actual. Otro Administrador no puede cambiar el correo, contraseña, rol o permisos individuales del propietario, ni inactivar o borrar su cuenta.
+
 ## Plantillas predeterminadas
 
 | Módulo | Administrador | Supervisor | Cajero |

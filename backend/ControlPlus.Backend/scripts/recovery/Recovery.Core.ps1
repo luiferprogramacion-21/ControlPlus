@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 # Motor local de recuperacion. Cargar este archivo no abre conexiones ni cambia servicios.
 $script:RecoveryScriptDirectory = $PSScriptRoot
 
@@ -65,7 +65,7 @@ function Get-ControlPlusRecoveryContext {
     $context.ConfigurationPath=Join-Path $context.DataDirectory 'api-secrets.json'
     $info=Invoke-ControlPlusInstallerProcess -FilePath $exe -Arguments @('--recovery-info') -WorkingDirectory $context.ApiSourceDirectory -FailureMessage 'RECOVERY_VERSION_UNSUPPORTED'
     try {$metadata=$info|ConvertFrom-Json -ErrorAction Stop} catch {throw 'RECOVERY_VERSION_UNSUPPORTED'}
-    if ($metadata.code -cne 'RECOVERY_INFO_OK' -or @($metadata.expectedMigrations).Count -ne 39) {throw 'RECOVERY_VERSION_UNSUPPORTED'}
+    if ($metadata.code -cne 'RECOVERY_INFO_OK' -or (@($metadata.expectedMigrations).Count -ne 40 -or $metadata.expectedMigrations[-1] -cne '20261216010000_OwnerModulesV1')) {throw 'RECOVERY_VERSION_UNSUPPORTED'}
     $context.ExpectedMigrations=@($metadata.expectedMigrations); $context.ProductVersion=$metadata.productVersion
     return $context
 }
@@ -309,6 +309,26 @@ function Complete-ControlPlusRecovery {
             Copy-Item -LiteralPath $context.ConfigurationPath -Destination (Join-Path $root 'before-configuration.json')
             $previous=if($context.TestMode){'controlplus_test_'+[guid]::NewGuid().ToString('N')}else{'controlplus_anterior_'+[DateTime]::UtcNow.ToString('yyyyMMddHHmmss')}
             if(([string](Invoke-ControlPlusRecoverySql $context 'postgres' "SELECT count(*) FROM pg_database WHERE datname='$previous';" $password)).Trim() -cne '0'){throw 'RECOVERY_PREPARATION_CHANGED'}
+        }
+        if ($context.ExistingInstallation) {
+            $policy = ([string](Invoke-ControlPlusRecoverySql $context $context.DatabaseName @'
+SELECT id::text || '|' || creditos_pausados::int || '|' || apartados_pausados::int
+FROM configuracion.instalacion WHERE activo;
+'@ $password)).Trim()
+            if ($policy -cnotmatch '^([a-f0-9-]{36})\|([01])\|([01])$') { throw 'RECOVERY_MODULE_STATE_UNAVAILABLE' }
+            $installationId = [guid]::Parse($Matches[1]).ToString()
+            $creditsPaused = [int]$Matches[2]
+            $layawaysPaused = [int]$Matches[3]
+            $updated = Invoke-ControlPlusRecoverySql $context $candidate @"
+WITH applied AS (
+    UPDATE configuracion.instalacion
+    SET creditos_pausados = ($creditsPaused = 1), apartados_pausados = ($layawaysPaused = 1), version = version + 1
+    WHERE activo AND id = '$installationId'
+    RETURNING id
+)
+SELECT count(*) FROM applied;
+"@ $password
+            if (([string]$updated).Trim() -cne '1') { throw 'RECOVERY_MODULE_STATE_UNAVAILABLE' }
         }
         $renameCurrent=if($previous){"ALTER DATABASE $($context.DatabaseName) RENAME TO $previous;"}else{''}
         $swap="SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('$($context.DatabaseName)','$candidate') AND pid<>pg_backend_pid(); BEGIN; $renameCurrent ALTER DATABASE $candidate RENAME TO $($context.DatabaseName); COMMIT;"

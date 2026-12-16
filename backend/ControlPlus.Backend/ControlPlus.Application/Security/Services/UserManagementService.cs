@@ -19,6 +19,7 @@ public sealed class UserManagementService : IUserManagementService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IClock _clock;
     private readonly IPasswordPolicy _passwordPolicy;
+    private readonly InstallationOwner? _owner;
 
     public UserManagementService(
         IUserRepository userRepository,
@@ -29,8 +30,10 @@ public sealed class UserManagementService : IUserManagementService
         IAuditRepository auditRepository,
         IUnitOfWork unitOfWork,
         IClock clock,
-        IPasswordPolicy? passwordPolicy = null)
+        IPasswordPolicy? passwordPolicy = null,
+        InstallationOwner? owner = null)
     {
+        _owner = owner;
         _passwordPolicy = passwordPolicy ?? PasswordPolicy.Free;
         _userRepository = userRepository;
         _roleRepository = roleRepository;
@@ -150,6 +153,9 @@ public sealed class UserManagementService : IUserManagementService
         UpdateUserRequest request,
         CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result<UserDto>.Failure(ApplicationError.Forbidden());
+
         ArgumentNullException.ThrowIfNull(actor);
         ArgumentNullException.ThrowIfNull(request);
 
@@ -203,6 +209,9 @@ public sealed class UserManagementService : IUserManagementService
 
     public async Task<Result> DeleteAsync(ActorContext actor, Guid userId, CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result.Failure(ApplicationError.Forbidden());
+
         ArgumentNullException.ThrowIfNull(actor);
         var roleError = RequireAdministrator(actor);
         if (roleError is not null) return Result.Failure(roleError);
@@ -284,6 +293,9 @@ public sealed class UserManagementService : IUserManagementService
         Guid userId,
         CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result<UserDto>.Failure(ApplicationError.Forbidden());
+
         ArgumentNullException.ThrowIfNull(actor);
 
         var authorizationError = await RequireUsersManageAsync(actor, cancellationToken);
@@ -381,6 +393,9 @@ public sealed class UserManagementService : IUserManagementService
         ChangePasswordRequest request,
         CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result.Failure(ApplicationError.Forbidden());
+
         ArgumentNullException.ThrowIfNull(actor);
         ArgumentNullException.ThrowIfNull(request);
 
@@ -459,6 +474,9 @@ public sealed class UserManagementService : IUserManagementService
         AssignRoleRequest request,
         CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result<UserDto>.Failure(ApplicationError.Forbidden());
+
         ArgumentNullException.ThrowIfNull(actor);
         ArgumentNullException.ThrowIfNull(request);
 
@@ -631,6 +649,9 @@ public sealed class UserManagementService : IUserManagementService
         SetUserPermissionRequest request,
         CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result.Failure(ApplicationError.Forbidden());
+
         var adminError = RequireAdministrator(actor);
         if (adminError is not null) return Result.Failure(adminError);
 
@@ -664,6 +685,9 @@ public sealed class UserManagementService : IUserManagementService
         Guid userId,
         CancellationToken cancellationToken = default)
     {
+        if (actor.UserId != userId && _owner?.Matches(userId) == true)
+            return Result.Failure(ApplicationError.Forbidden());
+
         var adminError = RequireAdministrator(actor);
         if (adminError is not null) return Result.Failure(adminError);
         var user = await _userRepository.GetByIdAsync(userId, cancellationToken);

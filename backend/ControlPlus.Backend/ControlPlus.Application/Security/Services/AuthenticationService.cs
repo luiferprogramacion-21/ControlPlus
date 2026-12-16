@@ -18,6 +18,7 @@ public sealed class AuthenticationService : IAuthenticationService
     private readonly IClock _clock;
     private readonly IPasswordPolicy _passwordPolicy;
     private readonly ILoginAttemptCoordinator _loginAttemptCoordinator;
+    private readonly InstallationOwner? _owner;
 
     public AuthenticationService(
         IUserRepository userRepository,
@@ -28,8 +29,9 @@ public sealed class AuthenticationService : IAuthenticationService
         IUnitOfWork unitOfWork,
         IClock clock,
         ILoginAttemptCoordinator loginAttemptCoordinator,
-        IPasswordPolicy? passwordPolicy = null)
+        IPasswordPolicy? passwordPolicy = null, InstallationOwner? owner = null)
     {
+        _owner = owner;
         _passwordPolicy = passwordPolicy ?? PasswordPolicy.Free;
         _userRepository = userRepository;
         _roleRepository = roleRepository;
@@ -188,8 +190,15 @@ public sealed class AuthenticationService : IAuthenticationService
         return await IssueAsync(user.Id, !_passwordPolicy.IsCompliant(password), cancellationToken);
     }
 
-    public async Task<Result> VerifyRestoreAdministratorAsync(Guid sessionUserId, string password,
-        CancellationToken cancellationToken = default)
+    public Task<Result> VerifyRestoreAdministratorAsync(Guid sessionUserId, string password,
+        CancellationToken cancellationToken = default) =>
+        VerifyAdministratorAsync(sessionUserId, password, PermissionCodes.BackupsManage, cancellationToken);
+
+    public Task<Result> VerifyOwnerPasswordAsync(Guid userId, string password, CancellationToken cancellationToken) =>
+        VerifyAdministratorAsync(userId, password, null, cancellationToken);
+
+    private async Task<Result> VerifyAdministratorAsync(Guid sessionUserId, string password, string? permission,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(password)) return Result.Failure(SecurityErrors.InvalidCredentials);
         var identity = await _userRepository.GetAuthorizationSnapshotAsync(sessionUserId, cancellationToken);
@@ -198,7 +207,7 @@ public sealed class AuthenticationService : IAuthenticationService
         {
             var current = await _userRepository.GetAuthorizationSnapshotAsync(sessionUserId, token);
             if (current is null || current.HighestRoleLevel != RoleLevel.Administrador ||
-                !current.PermissionCodes.Contains(PermissionCodes.BackupsManage, StringComparer.OrdinalIgnoreCase))
+                (permission is not null && !current.PermissionCodes.Contains(permission, StringComparer.OrdinalIgnoreCase)))
                 return Result.Failure(ApplicationError.Forbidden());
 
             var user = await _userRepository.GetByIdAsync(sessionUserId, token);
@@ -301,7 +310,8 @@ public sealed class AuthenticationService : IAuthenticationService
                 authorization.UserName,
                 authorization.DisplayName,
                 authorization.RoleCodes,
-            authorization.PermissionCodes),
+                authorization.PermissionCodes,
+                authorization.HighestRoleLevel == RoleLevel.Administrador && _owner?.Matches(authorization.UserId) == true),
             passwordChangeRequired));
     }
 

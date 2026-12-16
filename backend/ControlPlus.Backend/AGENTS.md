@@ -1,5 +1,11 @@
 # ControlPlus — contexto oficial para agentes de desarrollo
 
+## Panel del propietario del 16 de diciembre de 2026
+
+El usuario aprobó Administración → Panel del propietario para su cuenta Administrador. La vinculación inicial exige administración local de Windows y confirmar la cuenta personal. El panel permite pausar o reactivar por separado las altas de Créditos y Apartados, ver los pendientes y el saldo, confirmar con motivo y contraseña y consultar el historial. Los documentos existentes conservan sus operaciones. La migración OwnerModulesV1 protege las altas en la transacción. La activación real corresponde al operador.
+
+La recuperación en el mismo equipo conserva la configuración de pausas vigente antes del intercambio de bases. El historial de auditoría se recupera de la copia.
+
 ## Recuperación del 11 de diciembre de 2026
 
 El usuario aprobó que «Restaurar operación» abra una pantalla dentro de ControlPlus, con el usuario Administrador de la sesión y solo su contraseña de ControlPlus. Se revisa una copia registrada y verificada antes de aceptar y escribir RESTAURAR. La preparación de permisos de PostgreSQL corresponde al instalador. El asistente de Windows queda para emergencias. Los manuales deben incluir capturas de pantalla con datos de demostración. Véanse `docs/manual-de-uso.md` y `docs/backups.md`.

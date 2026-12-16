@@ -33,6 +33,8 @@ public interface IAuthenticationService
     Task<Result> VerifyRestoreAdministratorAsync(Guid sessionUserId, string password,
         CancellationToken cancellationToken = default);
 
+    Task<Result> VerifyOwnerPasswordAsync(Guid userId, string password, CancellationToken cancellationToken);
+
     Task<Result> RecoverInitialAdministratorAsync(
         RecoverInitialAdministratorRequest request,
         CancellationToken cancellationToken = default);
