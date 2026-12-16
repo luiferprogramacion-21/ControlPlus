@@ -61,9 +61,9 @@ try {
     try { $password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) }
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }
     if ([string]::IsNullOrWhiteSpace($password)) { throw 'La contraseña está vacía.' }
-    $builder = New-Object System.Data.Common.DbConnectionStringBuilder
-    $builder.ConnectionString = 'Host=127.0.0.1;Port=5432;Username=postgres'
-    $builder['Password'] = $password
+    $builder = [System.Data.Common.DbConnectionStringBuilder]::new()
+    $builder.set_ConnectionString('Host=127.0.0.1;Port=5432;Username=postgres')
+    $builder.set_Item('Password', $password)
     $env:PGPASSWORD = $password
     $env:PGCONNECT_TIMEOUT = '5'
     Remove-Item Env:PGOPTIONS -ErrorAction SilentlyContinue
@@ -145,8 +145,13 @@ SELECT CASE WHEN EXISTS(SELECT FROM pg_database WHERE datname='controlplus_candi
             throw 'La base cambió durante el respaldo.'
         }
 
-        $builder['Database'] = $database
-        $env:ConnectionStrings__ControlPlusDb = $builder.ConnectionString
+        $builder.set_Item('Database', $database)
+        $verifiedConnection = [System.Data.Common.DbConnectionStringBuilder]::new()
+        $verifiedConnection.set_ConnectionString($builder.get_ConnectionString())
+        if ($verifiedConnection.get_Item('Database') -cne $database) {
+            throw 'La conexión del migrador no coincide con la base comprobada.'
+        }
+        $env:ConnectionStrings__ControlPlusDb = $verifiedConnection.get_ConnectionString()
         $env:CONTROLPLUS_MIGRATIONS_ENABLED = 'true'
         $env:DOTNET_ENVIRONMENT = 'Development'
         $env:ASPNETCORE_ENVIRONMENT = 'Development'
@@ -183,5 +188,6 @@ finally {
     $password = $null
     $connectionString = $null
     if ($builder) { $builder.Clear() }
+    if ($verifiedConnection) { $verifiedConnection.Clear() }
     if ($securePassword) { $securePassword.Dispose() }
 }
