@@ -743,7 +743,7 @@ Desde 01.02.00, abre ControlPlus-Setup-01.02.00.exe en Windows de 64 bits y acep
 
 Al restaurar una copia en el mismo equipo se conservan las pausas vigentes. El historial de auditoría corresponde a los datos recuperados de la copia.
 
-Durante la configuración de la versión 01.03.00, el propietario ejecuta `Set-InstallationOwner.ps1` desde la carpeta de la API instalada, en PowerShell de 64 bits como Administrador de Windows. Con el servicio iniciado, introduce su usuario Administrador de ControlPlus, confirma su contraseña en la ventana de Windows y comprueba el nombre que quedará vinculado. La vinculación es local a ese equipo. Reinicia el servicio cuando la tienda pueda interrumpir la operación.
+Con el servicio iniciado, ejecuta `Set-InstallationOwner.ps1` en Windows PowerShell de 64 bits como Administrador. Se abre la ventana **ControlPlus · Vincular propietario**. Escribe el usuario y la contraseña de tu cuenta Administrador de ControlPlus, pulsa **Continuar** y confirma el nombre de la cuenta. La vinculación es local a ese equipo. Reinicia el servicio cuando la tienda pueda interrumpir la operación.
 
 Entra con esa cuenta y abre **Administración → Panel del propietario**. Ambos módulos comienzan activos. En **Créditos** o **Apartados**, revisa la cantidad pendiente y el saldo antes de elegir **Pausar nuevas operaciones**. Los apartados pagados pendientes de entrega se incluyen con saldo cero. Escribe el motivo y tu contraseña, y confirma. Para volver a admitir altas, elige **Reactivar**. El historial muestra ambos estados, la fecha, tu usuario y el motivo.
 

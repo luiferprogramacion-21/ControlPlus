@@ -6,6 +6,8 @@ El usuario aprobó Administración → Panel del propietario para su cuenta Admi
 
 La recuperación en el mismo equipo conserva la configuración de pausas vigente antes del intercambio de bases. El historial de auditoría se recupera de la copia.
 
+El usuario pidió una ventana visible de Windows para la vinculación inicial. El asistente solicita el usuario y la contraseña de ControlPlus y muestra la cuenta que va a vincular.
+
 ## Recuperación del 11 de diciembre de 2026
 
 El usuario aprobó que «Restaurar operación» abra una pantalla dentro de ControlPlus, con el usuario Administrador de la sesión y solo su contraseña de ControlPlus. Se revisa una copia registrada y verificada antes de aceptar y escribir RESTAURAR. La preparación de permisos de PostgreSQL corresponde al instalador. El asistente de Windows queda para emergencias. Los manuales deben incluir capturas de pantalla con datos de demostración. Véanse `docs/manual-de-uso.md` y `docs/backups.md`.
